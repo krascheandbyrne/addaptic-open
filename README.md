@@ -10,7 +10,8 @@ stored as arrays of digits rather than as machine floats, so a value keeps
 every digit it is given — no binary representation error, no 53-bit ceiling —
 and every operation up through the transcendental functions is built from
 digit-by-digit primitives. **Every answer is correctly rounded** to the working
-precision, in any base from 2 to 16.
+precision, in any base from 2 to 16. An optional third pair of files adds the
+financial mathematics a business calculator needs, rounded the same way.
 
 ```
 first operand  >> 99999999999999999999
@@ -225,6 +226,62 @@ Call `lzu_setup()` once before starting threads and `lzu_takedown()` after
 they have finished. The `lzi_set_*` functions, which only the tests use,
 change the whole process: call them before a second thread starts.
 
+## Finance: `LZFinance`
+
+*New in 1.1.0.* `LZFinance.{h,cpp}` are the parts of a financial calculator
+that are arithmetic, and only a host that wants them compiles them — the
+engine is still `LZMath` and `LZNumber` alone. The design, and why each choice
+was made, is [`docs/finance-api.md`](docs/finance-api.md).
+
+- **The time value of money** — `lzf_tvm_n`, `lzf_tvm_rate`, `lzf_tvm_pv`,
+  `lzf_tvm_pmt` and `lzf_tvm_fv`, each of the five from the other four, with
+  payments at the end of each period or the start. The number of periods is
+  the exact value, fractional or not; rounding it up to whole periods is the
+  host's to choose.
+- **Cash flows** — `lzf_npv` and `lzf_irr` over flows grouped as a calculator
+  enters them, a value and how many times it repeats, and
+  `lzf_sign_changes`, which says whether there is one rate of return or may be
+  several.
+- **Bonds** — `lzf_bond_price`, the clean price and the interest accrued, and
+  `lzf_bond_yield`, on a coupon schedule of 1, 2, 4 or 12 a year, from day
+  counts the host works out by its bond's convention.
+- **Amortisation** — `lzf_amortize`: the interest, principal and balance of
+  a run of payments, each period's interest rounded to a quantum, a cent say,
+  as money is.
+
+Rates are percent per period, as a calculator shows them, and signs follow the
+cash: money received is positive, money paid out negative.
+
+```cpp
+glWorkingPrecision = 2;
+
+// 30 years of monthly payments at 6% a year, on 200,000 borrowed...
+CLZNumber	n( "360" ), rate( "0.5" ), pv( "200000" ), fv( "0" ), pmt;
+
+lzf_tvm_pmt( &n, &rate, &pv, &fv, PT_end, &pmt );		// -1199.10
+
+// ...and the first year of them: interest, principal and the balance after
+CLZNumber	cent( "0.01" ), interest, principal, balance;
+
+lzf_amortize( &rate, &pv, &pmt, 1, 12, PT_end, &cent, &interest, &principal, &balance );
+// -11933.19, -2456.01, 197543.99
+```
+
+Every answer is correctly rounded at the working precision, in the target's
+own base and rounding mode, and one known exact — most of them, at a rate of
+nought — is written short. The rate, the rate of return and the yield have no
+closed form: each is found, then certified by the equation's change of sign
+across the values that round to the answer. Where the flows change sign more
+than once there may be several rates, and the one nearest a guess is
+answered. A target is required, as for the means of a list, and there is one
+error code more, `kNoSolution` (7), for an equation with no root: payments
+that never pay off a loan, flows that never change sign.
+
+What is not arithmetic stays with the host: calendars and day counts, a
+calculator's registers, simple interest, depreciation and percentages — each
+of those last is exact arithmetic finished by one division, which `lz_multiply`
+and `lz_divide` already do.
+
 ## The bench
 
 `Addaptic` is a console harness for exercising the engine. It prompts for a
@@ -310,7 +367,8 @@ after any change to the digit arrays, since the accuracy suite measures digits
 and a stray read or write costs none. Configuring with `-DADDAPTIC_TSAN=ON`
 adds ThreadSanitizer instead, for the races the threads gate cannot see.
 
-C++17, no external dependencies. Three translation units:
+C++17, no external dependencies. Three translation units, and a fourth for
+finance:
 
 | File | Contents |
 |---|---|
@@ -318,10 +376,11 @@ C++17, no external dependencies. Three translation units:
 | `LZMath.{h,cpp}` | the math API and its high-precision constants |
 | `LZNumber.{h,cpp}` | `CLZNumber` — representation, storage, rounding, base conversion |
 | `LZAddaptic.h` | the version, error codes and build configuration |
+| `LZFinance.{h,cpp}` | the finance functions, optional |
 
 The test programs beside them — `AddapticTests.cpp`, `AddapticSweep.cpp`,
-`AddapticThreads.cpp` and the audit's `auditrounding.cpp` — are described
-under Tests.
+`AddapticThreads.cpp`, `AddapticFinanceTests.cpp` and the audits'
+`auditrounding.cpp` and `auditfinance.cpp` — are described under Tests.
 
 ## Accuracy
 
@@ -355,14 +414,26 @@ Every constant table in `LZMath.h` carries 50 significant digits, and past
 them `e`, π and the logarithm of the base are worked out at the width asked
 for and kept.
 
+**The finance functions are correctly rounded the same way**, composed from
+the engine's own: worked past the answer, taken again wider until two widths
+agree clear of the nearest rounding boundary. An answer exactly on one, reached
+through a division that does not end — a quotient by (1 + i)ⁿ — is decided
+exactly, from the equation cleared of its divisions, which leaves products of
+numbers that end; that needs a whole number of periods. A bond's fractional
+period, and the logarithm the number of periods is, leave nothing exact to
+decide, and an answer of theirs still in doubt at the widest attempt is rounded
+as that stands.
+
 ## Tests
 
 ```bash
-ctest --test-dir build --output-on-failure    # the suite, the sweep, the threads gate
+ctest --test-dir build --output-on-failure    # the suite, the sweep, the threads gate, finance
 python3 auditrounding.py build/auditrounding  # the audit, from the repository root
+python3 auditfinance_edges.py build/auditfinance  # the finance audits, likewise
+python3 auditfinance.py build/auditfinance
 ```
 
-Four programs, each a gate:
+Five programs and three audits, each a gate:
 
 - **`AddapticTests`**, 2,805 checks, exercises the API directly, so it reaches
   functions the bench has no key for: exact arithmetic, division and its
@@ -388,12 +459,24 @@ Four programs, each a gate:
   that a new thread starts at 36 places. Most races leave every answer right on
   most runs, so run it under `-DADDAPTIC_TSAN=ON` too after any change to state
   the engine keeps.
+- **`AddapticFinanceTests`**, 70 checks, the finance functions' own suite:
+  known values worked out in Python, exact answers, ties in each half mode,
+  bases and modes, every refusal, cash flows with two and three rates of
+  return, identities — the rate back from its own payment, the net present
+  value at the rate of return — and eight threads at once.
+- **`auditfinance_edges.py`** builds answers on a rounding boundary or within
+  b^-(places+k) of one, k from 3 to 60, in bases 2, 7, 10, 12 and 16 and every
+  mode a target can hold, works out exactly with Python's fractions the
+  operand that puts each there, and asks whether each is correctly rounded.
+  **`auditfinance.py`** asks the same of random cases across magnitudes, its
+  references worked out in Python's `decimal`: its own root finding, a bond's
+  price summed payment by payment, amortisation replayed.
 
 **CI runs them on every push that touches code** — `.github/workflows/ci.yml`:
-GCC on Linux and MSVC on Windows run all four and require the sweep's
+GCC on Linux and MSVC on Windows run them all and require the sweep's
 calibration to reproduce `AddapticSweepExpect.h` exactly; clang on Linux runs
-the suite, the sweep, the threads gate and the audit under AddressSanitizer,
-UBSan and LeakSanitizer; and any warning fails the build. MSVC's
+every one but the calibration under AddressSanitizer, UBSan and LeakSanitizer;
+and any warning fails the build. MSVC's
 AddressSanitizer runs the same weekly, and by hand. The checks themselves are
 `ci/checks.sh`, which runs against any build directory locally too.
 
