@@ -1,8 +1,8 @@
-# Finance functions: a proposed API
+# Finance functions: the API
 
-*Agreed 2026-11-28; being implemented on the `finance` branch.*
+*Agreed 2026-11-28; released in Addaptic 1.1.0.*
 
-Addaptic 1.1.0 would add the financial mathematics a business calculator
+Addaptic 1.1.0 adds the financial mathematics a business calculator
 needs: the time value of money, net present value and internal rate of
 return over grouped cash flows, bond price and yield, and amortisation.
 Every answer is correctly rounded, as everything else in the engine is,

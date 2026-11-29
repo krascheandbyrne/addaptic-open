@@ -42,10 +42,10 @@
 /////////////////////////////////////////////////////////////////
 
 constexpr long		kAddapticVersionMajor = 1;
-constexpr long		kAddapticVersionMinor = 0;
+constexpr long		kAddapticVersionMinor = 1;
 constexpr long		kAddapticVersionRelease = 0;
 
-constexpr char		kAddapticVersionString[] = "1.0.0";
+constexpr char		kAddapticVersionString[] = "1.1.0";
 
 
 /////////////////////////////////////////////////////////////////
