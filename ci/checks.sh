@@ -10,17 +10,24 @@
 #	  accuracy     AddapticTests, the suite
 #	  magnitudes   AddapticSweep, against AddapticSweepExpect.h
 #	  threads      AddapticThreads
+#	  finance      AddapticFinanceTests, the finance functions' suite
 #	  audit        auditrounding.py: every sweep case against its correctly
 #	               rounded value, worked in Python's decimal
+#	  finance-audit  auditfinance_edges.py, answers built on and beside a
+#	               rounding boundary in five bases and eight modes, and
+#	               auditfinance.py, random ones: each against its correctly
+#	               rounded value, worked in Python. A fixed seed, so a
+#	               failure repeats; the random audit is the slow one, its
+#	               references found by Python itself, so it runs few
 #	  calibration  AddapticSweep --calibrate, which must reproduce the
 #	               committed AddapticSweepExpect.h exactly: an engine that
 #	               answers better than its expectations record fails until
 #	               the header is regenerated, so they never fall behind
 #
-#	--sanitized runs the first three and the audit: its driver takes every
-#	sweep case through the sanitizer, and a report fails it, since
-#	auditrounding.py reads the driver's exit status. The calibration asks
-#	only about answers, which a sanitizer build does not change.
+#	--sanitized runs all but the calibration: the audits' drivers take
+#	every case through the sanitizer, and a report fails them, since the
+#	audits read the drivers' exit status. The calibration asks only about
+#	answers, which a sanitizer build does not change.
 #
 #	Every check runs whatever the one before did, each writes its whole
 #	output into BINDIR, and the exit status is the number that failed.
@@ -104,6 +111,15 @@ threads() {
 	return $rc
 }
 
+finance() {
+	"$bin/AddapticFinanceTests$x" > "$bin/finance.txt" 2>&1
+	local rc=$?
+	[ $rc -ne 0 ] && explain "$bin/finance.txt"
+	grep '^  FAIL' -A2 "$bin/finance.txt" | head -40
+	tail -2 "$bin/finance.txt" | head -1
+	return $rc
+}
+
 audit() {
 	if [ -z "$py" ]; then
 		echo "no Python with decimal on this machine"
@@ -115,6 +131,24 @@ audit() {
 	head -1 "$bin/audit.txt"
 	sed -n '/UNEXPLAINED/,$p' "$bin/audit.txt" | head -45
 	return $rc
+}
+
+finance_audit() {
+	if [ -z "$py" ]; then
+		echo "no Python with decimal on this machine"
+		return 1
+	fi
+	"$py" auditfinance_edges.py "$bin/auditfinance$x" --cases 2000 --seed 1 > "$bin/finance-edges.txt" 2>&1
+	local rc_edges=$?
+	[ $rc_edges -ne 0 ] && explain "$bin/finance-edges.txt"
+	grep -A3 '^FAIL' "$bin/finance-edges.txt" | head -40
+	tail -1 "$bin/finance-edges.txt"
+	"$py" auditfinance.py "$bin/auditfinance$x" --cases 300 --seed 1 > "$bin/finance-random.txt" 2>&1
+	local rc_random=$?
+	[ $rc_random -ne 0 ] && explain "$bin/finance-random.txt"
+	grep -A3 '^FAIL' "$bin/finance-random.txt" | head -40
+	tail -1 "$bin/finance-random.txt"
+	[ $rc_edges -eq 0 ] && [ $rc_random -eq 0 ]
 }
 
 calibration() {
@@ -131,8 +165,10 @@ calibration() {
 check accuracy accuracy
 check magnitudes magnitudes
 check threads threads
+check finance finance
 
 check audit audit
+check finance-audit finance_audit
 
 if [ $sanitized -eq 0 ]; then
 	check calibration calibration
