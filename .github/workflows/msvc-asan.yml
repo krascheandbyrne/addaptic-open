@@ -55,7 +55,7 @@ jobs:
       - name: Build
         id: build
         shell: bash
-        run: cmake --build build/asan --config Release --parallel 4 --target AddapticTests AddapticSweep AddapticThreads auditrounding AddapticFinanceTests auditfinance AddapticProgrammerTests auditprogrammer 2>&1 | tee build/asan-build.log
+        run: cmake --build build/asan --config Release --parallel 4 --target AddapticTests AddapticSweep AddapticThreads auditrounding AddapticFinanceTests auditfinance AddapticProgrammerTests auditprogrammer AddapticMathStatsTests auditmathstats 2>&1 | tee build/asan-build.log
 
       #	The runtime sits beside the cl.exe that compiled these, and dumpbin
       #	with it. A Visual Studio generator records that path in
@@ -83,7 +83,7 @@ jobs:
       - name: Check the binaries are instrumented
         shell: pwsh
         run: |
-          foreach ($t in 'AddapticTests', 'AddapticSweep', 'AddapticThreads', 'auditrounding', 'AddapticFinanceTests', 'auditfinance', 'AddapticProgrammerTests', 'auditprogrammer') {
+          foreach ($t in 'AddapticTests', 'AddapticSweep', 'AddapticThreads', 'auditrounding', 'AddapticFinanceTests', 'auditfinance', 'AddapticProgrammerTests', 'auditprogrammer', 'AddapticMathStatsTests', 'auditmathstats') {
             $deps = & dumpbin /nologo /dependents "build/asan/Release/$t.exe"
             if (-not ($deps -match 'clang_rt\.asan')) {
               Write-Error "$t.exe does not load the ASan runtime"

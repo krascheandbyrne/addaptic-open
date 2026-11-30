@@ -2315,6 +2315,11 @@ static long	gAnswerLimitPlaces = kAnswerLimitPlaces;
 
 const long	kNoughtMarginPlaces = 2;
 
+long lzu_answer_limit()
+{
+	return gAnswerLimitPlaces;
+}
+
 long lzu_set_answer_limit( long lPlaces )
 {
 	long	l_previous = gAnswerLimitPlaces;

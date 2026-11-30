@@ -1056,6 +1056,7 @@ long	lzu_takedown		();
 //	nought or less puts back the default...
 constexpr long	kAnswerLimitPlaces = 100000;
 long	lzu_set_answer_limit	( long lPlaces );
+long	lzu_answer_limit		();		// the limit in force
 
 
 /////////////////////////////////////////////////////////////////

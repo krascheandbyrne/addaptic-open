@@ -44,6 +44,7 @@ on:
       - 'auditfinance.py'
       - 'auditfinance_edges.py'
       - 'auditprogrammer.py'
+      - 'auditmathstats.py'
       - 'ci/**'
       - '.github/workflows/ci.yml'
 
@@ -195,7 +196,7 @@ jobs:
       - name: Build
         id: build
         shell: bash
-        run: cmake --build build/san --parallel 4 --target AddapticTests AddapticSweep AddapticThreads auditrounding AddapticFinanceTests auditfinance AddapticProgrammerTests auditprogrammer 2>&1 | tee build/san-build.log
+        run: cmake --build build/san --parallel 4 --target AddapticTests AddapticSweep AddapticThreads auditrounding AddapticFinanceTests auditfinance AddapticProgrammerTests auditprogrammer AddapticMathStatsTests auditmathstats 2>&1 | tee build/san-build.log
 
       - name: Checks, sanitized
         shell: bash

@@ -21,6 +21,11 @@ const long	kDivideByZero = 3;
 const long	kUndefinedResult = 4;
 const long	kBaseMismatch = 5;
 const long	kTooLarge = 6;		// an answer past the limit -- see lzu_set_answer_limit
+// An equation with no root in its domain: payments that never pay a loan,
+//	cash flows whose signs cannot balance, a function SOLVE finds no sign
+//	change in. Finance's code first; the math and statistics functions use
+//	it too, so it lives here...
+const long	kNoSolution = 7;
 
 // Options and indicators...
 const long	kPositive = 1;

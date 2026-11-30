@@ -338,6 +338,80 @@ What is not arithmetic stays with the host: a calculator's stack, registers
 and display, and the HP-16C's own limits, such as a word size of nought meaning
 64.
 
+## Math and statistics: `LZMathStats`
+
+*New in 1.3.0.* `LZMathStats.{h,cpp}` are what a scientific calculator of the
+HP-15C's kind has beyond the engine: statistics on pairs of values, matrices
+real and complex, the error function and the normal distribution, and a root
+finder and an integrator for a function the host supplies. Only a host that
+wants them compiles them. The design is
+[`docs/mathstats-api.md`](docs/mathstats-api.md).
+
+- **Statistics** — `lzs_mean`, `lzs_weighted_mean`, `lzs_variance`,
+  `lzs_deviation` and `lzs_covariance`, sample or population;
+  `lzs_regression`, the least-squares line, and from it `lzs_estimate_y`,
+  `lzs_estimate_x` and `lzs_correlation`. They take the whole list, y before x
+  as the 15C's Σ+ takes them.
+- **Matrices** up to 16 × 16 — `lzm_determinant`, `lzm_inverse`, `lzm_solve`
+  for AX = B, `lzm_transpose`, `lzm_add`, `lzm_subtract`, `lzm_multiply`,
+  `lzm_scale`, `lzm_row_norm` and `lzm_frobenius_norm` — and each again for
+  complex elements, with `lzm_conjugate_transpose`.
+- **Probability** — `lzs_erf`, `lzs_erfc`, and the standard normal's density
+  `lzs_normal_density`, lower and upper tails `lzs_normal` and
+  `lzs_normal_upper`, and inverse `lzs_normal_inverse`.
+- **SOLVE and ∫** — `lzn_solve` and `lzn_integrate` call a function of the
+  host's, asking for f(x) at whatever precision they need, so a host that
+  records keystrokes plays them back at any width.
+
+```cpp
+CLZNumber	x1( "1" ), x2( "2" ), x3( "3" ), y1( "2.1" ), y2( "3.9" ), y3( "6.2" );
+CLZNumber*	xs[] = { &x1, &x2, &x3 };
+CLZNumber*	ys[] = { &y1, &y2, &y3 };
+CLZNumber	slope, intercept, d;
+
+lzs_regression( ys, xs, 3, &slope, &intercept );	// 2.05 and -0.033...
+
+CLZNumber	a11( "4" ), a12( "7" ), a21( "2" ), a22( "6" );
+CLZNumber*	elements[] = { &a11, &a12, &a21, &a22 };
+LZMatrix	a = { 2, 2, elements };
+
+lzm_determinant( &a, &d );				// 10
+lzm_inverse( &a, &a );					// in place: 0.6 -0.7 / -0.2 0.4
+
+long squareLessTwo( void*, CLZNumber* x, CLZNumber* fx )
+{
+	CLZNumber	two( "2" ), x2;
+
+	lz_multiply( x, x, &x2 );
+	return lz_subtract( &x2, &two, fx );
+}
+
+CLZNumber	root;
+lzn_solve( squareLessTwo, nullptr, &x1, &x2, &root );	// 1.414213562373095048801688724209698079
+```
+
+**Statistics and matrices are exact before they are rounded.** Every operand
+is a number that ends, so every sum, product and elimination is worked in whole
+numbers exactly — matrices by Bareiss's fraction-free elimination — and each
+answer, one fraction or the square root of one, is rounded once in the target's
+own mode. A tie is a tie, a singular matrix is exactly singular (`kDivideByZero`,
+where the 15C nudges a pivot and answers anyway), and a nearly singular one
+gets its exact inverse, correctly rounded. **erf and the normal distribution**
+are worked in binary fixed point with a bound on the error, widened until the
+rounding is decided; far out, a tail is known to lie under a quarter of the
+last place without being worked out. **SOLVE** narrows a sign change until both
+ends round alike, then checks their signs at a wider width: its root is
+correctly rounded if f's signs are right there, and when there is no sign
+change it answers `kNoSolution` with the best x found, as the 15C shows it
+after Error 8. **The integral** is tanh-sinh quadrature, refined until two
+levels agree to the places asked, with their difference as its uncertainty;
+it copes with a singularity at an end, ∫ 1/√x over [0, 1] coming out 2 to every
+place.
+
+A target is required; every operand is read before any target is written, so a
+target may be an operand. What is not arithmetic stays with the host: a
+calculator's Σ registers, its matrix descriptors and its programs.
+
 ## The bench
 
 `Addaptic` is a console harness for exercising the engine. It prompts for a
@@ -425,7 +499,7 @@ and a stray read or write costs none. Configuring with `-DADDAPTIC_TSAN=ON`
 adds ThreadSanitizer instead, for the races the threads gate cannot see.
 
 C++17, no external dependencies. Three translation units, and one more each
-for finance and the programmer functions:
+for finance, the programmer functions, and math and statistics:
 
 | File | Contents |
 |---|---|
@@ -435,11 +509,13 @@ for finance and the programmer functions:
 | `LZAddaptic.h` | the version, error codes and build configuration |
 | `LZFinance.{h,cpp}` | the finance functions, optional |
 | `LZProgrammer.{h,cpp}` | the programmer functions, optional |
+| `LZMathStats.{h,cpp}` | statistics, matrices, probability, SOLVE and ∫, optional |
 
 The test programs beside them — `AddapticTests.cpp`, `AddapticSweep.cpp`,
 `AddapticThreads.cpp`, `AddapticFinanceTests.cpp`,
-`AddapticProgrammerTests.cpp` and the audits' `auditrounding.cpp`,
-`auditfinance.cpp` and `auditprogrammer.cpp` — are described under Tests.
+`AddapticProgrammerTests.cpp`, `AddapticMathStatsTests.cpp` and the audits'
+`auditrounding.cpp`, `auditfinance.cpp`, `auditprogrammer.cpp` and
+`auditmathstats.cpp` — are described under Tests.
 
 ## Accuracy
 
@@ -486,14 +562,15 @@ as that stands.
 ## Tests
 
 ```bash
-ctest --test-dir build --output-on-failure    # the suite, the sweep, the threads gate, finance, programmer
+ctest --test-dir build --output-on-failure    # the suite, the sweep, the threads gate, finance, programmer, mathstats
 python3 auditrounding.py build/auditrounding  # the audit, from the repository root
 python3 auditfinance_edges.py build/auditfinance  # the finance audits, likewise
 python3 auditfinance.py build/auditfinance
 python3 auditprogrammer.py build/auditprogrammer  # the programmer audit
+python3 auditmathstats.py build/auditmathstats    # the math and statistics audit
 ```
 
-Six programs and four audits, each a gate:
+Seven programs and five audits, each a gate:
 
 - **`AddapticTests`**, 2,805 checks, exercises the API directly, so it reaches
   functions the bench has no key for: exact arithmetic, division and its
@@ -541,6 +618,17 @@ Six programs and four audits, each a gate:
   bases 2, 7, 10, 12 and 16 — every pair of patterns exhaustively at 1 to 4 bits
   — against a reference in Python's integers written from the design rather
   than from the C++. Nothing rounds, so every answer and flag must match.
+- **`AddapticMathStatsTests`**, 109 checks, the math and statistics suite:
+  known values at 36 places, exact answers and ties in each half mode and in
+  base seven, every refusal, mixed bases, SOLVE and the integral on smooth,
+  singular and rootless functions and on the host's own stop code, identities
+  — det(AB) = det(A) det(B), A A⁻¹ = I exactly — complex matrices, and eight
+  threads at once.
+- **`auditmathstats.py`** checks statistics and matrices, real and complex,
+  against exact fractions — data built to land on rounding boundaries as well
+  as at random — and erf, erfc, φ, Φ and its upper tail against the
+  alternating Taylor series in Python's `decimal`, and Φ⁻¹ by its definition,
+  in bases 2, 7, 10, 12 and 16 and eight rounding modes.
 
 **CI runs them on every push that touches code** — `.github/workflows/ci.yml`:
 GCC on Linux and MSVC on Windows run them all and require the sweep's

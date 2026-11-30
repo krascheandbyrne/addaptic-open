@@ -40,6 +40,10 @@ set(ADDAPTIC_FINANCE
 set(ADDAPTIC_PROGRAMMER
         LZProgrammer.cpp)
 
+# The math and statistics functions: an optional fifth pair, the same way...
+set(ADDAPTIC_MATHSTATS
+        LZMathStats.cpp)
+
 # MSVC spells warnings its own way, and its -Wall is every warning the
 # system headers carry as well. /W4 is its nearest to -Wall -Wextra, and
 # /permissive- holds it to the standard, so code it accepts any MSVC
@@ -168,24 +172,45 @@ add_executable(auditprogrammer
 target_compile_options(auditprogrammer PRIVATE ${ADDAPTIC_WARNINGS} ${ADDAPTIC_SANITIZE})
 target_link_options(auditprogrammer PRIVATE ${ADDAPTIC_SANITIZE_LINK})
 
+# The math and statistics functions' own suite: known values, exact answers
+# and ties, refusals, SOLVE and the integral, identities and eight threads
+# at once. Its audit, auditmathstats.py, drives auditmathstats.
+add_executable(AddapticMathStatsTests
+        AddapticMathStatsTests.cpp
+        ${ADDAPTIC_MATHSTATS}
+        ${ADDAPTIC_ENGINE})
+
+target_compile_options(AddapticMathStatsTests PRIVATE ${ADDAPTIC_WARNINGS} ${ADDAPTIC_SANITIZE})
+target_link_options(AddapticMathStatsTests PRIVATE ${ADDAPTIC_SANITIZE_LINK})
+target_link_libraries(AddapticMathStatsTests PRIVATE Threads::Threads)
+
+add_executable(auditmathstats
+        auditmathstats.cpp
+        ${ADDAPTIC_MATHSTATS}
+        ${ADDAPTIC_ENGINE})
+
+target_compile_options(auditmathstats PRIVATE ${ADDAPTIC_WARNINGS} ${ADDAPTIC_SANITIZE})
+target_link_options(auditmathstats PRIVATE ${ADDAPTIC_SANITIZE_LINK})
+
 enable_testing()
 add_test(NAME accuracy COMMAND AddapticTests)
 add_test(NAME magnitudes COMMAND AddapticSweep)
 add_test(NAME threads COMMAND AddapticThreads)
 add_test(NAME finance COMMAND AddapticFinanceTests)
 add_test(NAME programmer COMMAND AddapticProgrammerTests)
+add_test(NAME mathstats COMMAND AddapticMathStatsTests)
 
 # ASan reports through the exit status, so the accuracy test doubles as
 # the memory-safety test when the sanitizer is on...
 if(ADDAPTIC_ASAN)
-    set_tests_properties(accuracy magnitudes threads finance programmer PROPERTIES
+    set_tests_properties(accuracy magnitudes threads finance programmer mathstats PROPERTIES
             ENVIRONMENT "ASAN_OPTIONS=abort_on_error=1:detect_leaks=0")
 endif()
 
 # A fault at the extremes has twice been a hang rather than a wrong
 # answer, and a hung test that never returns is worse than a failing
 # one. Neither of these should take more than a couple of seconds.
-set_tests_properties(accuracy magnitudes finance programmer PROPERTIES TIMEOUT 120)
+set_tests_properties(accuracy magnitudes finance programmer mathstats PROPERTIES TIMEOUT 120)
 
 # The threads gate takes a few seconds, and ThreadSanitizer slows it
 # many times over...

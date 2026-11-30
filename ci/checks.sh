@@ -12,6 +12,7 @@
 #	  threads      AddapticThreads
 #	  finance      AddapticFinanceTests, the finance functions' suite
 #	  programmer   AddapticProgrammerTests, the programmer functions' suite
+#	  mathstats    AddapticMathStatsTests, the math and statistics suite
 #	  audit        auditrounding.py: every sweep case against its correctly
 #	               rounded value, worked in Python's decimal
 #	  finance-audit  auditfinance_edges.py, answers built on and beside a
@@ -24,6 +25,11 @@
 #	               the edges and at random, in each complement mode, at word
 #	               sizes to the widest, in five bases, against a reference in
 #	               Python's integers; exact, so every answer and flag must match
+#	  mathstats-audit  auditmathstats.py: statistics and matrices, real and
+#	               complex, against exact fractions with every tie, and erf,
+#	               the normal distribution and its inverse against series
+#	               in Python's decimal, in five bases and eight modes; fewer
+#	               cases under the sanitizers
 #	  calibration  AddapticSweep --calibrate, which must reproduce the
 #	               committed AddapticSweepExpect.h exactly: an engine that
 #	               answers better than its expectations record fails until
@@ -178,6 +184,30 @@ programmer_audit() {
 	return $rc
 }
 
+mathstats() {
+	"$bin/AddapticMathStatsTests$x" > "$bin/mathstats.txt" 2>&1
+	local rc=$?
+	[ $rc -ne 0 ] && explain "$bin/mathstats.txt"
+	grep '^  FAIL' -A2 "$bin/mathstats.txt" | head -40
+	tail -2 "$bin/mathstats.txt" | head -1
+	return $rc
+}
+
+mathstats_audit() {
+	if [ -z "$py" ]; then
+		echo "no Python with decimal on this machine"
+		return 1
+	fi
+	local size=""
+	[ $sanitized -ne 0 ] && size="--quick"
+	"$py" auditmathstats.py "$bin/auditmathstats$x" $size > "$bin/mathstats-audit.txt" 2>&1
+	local rc=$?
+	[ $rc -ne 0 ] && explain "$bin/mathstats-audit.txt"
+	grep -A2 '^MISMATCH' "$bin/mathstats-audit.txt" | head -40
+	tail -1 "$bin/mathstats-audit.txt"
+	return $rc
+}
+
 calibration() {
 	"$bin/AddapticSweep$x" --calibrate 2>/dev/null | tr -d '\r' > "$bin/calibration.h"
 	if tr -d '\r' < AddapticSweepExpect.h | cmp -s - "$bin/calibration.h"; then
@@ -194,10 +224,12 @@ check magnitudes magnitudes
 check threads threads
 check finance finance
 check programmer programmer
+check mathstats mathstats
 
 check audit audit
 check finance-audit finance_audit
 check programmer-audit programmer_audit
+check mathstats-audit mathstats_audit
 
 if [ $sanitized -eq 0 ]; then
 	check calibration calibration

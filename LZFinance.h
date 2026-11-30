@@ -40,9 +40,7 @@
 
 #include "LZMath.h"
 
-// An equation with no root in its domain: payments that never pay a loan,
-//	cash flows whose signs cannot balance...
-const long	kNoSolution = 7;
+// kNoSolution, an equation with no root in its domain, is in LZNumber.h.
 
 enum PaymentTiming : int
 {
