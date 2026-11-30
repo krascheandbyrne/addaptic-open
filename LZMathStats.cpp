@@ -2981,7 +2981,7 @@ const long	kNudges = 24;
 
 
 /*
-	**SOLVE.** The search keeps two points, the better second, and steps by
+	**The root finder.** The search keeps two points, the better second, and steps by
 	the secant through them; where the secant runs away it steps no further
 	than a hundred times their spread, where it stalls it steps on, and
 	where f has no value it steps halfway back. Once the signs differ the

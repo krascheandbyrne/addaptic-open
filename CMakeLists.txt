@@ -152,7 +152,7 @@ add_executable(auditfinance
 target_compile_options(auditfinance PRIVATE ${ADDAPTIC_WARNINGS} ${ADDAPTIC_SANITIZE})
 target_link_options(auditfinance PRIVATE ${ADDAPTIC_SANITIZE_LINK})
 
-# The programmer functions' own suite: the handbook's examples, refusals,
+# The programmer functions' own suite: worked examples, refusals,
 # identities and eight threads at once. Its audit, auditprogrammer.py,
 # drives auditprogrammer.
 add_executable(AddapticProgrammerTests
@@ -173,7 +173,7 @@ target_compile_options(auditprogrammer PRIVATE ${ADDAPTIC_WARNINGS} ${ADDAPTIC_S
 target_link_options(auditprogrammer PRIVATE ${ADDAPTIC_SANITIZE_LINK})
 
 # The math and statistics functions' own suite: known values, exact answers
-# and ties, refusals, SOLVE and the integral, identities and eight threads
+# and ties, refusals, the root finder and the integral, identities and eight threads
 # at once. Its audit, auditmathstats.py, drives auditmathstats.
 add_executable(AddapticMathStatsTests
         AddapticMathStatsTests.cpp

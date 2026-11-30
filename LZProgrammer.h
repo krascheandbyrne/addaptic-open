@@ -17,8 +17,8 @@
 	calculator has it: a fixed number of bits, read unsigned or signed in
 	one's or two's complement, with a carry and an out-of-range flag; the
 	bitwise operations, shifts and rotates; single bits and masks; and
-	double-word products and quotients. They behave as the HP-16C's do,
-	but a word may be as wide as kMaxWordBits -- see
+	double-word products and quotients, with words as wide as
+	kMaxWordBits -- see
 	docs/programmer-api.md, which this follows. An optional fourth pair of
 	files: a host that wants none of it compiles neither LZProgrammer file.
 
@@ -35,8 +35,8 @@
 	are never modified, so a target may be one of them. The answer is in
 	the first operand's base.
 
-	**The flags** are set or cleared as the HP-16C's are, and the other
-	left alone; a null pointer means the caller does not want them, except
+	**The flags** are set or cleared as docs/programmer-api.md's table
+	gives them, and the other left alone; a null pointer means the caller does not want them, except
 	for a rotate through the carry, which reads the carry. A refusal
 	leaves them as they were.
 */
@@ -62,8 +62,8 @@ constexpr long	kMaxWordBits = 32768;
 
 struct LZPFlags
 {
-	bool	carry;			// the HP-16C's flag 4, C
-	bool	outOfRange;		// its flag 5, G
+	bool	carry;			// C
+	bool	outOfRange;		// G, out of range
 };
 
 /*
@@ -128,9 +128,9 @@ long	lzp_not				( CLZNumber* x, LZPWord word, CLZNumber* targetNumber );
 
 enum ShiftKind : int
 {
-	SK_left = 0,		// SL: noughts in at the bottom
-	SK_right,			// SR: noughts in at the top
-	SK_arithmetic		// ASR: the sign bit copied in at the top; SR in unsigned mode
+	SK_left = 0,		// noughts in at the bottom
+	SK_right,			// noughts in at the top
+	SK_arithmetic		// the sign bit copied in at the top; SK_right in unsigned mode
 };
 
 long	lzp_shift			( CLZNumber* x, long count, ShiftKind kind, LZPWord word,

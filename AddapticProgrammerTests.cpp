@@ -2,8 +2,8 @@
 //
 //	AddapticProgrammerTests.cpp
 //
-//	The programmer functions' own suite: the HP-16C handbook's worked
-//	examples, the cases it leaves open, refusals, wide words, bases,
+//	The programmer functions' own suite: worked examples, the cases the
+//	design decides, refusals, wide words, bases,
 //	identities, and eight threads at once.
 //
 //	Copyright (c) 2026 by Krasche & Byrne LLC
@@ -20,10 +20,10 @@
 	against a reference in Python. It needs Python and takes half a minute.
 	This needs neither and runs in a moment:
 
-	  handbook         the HP-16C Owner's Handbook's own examples, page by
-	                   page, so the rules are pinned to the machine
+	  worked examples  one for each rule, in the design's own terms, so
+	                   the rules are pinned to known answers
 	  open cases       the answers docs/programmer-api.md decided where the
-	                   handbook is silent
+	                   rules leave a case open
 	  refusals         every code, the target zeroed and flagged, and the
 	                   flags left as they were
 	  wide words       words past 64 bits, to the widest
@@ -110,28 +110,28 @@ static std::string Answer( long lCode, CLZNumber* pTarget, const LZPFlags& f )
 
 
 /////////////////////////////////////////////////////////////////
-//  The handbook's examples
+//  Worked examples
 /////////////////////////////////////////////////////////////////
 
-static void TestHandbook()
+static void TestWorkedExamples()
 {
-	Banner( "The HP-16C handbook's examples" );
+	Banner( "Worked examples" );
 
-	// Page 35: 11001110 read in each mode...
+	// 11001110 read in each mode...
 	{
 		In			p( "11001110" );
 		CLZNumber	v;
 
 		v.SetBase( 10, false );
 		lzp_value( &p, Word( 8, CM_twos ), &v );
-		Check( "p35 two's", Text( &v ), "-110010" );		// -50, in the pattern's base
+		Check( "two's", Text( &v ), "-110010" );		// -50, in the pattern's base
 		lzp_value( &p, Word( 8, CM_ones ), &v );
-		Check( "p35 one's", Text( &v ), "-110001" );		// -49
+		Check( "one's", Text( &v ), "-110001" );		// -49
 		lzp_value( &p, Word( 8, CM_unsigned ), &v );
-		Check( "p35 unsigned", Text( &v ), "11001110" );	// 206
+		Check( "unsigned", Text( &v ), "11001110" );	// 206
 	}
 
-	// Page 41: 32767 x 2 on sixteen bits overflows; the sign bit stays clear...
+	// 32767 x 2 on sixteen bits overflows; the sign bit stays clear...
 	{
 		In			y( "32767", 10 ), x( "2", 10 );
 		CLZNumber	r;
@@ -139,10 +139,10 @@ static void TestHandbook()
 
 		long		l = lzp_multiply( &y, &x, Word( 16 ), &f, &r );
 
-		Check( "p41 32767 x 2", Answer( l, &r, f ), "32766 C=1 G=1" );
+		Check( "32767 x 2", Answer( l, &r, f ), "32766 C=1 G=1" );
 	}
 
-	// Page 42: -3 + 3 in one's complement on four bits is negative nought...
+	// -3 + 3 in one's complement on four bits is negative nought...
 	{
 		In			y( "1100" ), x( "0011" );
 		CLZNumber	r;
@@ -151,15 +151,15 @@ static void TestHandbook()
 
 		long		l = lzp_add( &y, &x, Word( 4, CM_ones ), &f, &r );
 
-		Check( "p42 -3 + 3 one's", Answer( l, &r, f ), "1111 C=0 G=0" );
+		Check( "-3 + 3 one's", Answer( l, &r, f ), "1111 C=0 G=0" );
 
 		CLZNumber	v;
 
 		lzp_value( &r, Word( 4, CM_ones ), &v, &b_nz );
-		Check( "p42 negative nought", Text( &v ) + (b_nz ? " -0" : " +0"), "0 -0" );
+		Check( "negative nought", Text( &v ) + (b_nz ? " -0" : " +0"), "0 -0" );
 	}
 
-	// Page 43: 3 - 4 in one's complement borrows, and takes one more...
+	// 3 - 4 in one's complement borrows, and takes one more...
 	{
 		In			y( "0011" ), x( "0100" );
 		CLZNumber	r;
@@ -167,10 +167,10 @@ static void TestHandbook()
 
 		long		l = lzp_subtract( &y, &x, Word( 4, CM_ones ), &f, &r );
 
-		Check( "p43 3 - 4 one's", Answer( l, &r, f ), "1110 C=1 G=0" );
+		Check( "3 - 4 one's", Answer( l, &r, f ), "1110 C=1 G=0" );
 	}
 
-	// Page 43: 7 + 6 on four bits in two's complement: out of range, no carry...
+	// 7 + 6 on four bits in two's complement: out of range, no carry...
 	{
 		In			y( "111" ), x( "110" );
 		CLZNumber	r;
@@ -178,10 +178,10 @@ static void TestHandbook()
 
 		long		l = lzp_add( &y, &x, Word( 4 ), &f, &r );
 
-		Check( "p43 7 + 6", Answer( l, &r, f ), "1101 C=0 G=1" );
+		Check( "7 + 6", Answer( l, &r, f ), "1101 C=0 G=1" );
 	}
 
-	// Page 44: 66 / 7 in hexadecimal leaves a remainder; E / 2 does not; 7 RMD 4...
+	// 66 / 7 in hexadecimal leaves a remainder; E / 2 does not; 7 remainder 4...
 	{
 		In			y( "66", 16 ), x( "7", 16 ), two( "2", 16 ), four( "4", 16 ), seven( "7", 16 );
 		CLZNumber	r;
@@ -189,27 +189,27 @@ static void TestHandbook()
 
 		long		l = lzp_divide( &y, &x, Word( 16 ), &f, &r );
 
-		Check( "p44 66 / 7", Answer( l, &r, f ), "E C=1 G=0" );
+		Check( "66 / 7", Answer( l, &r, f ), "E C=1 G=0" );
 
 		l = lzp_divide( &r, &two, Word( 16 ), &f, &r );
-		Check( "p44 E / 2", Answer( l, &r, f ), "7 C=0 G=0" );
+		Check( "E / 2", Answer( l, &r, f ), "7 C=0 G=0" );
 
 		f.carry = true;
 		l = lzp_remainder( &seven, &four, Word( 16 ), &r );
-		Check( "p44 7 RMD 4", Answer( l, &r, f ), "3 C=1 G=0" );
+		Check( "7 remainder 4", Answer( l, &r, f ), "3 C=1 G=0" );
 	}
 
-	// Page 47: 1111 left-justified on eight bits, four shifts...
+	// 1111 left-justified on eight bits, four shifts...
 	{
 		In			x( "1111" );
 		CLZNumber	r, shifts;
 
 		long		l = lzp_left_justify( &x, Word( 8 ), &r, &shifts );
 
-		Check( "p47 LJ", std::to_string( l ) + " " + Text( &r ) + " " + Text( &shifts ), "0 11110000 100" );
+		Check( "LJ", std::to_string( l ) + " " + Text( &r ) + " " + Text( &shifts ), "0 11110000 100" );
 	}
 
-	// Page 48: 01111111 and 10000000 shifted right arithmetically three times...
+	// 01111111 and 10000000 shifted right arithmetically three times...
 	{
 		In			a( "01111111" ), b( "10000000" );
 		CLZNumber	r;
@@ -217,29 +217,29 @@ static void TestHandbook()
 
 		long		l = lzp_shift( &a, 3, SK_arithmetic, Word( 8 ), &f, &r );
 
-		Check( "p48 127 ASR 3", Answer( l, &r, f ), "1111 C=1 G=0" );
+		Check( "127 shifted right arithmetically 3", Answer( l, &r, f ), "1111 C=1 G=0" );
 
 		l = lzp_shift( &b, 3, SK_arithmetic, Word( 8 ), &f, &r );
-		Check( "p48 -128 ASR 3", Answer( l, &r, f ), "11110000 C=0 G=0" );
+		Check( "-128 shifted right arithmetically 3", Answer( l, &r, f ), "11110000 C=0 G=0" );
 	}
 
-	// Page 51: 3635 rotated right eight bits, a mask of four, and AND...
+	// 3635 rotated right eight bits, a mask of four, and AND...
 	{
 		In			x( "3635", 16 );
 		CLZNumber	r, mask, digit;
 		LZPFlags	f = { false, false };
 
 		lzp_rotate( &x, 8, false, false, Word( 16 ), &f, &r );
-		Check( "p51 RR 8", Text( &r ), "3536" );
+		Check( "RR 8", Text( &r ), "3536" );
 
 		lzp_mask( 4, false, Word( 16 ), 16, &mask );
-		Check( "p51 MASKR 4", Text( &mask ), "F" );
+		Check( "mask of 4 at the bottom", Text( &mask ), "F" );
 
 		lzp_and( &r, &mask, Word( 16 ), &digit );
-		Check( "p51 AND", Text( &digit ), "6" );
+		Check( "AND", Text( &digit ), "6" );
 	}
 
-	// Page 53: 7 x 6 on five bits as a double word...
+	// 7 x 6 on five bits as a double word...
 	{
 		In			y( "111" ), x( "110" );
 		CLZNumber	high, low;
@@ -247,11 +247,11 @@ static void TestHandbook()
 
 		long		l = lzp_double_multiply( &y, &x, Word( 5 ), &f, &high, &low );
 
-		Check( "p53 DBLx", std::to_string( l ) + " " + Text( &high ) + " " + Text( &low ) + " " + Flags( f ),
+		Check( "double product", std::to_string( l ) + " " + Text( &high ) + " " + Text( &low ) + " " + Flags( f ),
 			   "0 1 1010 C=1 G=0" );
 	}
 
-	// Page 54: -88 / 11 on five bits, the dividend a double word...
+	// -88 / 11 on five bits, the dividend a double word...
 	{
 		In			high( "11101" ), low( "01000" ), x( "01011" );
 		CLZNumber	r;
@@ -259,10 +259,10 @@ static void TestHandbook()
 
 		long		l = lzp_double_divide( &high, &low, &x, Word( 5 ), &f, &r );
 
-		Check( "p54 DBL/", Answer( l, &r, f ), "11000 C=0 G=0" );
+		Check( "double quotient", Answer( l, &r, f ), "11000 C=0 G=0" );
 	}
 
-	// Page 55: 5714AF2 x 2^64 / 7E14684, unsigned on 64 bits...
+	// 5714AF2 x 2^64 / 7E14684, unsigned on 64 bits...
 	{
 		In			high( "5714AF2", 16 ), low( "0", 16 ), x( "7E14684", 16 );
 		CLZNumber	r;
@@ -270,18 +270,18 @@ static void TestHandbook()
 
 		long		l = lzp_double_divide( &high, &low, &x, Word( 64, CM_unsigned ), &f, &r );
 
-		Check( "p55 DBL/ unsigned", Answer( l, &r, f ), "B0D06F6A7E985D8C C=1 G=0" );
+		Check( "double quotient unsigned", Answer( l, &r, f ), "B0D06F6A7E985D8C C=1 G=0" );
 	}
 }
 
 
 /////////////////////////////////////////////////////////////////
-//  Where the handbook is silent
+//  The cases the design decides
 /////////////////////////////////////////////////////////////////
 
 static void TestOpenCases()
 {
-	Banner( "Where the handbook is silent" );
+	Banner( "The cases the design decides" );
 
 	CLZNumber	r;
 
@@ -335,7 +335,7 @@ static void TestOpenCases()
 
 		long		l = lzp_remainder( &y, &x, Word( 8 ), &r );
 
-		Check( "RMD flags", Answer( l, &r, f ), "1 C=1 G=1" );
+		Check( "remainder flags", Answer( l, &r, f ), "1 C=1 G=1" );
 	}
 
 	// A rotate through the carry may count to n + 1, which puts it back...
@@ -368,7 +368,7 @@ static void TestOpenCases()
 
 		long		l = lzp_shift( &x, 0, SK_left, Word( 4 ), &f, &r );
 
-		Check( "SL 0", Answer( l, &r, f ), "1001 C=1 G=0" );
+		Check( "shift left by 0", Answer( l, &r, f ), "1001 C=1 G=0" );
 	}
 
 	// Dividing by negative nought...
@@ -381,7 +381,7 @@ static void TestOpenCases()
 		Check( "/ -0", Answer( l, &r, f ), "ERR 3 C=0 G=0" );
 	}
 
-	// Growing a word never extends the sign (page 32)...
+	// Growing a word never extends the sign...
 	{
 		In			x( "11111111" );
 
@@ -499,7 +499,7 @@ static void TestWideWords()
 		long		l = lzp_double_multiply( &y, &y, Word( 65, CM_unsigned ), &f, &high, &low );
 
 		// 2^128 split at 65 bits: high 2^63, low 0...
-		Check( "65-bit DBLx", std::to_string( l ) + " " + Text( &high ) + " " + Text( &low ), "0 8000000000000000 0" );
+		Check( "65-bit double product", std::to_string( l ) + " " + Text( &high ) + " " + Text( &low ), "0 8000000000000000 0" );
 	}
 
 	// The widest word: the most negative number's value, and back...
@@ -723,7 +723,7 @@ int main()
 {
 	lzu_setup();
 
-	TestHandbook();
+	TestWorkedExamples();
 	TestOpenCases();
 	TestRefusals();
 	TestWideWords();

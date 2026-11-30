@@ -2,22 +2,23 @@
 
 *Agreed 2026-11-30; released in Addaptic 1.3.0.*
 
-Addaptic 1.3.0 adds what the HP-15C has and the engine lacks:
+Addaptic 1.3.0 adds what a scientific calculator has and the engine lacked:
 
 - statistics on pairs of values;
 - matrices up to 16 × 16, real or complex;
 - the error function and the normal distribution;
 - a root finder and an integrator for a function the host supplies.
 
-The 15C's other functions are already in the engine: Γ, x!, Cy,x, Py,x,
-the hyperbolics, complex numbers and polar conversion.
+Such a calculator's other functions are already in the engine: Γ, x!,
+combinations and permutations, the hyperbolics, complex numbers and polar
+conversion.
 
 Statistics and matrices need no approximation. The data are finite numbers,
 so every sum, product and elimination can be worked out exactly. Each answer
 is then one exact fraction, or the square root of one, and the engine
 rounds it once. So every digit is correct, ties included, at any precision.
-The 15C rounds at every step, and the error grows with the size of the data
-and the matrix.
+A calculator that rounds at every step has an error that grows with the
+size of the data and the matrix.
 
 The error function and the normal distribution are correctly rounded as
 the engine's other transcendental functions are.
@@ -67,10 +68,10 @@ The rest stays with the host, as with finance:
 
 ## Statistics
 
-The 15C's Σ+ takes y from the Y register and x from the X register. These
-functions take the whole list of points instead of running totals:
+These functions take the whole list of points, y before x, instead of
+running totals:
 
-- Σ− can take away exactly the point that was added.
+- A point taken away is taken away exactly.
 - The sums are formed exactly, however long the list.
 - Nothing is lost to a cancellation like nΣx² − (Σx)².
 
@@ -91,20 +92,17 @@ long	lzs_correlation		( CLZNumber** y, CLZNumber** x, long count, CLZNumber* tar
 - **`lzs_mean`** is the exact sum over n, rounded once. `lzs_weighted_mean`
   is Σwx / Σw. Negative weights are
   allowed, but a nought sum of weights is `kUndefinedResult`.
-- **Sample or population.** `sample` true divides by n − 1, as the 15C's s
-  does; false divides by n. A sample of fewer than two points, or a
+- **Sample or population.** `sample` true divides by n − 1; false divides
+  by n. A sample of fewer than two points, or a
   population of none, is `kUndefinedResult`.
 - **The deviation** is the square root of the variance. That variance is
   an exact fraction, so its root is rounded once, decided exactly. The
   same goes for the correlation, below.
-- **The regression** is the least-squares line y = slope·x + intercept,
-  the 15C's L.R.:
+- **The regression** is the least-squares line y = slope·x + intercept:
   - Both answers are exact fractions, each rounded once.
   - x values that are all equal give `kUndefinedResult`.
-  - The targets must differ.
-  - The 15C puts the intercept in X and the slope in Y; the host decides
-    where they go.
-- **The estimates** are the 15C's ŷ and its x̂ counterpart:
+  - The targets must differ, and where they go is the host's.
+- **The estimates** are ŷ and x̂:
   - ŷ = slope·x + intercept, worked out exactly from the sums and rounded
     once, not from the rounded slope and intercept.
   - x̂ inverts the same line. It is `kUndefinedResult` when the slope is
@@ -177,8 +175,8 @@ constexpr long	kMaxMatrixSize = 16;	// rows and columns, each
   dimension is beyond 16, the call fails with `kFailed`.
 - **Every function has a real form and a complex one.** The complex form
   takes the same name with `_complex` added, and `LZCMatrix` in place of
-  `LZMatrix`. The 15C stores a complex matrix in a partitioned real form.
-  Here complex is native, so there is nothing to partition.
+  `LZMatrix`. Complex is native, so there is no partitioned real form to
+  keep.
 
 ```cpp
 long	lzm_determinant		( LZMatrix* a, CLZNumber* targetNumber );
@@ -210,9 +208,8 @@ long	lzm_determinant_complex	( LZCMatrix* a, CLZComplex* targetNumber );
   rounded once.
 - **A singular matrix gives `kDivideByZero`**, from `lzm_inverse` and
   `lzm_solve` alike. Elimination is exact, so singular means exactly
-  singular. The 15C instead nudges a nought pivot and gives a large,
-  meaningless answer. A nearly singular matrix here gets its exact inverse,
-  correctly rounded.
+  singular, rather than nudged into a large and meaningless answer. A
+  nearly singular matrix gets its exact inverse, correctly rounded.
 - **A product or sum** is also exact before its one rounding, so A·B's
   elements are each correct, however much they cancel.
 - **The row norm** is exact in the real form. In the complex form it is a
@@ -225,8 +222,8 @@ long	lzm_determinant_complex	( LZCMatrix* a, CLZComplex* targetNumber );
 
 ## Roots and integrals
 
-The 15C's SOLVE and ∫ run a program that works out f(x). Here f is a
-callback:
+A calculator's root finder and integrator run a program that works out
+f(x). Here f is a callback:
 
 ```cpp
 typedef long (*LZNFunction)( void* context, CLZNumber* x, CLZNumber* fx );
@@ -234,31 +231,30 @@ typedef long (*LZNFunction)( void* context, CLZNumber* x, CLZNumber* fx );
 long	lzn_solve			( LZNFunction f, void* context,
 							  CLZNumber* guess1, CLZNumber* guess2,
 							  CLZNumber* rootTarget,
-							  CLZNumber* previousTarget = nullptr,	// the 15C's Y
-							  CLZNumber* valueTarget = nullptr );	// f at the root, its Z
+							  CLZNumber* previousTarget = nullptr,	// the other end
+							  CLZNumber* valueTarget = nullptr );	// f at the root
 
 long	lzn_integrate		( LZNFunction f, void* context,
 							  CLZNumber* lower, CLZNumber* upper, long places,
 							  CLZNumber* integralTarget,
-							  CLZNumber* errorTarget = nullptr );	// the 15C's uncertainty, in Y
+							  CLZNumber* errorTarget = nullptr );	// the uncertainty
 ```
 
 - **The callback works to fx's precision.** `fx` comes with its precision
   and rounding mode set, and f works out f(x) to that precision. This lets
   the root finder and the integrator ask for more digits when they need
   them. A host that records keystrokes can play them back at any precision.
-- **f returns the engine's codes.** In SOLVE the engine's own refusals --
+- **f returns the engine's codes.** In the root finder the engine's own refusals --
   `kFailed`, `kDivideByZero`, `kUndefinedResult`, `kTooLarge` -- mean f has
-  no value at x, and the search steps halfway back, as the 15C's turns
-  away. Any other code stops the work and becomes the answer's, so a host
+  no value at x, and the search steps halfway back. Any other code stops the work and becomes the answer's, so a host
   stops a long search by returning one of its own, above a hundred, say.
   In the integral every code stops it.
-- **Real only.** In complex mode the 15C solves and integrates the real
-  part alone. A host can do the same.
+- **Real only.** A host in a complex mode can solve and integrate the real
+  part alone.
 
 ### Solving
 
-- **The search is after the 15C's:** secant steps from the two guesses,
+- **The search:** secant steps from the two guesses,
   no further than a hundred times their spread at once, stepping on where
   f is level. Once the sign changes the stretch is narrowed by false
   position with the Illinois method's halving, a point past the root when
@@ -275,52 +271,51 @@ long	lzn_integrate		( LZNFunction f, void* context,
   promise more than that. For a function made of the engine's correctly
   rounded operations, the signs come out right unless f is close to
   nought for a long way on both sides of the root. A sign change across a
-  pole, as 1/x has at nought, is narrowed like a root, as on the 15C; f's
+  pole, as 1/x has at nought, is narrowed like a root; f's
   value there shows it for what it is.
 - **A root where f is exactly nought** is exact: x itself is returned.
 - **No sign change.** If the search finds none within a set number of
   steps, the answer is `kNoSolution`. A minimum, where f touches nought
   without crossing, is one such case. The targets still get the best x
-  found, the one before it and f there, as the 15C shows them after its
-  Error 8. This is the one exception to "the target zeroed on an error".
+  found, the one before it and f there, for a calculator to show. This is
+  the one exception to "the target zeroed on an error".
 
 ### Integrating
 
 - **The method is tanh-sinh quadrature.** It converges quickly at high
   precision and copes with a singularity at an end, as 1/√x at nought,
-  without f ever being taken at the end itself. The 15C likewise never
-  takes f at the ends.
-- **`places` sets the accuracy, as the 15C's display format does**: places
+  without f ever being taken at the end itself.
+- **`places` sets the accuracy, as a calculator's display format would**: places
   after the point, like the engine's precision. Level by level the step
   halves; the estimate stops refining when two levels agree to within half
   a unit in the `places`-th place, after three levels at least and twelve
-  at most. `errorTarget` gets their difference, rounded up: the 15C's
+  at most. `errorTarget` gets their difference, rounded up: the
   uncertainty. f is worked ten digits past `places`, and at a node near an
   end with as many more as it takes for the node's distance from the end
   to keep them, out to within b^−2W of the end, so that a singularity
   there is integrated to the places asked.
 - **What is promised.** An integral of a function the engine can't see
-  inside can't be guaranteed to every digit, any more than the 15C's can.
+  inside can't be guaranteed to every digit.
   The estimate is the quadrature's, and the error is an estimate of how
   far it is from the truth. Both come back at the target's precision.
 - **Lower greater than upper** gives the negative of the reversed
   integral. **Equal limits** give exactly nought, without calling f.
-- **Infinite limits are out.** As on the 15C, the host substitutes a
+- **Infinite limits are out.** The host substitutes a
   variable to make the interval finite.
 
 
 ## What stays out
 
-- **A calculator's registers**: the Σ registers or list, the five matrix
-  descriptors A–E, the result matrix and the programs. A host keeps them.
+- **A calculator's registers**: the statistics list or registers, named
+  matrices, a result matrix and programs. A host keeps them.
 - **Recording f**: learn mode, labels and playback are the host's. The
   library only calls the callback.
-- **The 15C's partitioned complex matrices** (its MATRIX 2, 3 and 4
-  transforms). Complex matrices are native here.
-- **The 15C's residual (MATRIX 6)**, which exists to refine an inexact
-  solve. A solve here is exact.
-- **Random numbers, hours-minutes-seconds, degrees and radians.** RAN# is
-  the platform's random source. →H and →H.MS are exact arithmetic with one
+- **Partitioned complex matrices**, and transforms between their forms.
+  Complex matrices are native here.
+- **A residual**, which exists to refine an inexact solve. A solve here is
+  exact.
+- **Random numbers, hours-minutes-seconds, degrees and radians.** Random
+  numbers are the platform's. →H and →H.MS are exact arithmetic with one
   division by 60 or 3600. →DEG and →RAD are one multiplication by the
   engine's π. A host does each with what the engine already has.
 
@@ -342,7 +337,7 @@ of its own; its time goes to the exact divisions. Statistics cost a pass
 over the list for the sums, one division and at most one square root.
 
 At 36 places erf, erfc, Φ and φ take under half a millisecond and Φ⁻¹
-about one; at 1,000 places a few milliseconds and 60 to 150. SOLVE on x² − 2
+about one; at 1,000 places a few milliseconds and 60 to 150. Finding the root of x² − 2
 from 1 and 2 calls f 17 times; ∫ of 4/(1 + x²) over [0, 1] to 36 places
 calls it 627 times, in 27 ms.
 
@@ -383,7 +378,7 @@ the correctly rounded value?
   refusal; bases mixed; identities (det(AB) = det(A)·det(B), A·A⁻¹ = I
   exactly, solving against I as inverting, the inverse undoing Φ);
   complex matrices.
-  - SOLVE on x² − 2, cos x − x, a root found exactly, no root, f with no
+  - The root finder on x² − 2, cos x − x, a root found exactly, no root, f with no
     value, and the host's own code.
   - ∫ of 4/(1 + x²) from 0 to 1 against π, of 1/√x and ln x from 0 to 1,
     reversed and equal limits, and the host's own code.

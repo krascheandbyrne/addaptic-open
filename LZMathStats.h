@@ -13,8 +13,7 @@
 #pragma once
 
 /*
-	What a scientific calculator of the HP-15C's kind has and the engine
-	did not: statistics on pairs of values, matrices real and complex, the
+	What a scientific calculator has and the engine did not: statistics on pairs of values, matrices real and complex, the
 	error function and the normal distribution, and a root finder and an
 	integrator for a function the host supplies -- see
 	docs/mathstats-api.md, which this follows. An optional fifth pair of
@@ -31,7 +30,7 @@
 	widens until the rounding is decided, with a bound on the error, as the
 	engine's other transcendental functions are.
 
-	**SOLVE and the integral** call a function the host supplies, so what
+	**The root finder and the integral** call a function the host supplies, so what
 	they promise is bounded by that function -- see lzn_solve and
 	lzn_integrate.
 
@@ -51,8 +50,8 @@
 /////////////////////////////////////////////////////////////////
 
 /*
-	A list of count values, or of count points (y, x), the 15C's Σ+ order:
-	y first. sample true divides by n - 1, as the 15C's s does, false by n.
+	A list of count values, or of count points (y, x), y first. sample true
+	divides by n - 1, false by n.
 
 	kUndefinedResult: no values; fewer than two for a sample; a regression,
 	estimate or correlation whose x do not vary (or, for the correlation,
@@ -65,8 +64,8 @@ long	lzs_variance		( CLZNumber** x, long count, bool sample, CLZNumber* targetNu
 long	lzs_deviation		( CLZNumber** x, long count, bool sample, CLZNumber* targetNumber );
 long	lzs_covariance		( CLZNumber** y, CLZNumber** x, long count, bool sample, CLZNumber* targetNumber );
 
-// The least-squares line y = slope x + intercept, the 15C's L.R. The two
-//	targets must differ...
+// The least-squares line y = slope x + intercept. The two targets must
+//	differ...
 long	lzs_regression		( CLZNumber** y, CLZNumber** x, long count,
 							  CLZNumber* slopeTarget, CLZNumber* interceptTarget );
 
@@ -162,18 +161,17 @@ long	lzm_frobenius_norm_complex	( LZCMatrix* a, CLZNumber* targetNumber );
 	finder and the integrator ask for more digits as they need them, so a
 	host that records keystrokes plays them back at any width.
 
-	f answers kNoError, or a code. In SOLVE, the engine's own refusals --
+	f answers kNoError, or a code. In the root finder, the engine's own refusals --
 	kFailed, kDivideByZero, kUndefinedResult, kTooLarge -- mean x lies
-	where f has no value, and the search turns away from it, as the 15C's
-	does. Any other code stops the work and is returned: a host stops a
+	where f has no value, and the search turns away from it. Any other code stops the work and is returned: a host stops a
 	long search by answering one of its own, above a hundred, say.
 */
 
 typedef long (*LZNFunction)( void* context, CLZNumber* x, CLZNumber* fx );
 
 /*
-	A root of f, from two guesses, which may be equal. The search is the
-	15C's -- a secant step, then, once the sign changes, a stretch narrowed
+	A root of f, from two guesses, which may be equal. The search is a
+	secant step, then, once the sign changes, a stretch narrowed
 	until both its ends round alike at the working precision, and those
 	signs checked again wider. The root is correctly rounded if f's signs
 	are right at the width finally used. previousTarget gets the stretch's
@@ -181,8 +179,8 @@ typedef long (*LZNFunction)( void* context, CLZNumber* x, CLZNumber* fx );
 
 	kNoSolution when no sign change turns up -- a minimum that touches
 	nought, or none -- and then, unlike any other refusal, the targets get
-	the best x found, the one before it and f there, as the 15C shows them
-	after its Error 8.
+	the best x found, the one before it and f there, for a calculator to
+	show.
 */
 
 long	lzn_solve			( LZNFunction f, void* context,
@@ -194,9 +192,9 @@ long	lzn_solve			( LZNFunction f, void* context,
 /*
 	The integral of f from lower to upper by tanh-sinh quadrature, which
 	never takes f at either end and copes with a singularity there. It is
-	refined until two levels agree to places places -- the 15C's display
-	format -- and errorTarget, optional, gets the size of their difference,
-	rounded up: the 15C's uncertainty. Equal limits give nought without
+	refined until two levels agree to places places -- as a calculator's
+	display format would set them -- and errorTarget, optional, gets the size of their difference,
+	rounded up: the uncertainty. Equal limits give nought without
 	calling f; lower above upper gives the negative of the reversed
 	integral.
 */

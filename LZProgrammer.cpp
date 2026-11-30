@@ -554,7 +554,7 @@ bool lzp_in_range( const Whole& value, LZPWord word )
 
 // A product's or quotient's answer: the encoding when the value fits, and
 //	when it does not, its low bits with the top bit the true sign in the
-//	signed modes (the HP-16C handbook, page 40)...
+//	signed modes...
 Limbs lzp_fitted( const Whole& value, LZPWord word, bool& bOutOfRange )
 {
 	Limbs	r = lzp_encode( value, word );

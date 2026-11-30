@@ -3,7 +3,7 @@
 //	AddapticMathStatsTests.cpp
 //
 //	The math and statistics functions' own suite: known answers, exact
-//	answers and ties, refusals, bases, SOLVE and the integral, identities,
+//	answers and ties, refusals, bases, the root finder and the integral, identities,
 //	complex matrices, and eight threads at once.
 //
 //	Copyright (c) 2026 by Krasche & Byrne LLC
@@ -443,7 +443,7 @@ static void TestBases()
 
 
 /////////////////////////////////////////////////////////////////
-//  SOLVE
+//  The root finder
 /////////////////////////////////////////////////////////////////
 
 // Counted from every thread, so atomic...
@@ -519,7 +519,7 @@ static std::string Solve( LZNFunction f, const char* g1, const char* g2, void* c
 
 static void TestSolve()
 {
-	Banner( "SOLVE" );
+	Banner( "The root finder" );
 
 	const char*	kRoot2 = "1.414213562373095048801688724209698079";
 

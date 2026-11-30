@@ -9,11 +9,10 @@
 #	edges and at random, in each complement mode, at word sizes from one
 #	bit to the widest, in five bases, against a reference written in
 #	Python's integers from docs/programmer-api.md. The reference works the
-#	way the HP-16C handbook describes rather than the way LZProgrammer.cpp
-#	does: shifts and rotates a bit at a time, one's complement by its
+#	way the design describes rather than the way LZProgrammer.cpp does: shifts and rotates a bit at a time, one's complement by its
 #	end-around carry, ranges from the values. Nothing rounds, so every
 #	answer and every flag must match exactly, the flags left alone where
-#	the HP-16C leaves them.
+#	the design leaves them.
 #
 #	The driver is auditprogrammer, built beside the tests. The exit status
 #	is the number of mismatches, capped at 100.
@@ -105,8 +104,8 @@ def encode(v, n, mode):
 	return v & mask_of(n)
 
 
-# A product's or quotient's answer and its out-of-range flag: the handbook's
-#	page 40, low bits, the sign bit the true sign in the signed modes...
+# A product's or quotient's answer and its out-of-range flag: its
+#	low bits, the sign bit the true sign in the signed modes...
 def fitted(v, n, mode):
 	r = encode(v, n, mode)
 	out = not in_range(v, n, mode)

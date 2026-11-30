@@ -287,10 +287,9 @@ and `lz_divide` already do.
 ## Programmer: `LZProgrammer`
 
 *New in 1.2.0.* `LZProgrammer.{h,cpp}` are the integer functions of a
-programmer's calculator, and behave as the HP-16C's do — but a word may be as
-wide as 32,768 bits rather than 64. Only a host that wants them compiles them.
-The design, and the cases the HP-16C's handbook leaves open, are
-[`docs/programmer-api.md`](docs/programmer-api.md).
+programmer's calculator, with words as wide as 32,768 bits. Only a host that
+wants them compiles them. The design, and the cases it decides that the rules
+leave open, are [`docs/programmer-api.md`](docs/programmer-api.md).
 
 - **A word is a bit pattern** of 1 to 32,768 bits, read unsigned or in one's
   or two's complement. Every operand and answer is the pattern itself, a whole
@@ -299,8 +298,8 @@ The design, and the cases the HP-16C's handbook leaves open, are
   value it stands for, and `lzp_pattern` makes one from a value.
 - **Arithmetic** — `lzp_add`, `lzp_subtract`, `lzp_multiply`, `lzp_divide`,
   `lzp_remainder`, `lzp_negate`, `lzp_abs` and `lzp_root_2` — setting the carry
-  and out-of-range flags exactly where the HP-16C does, and leaving them alone
-  where it does.
+  and out-of-range flags as the design's table gives them, and leaving them
+  alone where it does not.
 - **Double words** — `lzp_double_multiply`, `lzp_double_divide` and
   `lzp_double_remainder`, a product or dividend of twice the word.
 - **Bits** — `lzp_and`, `lzp_or`, `lzp_xor`, `lzp_not`; `lzp_shift`, logical or
@@ -335,13 +334,13 @@ for the root of a negative value, `kTooLarge` for a double-word quotient that
 does not fit a word, `kFailed` for an operand that is no pattern of the word.
 
 What is not arithmetic stays with the host: a calculator's stack, registers
-and display, and the HP-16C's own limits, such as a word size of nought meaning
-64.
+and display, and any narrower limits of its own, such as a word size of nought
+meaning 64.
 
 ## Math and statistics: `LZMathStats`
 
-*New in 1.3.0.* `LZMathStats.{h,cpp}` are what a scientific calculator of the
-HP-15C's kind has beyond the engine: statistics on pairs of values, matrices
+*New in 1.3.0.* `LZMathStats.{h,cpp}` are what a scientific calculator has
+beyond the engine: statistics on pairs of values, matrices
 real and complex, the error function and the normal distribution, and a root
 finder and an integrator for a function the host supplies. Only a host that
 wants them compiles them. The design is
@@ -350,8 +349,7 @@ wants them compiles them. The design is
 - **Statistics** — `lzs_mean`, `lzs_weighted_mean`, `lzs_variance`,
   `lzs_deviation` and `lzs_covariance`, sample or population;
   `lzs_regression`, the least-squares line, and from it `lzs_estimate_y`,
-  `lzs_estimate_x` and `lzs_correlation`. They take the whole list, y before x
-  as the 15C's Σ+ takes them.
+  `lzs_estimate_x` and `lzs_correlation`. They take the whole list, y before x.
 - **Matrices** up to 16 × 16 — `lzm_determinant`, `lzm_inverse`, `lzm_solve`
   for AX = B, `lzm_transpose`, `lzm_add`, `lzm_subtract`, `lzm_multiply`,
   `lzm_scale`, `lzm_row_norm` and `lzm_frobenius_norm` — and each again for
@@ -359,7 +357,7 @@ wants them compiles them. The design is
 - **Probability** — `lzs_erf`, `lzs_erfc`, and the standard normal's density
   `lzs_normal_density`, lower and upper tails `lzs_normal` and
   `lzs_normal_upper`, and inverse `lzs_normal_inverse`.
-- **SOLVE and ∫** — `lzn_solve` and `lzn_integrate` call a function of the
+- **A root finder and an integrator** — `lzn_solve` and `lzn_integrate` call a function of the
   host's, asking for f(x) at whatever precision they need, so a host that
   records keystrokes plays them back at any width.
 
@@ -395,15 +393,15 @@ is a number that ends, so every sum, product and elimination is worked in whole
 numbers exactly — matrices by Bareiss's fraction-free elimination — and each
 answer, one fraction or the square root of one, is rounded once in the target's
 own mode. A tie is a tie, a singular matrix is exactly singular (`kDivideByZero`,
-where the 15C nudges a pivot and answers anyway), and a nearly singular one
+rather than nudged into a large and meaningless answer), and a nearly singular one
 gets its exact inverse, correctly rounded. **erf and the normal distribution**
 are worked in binary fixed point with a bound on the error, widened until the
 rounding is decided; far out, a tail is known to lie under a quarter of the
-last place without being worked out. **SOLVE** narrows a sign change until both
+last place without being worked out. **The root finder** narrows a sign change until both
 ends round alike, then checks their signs at a wider width: its root is
 correctly rounded if f's signs are right there, and when there is no sign
-change it answers `kNoSolution` with the best x found, as the 15C shows it
-after Error 8. **The integral** is tanh-sinh quadrature, refined until two
+change it answers `kNoSolution` with the best x found, for a calculator
+to show. **The integral** is tanh-sinh quadrature, refined until two
 levels agree to the places asked, with their difference as its uncertainty;
 it copes with a singularity at an end, ∫ 1/√x over [0, 1] coming out 2 to every
 place.
@@ -510,7 +508,7 @@ for finance, the programmer functions, and math and statistics:
 | `LZAddaptic.h` | the version, error codes and build configuration |
 | `LZFinance.{h,cpp}` | the finance functions, optional |
 | `LZProgrammer.{h,cpp}` | the programmer functions, optional |
-| `LZMathStats.{h,cpp}` | statistics, matrices, probability, SOLVE and ∫, optional |
+| `LZMathStats.{h,cpp}` | statistics, matrices, probability, roots and integrals, optional |
 
 The test programs beside them — `AddapticTests.cpp`, `AddapticSweep.cpp`,
 `AddapticThreads.cpp`, `AddapticFinanceTests.cpp`,
@@ -610,8 +608,8 @@ Seven programs and five audits, each a gate:
   references worked out in Python's `decimal`: its own root finding, a bond's
   price summed payment by payment, amortisation replayed.
 - **`AddapticProgrammerTests`**, 69 checks, the programmer functions' own
-  suite: the HP-16C handbook's worked examples page by page, the cases it
-  leaves open, every refusal, words past 64 bits to the widest, patterns in
+  suite: worked examples, the cases the design decides that the rules leave
+  open, every refusal, words past 64 bits to the widest, patterns in
   bases 7 and 12, identities — a double product divided by a factor, a rotate
   by the whole word — and eight threads at once.
 - **`auditprogrammer.py`** checks every programmer function, at the edges and
@@ -621,7 +619,7 @@ Seven programs and five audits, each a gate:
   than from the C++. Nothing rounds, so every answer and flag must match.
 - **`AddapticMathStatsTests`**, 109 checks, the math and statistics suite:
   known values at 36 places, exact answers and ties in each half mode and in
-  base seven, every refusal, mixed bases, SOLVE and the integral on smooth,
+  base seven, every refusal, mixed bases, the root finder and the integral on smooth,
   singular and rootless functions and on the host's own stop code, identities
   — det(AB) = det(A) det(B), A A⁻¹ = I exactly — complex matrices, and eight
   threads at once.
