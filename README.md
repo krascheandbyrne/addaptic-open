@@ -11,7 +11,9 @@ every digit it is given — no binary representation error, no 53-bit ceiling �
 and every operation up through the transcendental functions is built from
 digit-by-digit primitives. **Every answer is correctly rounded** to the working
 precision, in any base from 2 to 16. An optional third pair of files adds the
-financial mathematics a business calculator needs, rounded the same way.
+financial mathematics a business calculator needs, rounded the same way, and a
+fourth the integer arithmetic of a computer's word, as a programmer's
+calculator has it.
 
 ```
 first operand  >> 99999999999999999999
@@ -282,6 +284,60 @@ calculator's registers, simple interest, depreciation and percentages — each
 of those last is exact arithmetic finished by one division, which `lz_multiply`
 and `lz_divide` already do.
 
+## Programmer: `LZProgrammer`
+
+*New in 1.2.0.* `LZProgrammer.{h,cpp}` are the integer functions of a
+programmer's calculator, and behave as the HP-16C's do — but a word may be as
+wide as 32,768 bits rather than 64. Only a host that wants them compiles them.
+The design, and the cases the HP-16C's handbook leaves open, are
+[`docs/programmer-api.md`](docs/programmer-api.md).
+
+- **A word is a bit pattern** of 1 to 32,768 bits, read unsigned or in one's
+  or two's complement. Every operand and answer is the pattern itself, a whole
+  number from 0 to 2ⁿ − 1, so one's complement keeps its negative nought and a
+  change of mode re-reads the same bits. `lzp_value` reads a pattern as the
+  value it stands for, and `lzp_pattern` makes one from a value.
+- **Arithmetic** — `lzp_add`, `lzp_subtract`, `lzp_multiply`, `lzp_divide`,
+  `lzp_remainder`, `lzp_negate`, `lzp_abs` and `lzp_root_2` — setting the carry
+  and out-of-range flags exactly where the HP-16C does, and leaving them alone
+  where it does.
+- **Double words** — `lzp_double_multiply`, `lzp_double_divide` and
+  `lzp_double_remainder`, a product or dividend of twice the word.
+- **Bits** — `lzp_and`, `lzp_or`, `lzp_xor`, `lzp_not`; `lzp_shift`, logical or
+  arithmetic, and `lzp_rotate`, through the carry or not, by any count to the
+  word; `lzp_set_bit`, `lzp_clear_bit`, `lzp_test_bit`, `lzp_mask`,
+  `lzp_bit_count` and `lzp_left_justify`.
+
+```cpp
+LZPWord		word = { 16, CM_twos };
+LZPFlags	flags = { false, false };
+CLZNumber	y( "0x7FFF" ), x( "0x2" ), r, v;
+
+lzp_multiply( &y, &x, word, &flags, &r );	// 7FFE, flags.outOfRange set
+
+CLZNumber	all( "0xFFFF" );
+lzp_value( &all, word, &v );			// -1
+
+// A word of 128 bits, unsigned: all ones squared, as a double word...
+LZPWord		wide = { 128, CM_unsigned };
+CLZNumber	ones( "0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF" ), high, low;
+
+lzp_double_multiply( &ones, &ones, wide, &flags, &high, &low );
+// high FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE, low 1
+```
+
+Nothing rounds: every answer is whole and exact, in the first operand's base,
+whatever that is — a pattern may be held in base 7 as well as 16. The work is
+done on a binary image of each operand, so even at the widest word, in base
+ten, no operation takes more than a few milliseconds. A target is required, and
+the refusals are the engine's own codes: `kDivideByZero`, `kUndefinedResult`
+for the root of a negative value, `kTooLarge` for a double-word quotient that
+does not fit a word, `kFailed` for an operand that is no pattern of the word.
+
+What is not arithmetic stays with the host: a calculator's stack, registers
+and display, and the HP-16C's own limits, such as a word size of nought meaning
+64.
+
 ## The bench
 
 `Addaptic` is a console harness for exercising the engine. It prompts for a
@@ -338,8 +394,8 @@ to them.
 
 ## Versions
 
-This is Addaptic **1.1.0**, which adds the finance functions to the first
-numbered release, 1.0.0. Releases are numbered
+This is Addaptic **1.2.0**, which adds the programmer functions; 1.1.0 added
+the finance functions to the first numbered release, 1.0.0. Releases are numbered
 by [semantic versioning](https://semver.org): the major number moves for a
 change that can break a caller, the minor for something added, and the last
 for a fix. A fix may change an answer, one that was not correctly rounded
@@ -368,8 +424,8 @@ after any change to the digit arrays, since the accuracy suite measures digits
 and a stray read or write costs none. Configuring with `-DADDAPTIC_TSAN=ON`
 adds ThreadSanitizer instead, for the races the threads gate cannot see.
 
-C++17, no external dependencies. Three translation units, and a fourth for
-finance:
+C++17, no external dependencies. Three translation units, and one more each
+for finance and the programmer functions:
 
 | File | Contents |
 |---|---|
@@ -378,10 +434,12 @@ finance:
 | `LZNumber.{h,cpp}` | `CLZNumber` — representation, storage, rounding, base conversion |
 | `LZAddaptic.h` | the version, error codes and build configuration |
 | `LZFinance.{h,cpp}` | the finance functions, optional |
+| `LZProgrammer.{h,cpp}` | the programmer functions, optional |
 
 The test programs beside them — `AddapticTests.cpp`, `AddapticSweep.cpp`,
-`AddapticThreads.cpp`, `AddapticFinanceTests.cpp` and the audits'
-`auditrounding.cpp` and `auditfinance.cpp` — are described under Tests.
+`AddapticThreads.cpp`, `AddapticFinanceTests.cpp`,
+`AddapticProgrammerTests.cpp` and the audits' `auditrounding.cpp`,
+`auditfinance.cpp` and `auditprogrammer.cpp` — are described under Tests.
 
 ## Accuracy
 
@@ -428,13 +486,14 @@ as that stands.
 ## Tests
 
 ```bash
-ctest --test-dir build --output-on-failure    # the suite, the sweep, the threads gate, finance
+ctest --test-dir build --output-on-failure    # the suite, the sweep, the threads gate, finance, programmer
 python3 auditrounding.py build/auditrounding  # the audit, from the repository root
 python3 auditfinance_edges.py build/auditfinance  # the finance audits, likewise
 python3 auditfinance.py build/auditfinance
+python3 auditprogrammer.py build/auditprogrammer  # the programmer audit
 ```
 
-Five programs and three audits, each a gate:
+Six programs and four audits, each a gate:
 
 - **`AddapticTests`**, 2,805 checks, exercises the API directly, so it reaches
   functions the bench has no key for: exact arithmetic, division and its
@@ -472,6 +531,16 @@ Five programs and three audits, each a gate:
   **`auditfinance.py`** asks the same of random cases across magnitudes, its
   references worked out in Python's `decimal`: its own root finding, a bond's
   price summed payment by payment, amortisation replayed.
+- **`AddapticProgrammerTests`**, 69 checks, the programmer functions' own
+  suite: the HP-16C handbook's worked examples page by page, the cases it
+  leaves open, every refusal, words past 64 bits to the widest, patterns in
+  bases 7 and 12, identities — a double product divided by a factor, a rotate
+  by the whole word — and eight threads at once.
+- **`auditprogrammer.py`** checks every programmer function, at the edges and
+  at random, at word sizes from 1 bit to 32,768 in each complement mode and in
+  bases 2, 7, 10, 12 and 16 — every pair of patterns exhaustively at 1 to 4 bits
+  — against a reference in Python's integers written from the design rather
+  than from the C++. Nothing rounds, so every answer and flag must match.
 
 **CI runs them on every push that touches code** — `.github/workflows/ci.yml`:
 GCC on Linux and MSVC on Windows run them all and require the sweep's
