@@ -468,8 +468,9 @@ to them.
 
 ## Versions
 
-This is Addaptic **1.2.0**, which adds the programmer functions; 1.1.0 added
-the finance functions to the first numbered release, 1.0.0. Releases are numbered
+This is Addaptic **1.3.0**, which adds the math and statistics functions;
+1.2.0 added the programmer functions, and 1.1.0 the finance functions, to the
+first numbered release, 1.0.0. Releases are numbered
 by [semantic versioning](https://semver.org): the major number moves for a
 change that can break a caller, the minor for something added, and the last
 for a fix. A fix may change an answer, one that was not correctly rounded

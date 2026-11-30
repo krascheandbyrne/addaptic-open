@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Addaptic VERSION 1.2.0)
+project(Addaptic VERSION 1.3.0)
 
 # The version is stated twice, here and in LZAddaptic.h, which a
 # program reads; the two must agree.

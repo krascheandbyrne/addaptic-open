@@ -1,6 +1,6 @@
 # Math and statistics functions: the API
 
-*Agreed 2026-11-30; built, to be released in Addaptic 1.3.0.*
+*Agreed 2026-11-30; released in Addaptic 1.3.0.*
 
 Addaptic 1.3.0 adds what the HP-15C has and the engine lacks:
 
