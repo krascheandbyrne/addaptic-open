@@ -27,6 +27,11 @@ import sys
 
 FAILED, DIVIDE_BY_ZERO, UNDEFINED, TOO_LARGE = 1, 3, 4, 6
 
+# Python 3.11 and later refuse to write an integer of more than 4,300
+#	digits as text unless told to, and a word here has nearly 10,000...
+if hasattr(sys, "set_int_max_str_digits"):
+	sys.set_int_max_str_digits(0)
+
 WIDTHS = [1, 2, 3, 4, 5, 7, 8, 12, 15, 16, 31, 32, 33, 63, 64, 65, 100, 128, 1000, 4096, 32768]
 QUICK_WIDTHS = [1, 2, 3, 4, 8, 16, 32, 63, 64, 65, 128, 1000]
 BASES = [2, 7, 10, 12, 16]
