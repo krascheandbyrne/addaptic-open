@@ -1,6 +1,6 @@
 # Programmer functions: the API
 
-*Agreed 2026-11-29; built for Addaptic 1.2.0, not yet released.*
+*Agreed 2026-11-29; released in Addaptic 1.2.0.*
 
 Addaptic 1.2.0 adds the integer arithmetic of a computer's word: a fixed
 number of bits, read unsigned or signed in one's or two's complement, with
