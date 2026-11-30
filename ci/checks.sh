@@ -11,6 +11,7 @@
 #	  magnitudes   AddapticSweep, against AddapticSweepExpect.h
 #	  threads      AddapticThreads
 #	  finance      AddapticFinanceTests, the finance functions' suite
+#	  programmer   AddapticProgrammerTests, the programmer functions' suite
 #	  audit        auditrounding.py: every sweep case against its correctly
 #	               rounded value, worked in Python's decimal
 #	  finance-audit  auditfinance_edges.py, answers built on and beside a
@@ -19,6 +20,10 @@
 #	               rounded value, worked in Python. A fixed seed, so a
 #	               failure repeats; the random audit is the slow one, its
 #	               references found by Python itself, so it runs few
+#	  programmer-audit  auditprogrammer.py: every programmer function at
+#	               the edges and at random, in each complement mode, at word
+#	               sizes to the widest, in five bases, against a reference in
+#	               Python's integers; exact, so every answer and flag must match
 #	  calibration  AddapticSweep --calibrate, which must reproduce the
 #	               committed AddapticSweepExpect.h exactly: an engine that
 #	               answers better than its expectations record fails until
@@ -151,6 +156,28 @@ finance_audit() {
 	[ $rc_edges -eq 0 ] && [ $rc_random -eq 0 ]
 }
 
+programmer() {
+	"$bin/AddapticProgrammerTests$x" > "$bin/programmer.txt" 2>&1
+	local rc=$?
+	[ $rc -ne 0 ] && explain "$bin/programmer.txt"
+	grep '^  FAIL' -A2 "$bin/programmer.txt" | head -40
+	tail -2 "$bin/programmer.txt" | head -1
+	return $rc
+}
+
+programmer_audit() {
+	if [ -z "$py" ]; then
+		echo "no Python with decimal on this machine"
+		return 1
+	fi
+	"$py" auditprogrammer.py "$bin/auditprogrammer$x" > "$bin/programmer-audit.txt" 2>&1
+	local rc=$?
+	[ $rc -ne 0 ] && explain "$bin/programmer-audit.txt"
+	grep -A2 '^MISMATCH' "$bin/programmer-audit.txt" | head -40
+	tail -1 "$bin/programmer-audit.txt"
+	return $rc
+}
+
 calibration() {
 	"$bin/AddapticSweep$x" --calibrate 2>/dev/null | tr -d '\r' > "$bin/calibration.h"
 	if tr -d '\r' < AddapticSweepExpect.h | cmp -s - "$bin/calibration.h"; then
@@ -166,9 +193,11 @@ check accuracy accuracy
 check magnitudes magnitudes
 check threads threads
 check finance finance
+check programmer programmer
 
 check audit audit
 check finance-audit finance_audit
+check programmer-audit programmer_audit
 
 if [ $sanitized -eq 0 ]; then
 	check calibration calibration
