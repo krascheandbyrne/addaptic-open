@@ -43,6 +43,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <memory>
 #include <string>
 #include <thread>
@@ -86,6 +87,15 @@ static std::string Code( long lCode, CLZNumber* pTarget = nullptr )
 		s += pTarget->FlagIsOn( kfQNaN ) || pTarget->FlagIsOn( kfInfinity ) ? " flagged" : " unflagged";
 
 	return s;
+}
+
+// The code, then the answer read after it: in one expression the compiler
+//	may read the target before the function writes it, and GCC and MSVC do...
+static std::string Then( long lCode, const std::function<std::string()>& text )
+{
+	std::string	s = Code( lCode );
+
+	return s + " " + text();
 }
 
 // Numbers kept alive for a test, made in a base...
@@ -234,21 +244,21 @@ static void TestExact()
 	auto		y = n.List( { "2.1", "3.9", "6.2", "7.8", "10.1" } );
 	CLZNumber	t, u;
 
-	Check( "mean", Code( lzs_mean( x.data(), 5, &t ) ) + " " + Text( &t ), "code 0 3" );
-	Check( "mean y", Code( lzs_mean( y.data(), 5, &t ) ) + " " + Text( &t ), "code 0 6.02" );
-	Check( "sample variance", Code( lzs_variance( x.data(), 5, true, &t ) ) + " " + Text( &t ), "code 0 2.5" );
-	Check( "population variance", Code( lzs_variance( x.data(), 5, false, &t ) ) + " " + Text( &t ), "code 0 2" );
-	Check( "sample deviation", Code( lzs_deviation( x.data(), 5, true, &t ) ) + " " + Text( &t ),
+	Check( "mean", Then( lzs_mean( x.data(), 5, &t ), [&] { return Text( &t ); } ), "code 0 3" );
+	Check( "mean y", Then( lzs_mean( y.data(), 5, &t ), [&] { return Text( &t ); } ), "code 0 6.02" );
+	Check( "sample variance", Then( lzs_variance( x.data(), 5, true, &t ), [&] { return Text( &t ); } ), "code 0 2.5" );
+	Check( "population variance", Then( lzs_variance( x.data(), 5, false, &t ), [&] { return Text( &t ); } ), "code 0 2" );
+	Check( "sample deviation", Then( lzs_deviation( x.data(), 5, true, &t ), [&] { return Text( &t ); } ),
 		   "code 0 1.581138830084189665999446772216359267" );
-	Check( "covariance", Code( lzs_covariance( y.data(), x.data(), 5, true, &t ) ) + " " + Text( &t ), "code 0 4.975" );
+	Check( "covariance", Then( lzs_covariance( y.data(), x.data(), 5, true, &t ), [&] { return Text( &t ); } ), "code 0 4.975" );
 
 	long	rc = lzs_regression( y.data(), x.data(), 5, &t, &u );
 
 	Check( "regression", Code( rc ) + " " + Text( &t ) + " " + Text( &u ), "code 0 1.99 0.05" );
-	Check( "y-hat 6", Code( lzs_estimate_y( y.data(), x.data(), 5, n( "6" ), &t ) ) + " " + Text( &t ), "code 0 11.99" );
-	Check( "x-hat 12", Code( lzs_estimate_x( y.data(), x.data(), 5, n( "12" ), &t ) ) + " " + Text( &t ),
+	Check( "y-hat 6", Then( lzs_estimate_y( y.data(), x.data(), 5, n( "6" ), &t ), [&] { return Text( &t ); } ), "code 0 11.99" );
+	Check( "x-hat 12", Then( lzs_estimate_x( y.data(), x.data(), 5, n( "12" ), &t ), [&] { return Text( &t ); } ),
 		   "code 0 6.005025125628140703517587939698492462" );
-	Check( "correlation", Code( lzs_correlation( y.data(), x.data(), 5, &t ) ) + " " + Text( &t ),
+	Check( "correlation", Then( lzs_correlation( y.data(), x.data(), 5, &t ), [&] { return Text( &t ); } ),
 		   "code 0 0.998651755568965658978739518135637849" );
 
 	auto	line = n.List( { "-1", "2", "5", "8" } );			// y = 3x - 1 at x = 0..3
@@ -262,7 +272,7 @@ static void TestExact()
 	auto	w = n.List( { "1", "3" } );
 	auto	v = n.List( { "10", "20" } );
 
-	Check( "weighted mean", Code( lzs_weighted_mean( v.data(), w.data(), 2, &t ) ) + " " + Text( &t ), "code 0 17.5" );
+	Check( "weighted mean", Then( lzs_weighted_mean( v.data(), w.data(), 2, &t ), [&] { return Text( &t ); } ), "code 0 17.5" );
 
 	Banner( "Ties" );
 
@@ -293,13 +303,13 @@ static void TestExact()
 	Matrix		inv( 3, 3 );
 	CLZNumber	d;
 
-	Check( "determinant", Code( lzm_determinant( &a.m, &d ) ) + " " + Text( &d ), "code 0 4" );
-	Check( "inverse", Code( lzm_inverse( &a.m, &inv.m ) ) + " " + inv.Text(),
+	Check( "determinant", Then( lzm_determinant( &a.m, &d ), [&] { return Text( &d ); } ), "code 0 4" );
+	Check( "inverse", Then( lzm_inverse( &a.m, &inv.m ), [&] { return inv.Text(); } ),
 		   "code 0 0.75 0.5 0.25 / 0.5 1 0.5 / 0.25 0.5 0.75" );
 
 	Matrix		b( 3, 1, { "1", "0", "1" } ), xsol( 3, 1 );
 
-	Check( "solve", Code( lzm_solve( &a.m, &b.m, &xsol.m ) ) + " " + xsol.Text(), "code 0 1 / 1 / 1" );
+	Check( "solve", Then( lzm_solve( &a.m, &b.m, &xsol.m ), [&] { return xsol.Text(); } ), "code 0 1 / 1 / 1" );
 
 	Matrix		p( 2, 2, { "0", "1", "1", "0" } );
 
@@ -308,8 +318,8 @@ static void TestExact()
 
 	Matrix		r( 2, 3, { "1", "2", "3", "4", "5", "6" } ), rt( 3, 2 ), rr( 2, 2 );
 
-	Check( "transpose", Code( lzm_transpose( &r.m, &rt.m ) ) + " " + rt.Text(), "code 0 1 4 / 2 5 / 3 6" );
-	Check( "product", Code( lzm_multiply( &r.m, &rt.m, &rr.m ) ) + " " + rr.Text(), "code 0 14 32 / 32 77" );
+	Check( "transpose", Then( lzm_transpose( &r.m, &rt.m ), [&] { return rt.Text(); } ), "code 0 1 4 / 2 5 / 3 6" );
+	Check( "product", Then( lzm_multiply( &r.m, &rt.m, &rr.m ), [&] { return rr.Text(); } ), "code 0 14 32 / 32 77" );
 	lzm_row_norm( &r.m, &d );
 	Check( "row norm", Text( &d ), "15" );
 	lzm_frobenius_norm( &r.m, &d );
@@ -327,7 +337,7 @@ static void TestExact()
 	// In place: the target the operand...
 	Matrix		ip( 2, 2, { "4", "7", "2", "6" } );
 
-	Check( "inverse in place", Code( lzm_inverse( &ip.m, &ip.m ) ) + " " + ip.Text(), "code 0 0.6 -0.7 / -0.2 0.4" );
+	Check( "inverse in place", Then( lzm_inverse( &ip.m, &ip.m ), [&] { return ip.Text(); } ), "code 0 0.6 -0.7 / -0.2 0.4" );
 }
 
 
@@ -606,7 +616,11 @@ static void TestIntegrals()
 	Check( "1 / sqrt(x), singular at 0", Integral( OneOverRoot, "0", "1", 36 ), "code 0 2.000000000000000000000000000000000000" );
 	Check( "ln x over [0, 1]", Integral( LogE, "0", "1", 36 ), "code 0 -1.000000000000000000000000000000000000" );
 	Check( "reversed", Integral( Cube, "2", "-1", 36 ), "code 0 -3.750000000000000000000000000000000000" );
-	Check( "equal limits", Integral( Cube, "1", "1", 36, &s_error ) + " " + s_error, "code 0 0 0" );
+	{
+		std::string	s_value = Integral( Cube, "1", "1", 36, &s_error );
+
+		Check( "equal limits", s_value + " " + s_error, "code 0 0 0" );
+	}
 	Check( "the host stops it", Integral( Stops, "0", "1", 36 ), "code 123 0" );
 
 	// To six places: the estimate within its uncertainty, which is small...
@@ -697,12 +711,12 @@ static void TestComplex()
 	CMatrix		a( 2, 2, { "1", "1", "2", "0", "0", "-1", "3", "2" } );
 	CLZComplex	d;
 
-	Check( "determinant", Code( lzm_determinant_complex( &a.m, &d ) ) + " " + Text( &d.m_real ) + "," + Text( &d.m_imag ),
+	Check( "determinant", Then( lzm_determinant_complex( &a.m, &d ), [&] { return Text( &d.m_real ) + "," + Text( &d.m_imag ); } ),
 		   "code 0 1,7" );
 
 	CMatrix		inv( 2, 2 ), prod( 2, 2 );
 
-	Check( "inverse", Code( lzm_inverse_complex( &a.m, &inv.m ) ) + " " + inv.Text(),
+	Check( "inverse", Then( lzm_inverse_complex( &a.m, &inv.m ), [&] { return inv.Text(); } ),
 		   "code 0 0.34,-0.38 -0.04,0.28 / 0.14,0.02 0.16,-0.12" );
 	lzm_multiply_complex( &a.m, &inv.m, &prod.m );
 	Check( "A A^-1", prod.Text(), "1,0 0,0 / 0,0 1,0" );
