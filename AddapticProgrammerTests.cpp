@@ -156,7 +156,7 @@ static void TestWorkedExamples()
 		CLZNumber	v;
 
 		lzp_value( &r, Word( 4, CM_ones ), &v, &b_nz );
-		Check( "negative nought", Text( &v ) + (b_nz ? " -0" : " +0"), "0 -0" );
+		Check( "negative zero", Text( &v ) + (b_nz ? " -0" : " +0"), "0 -0" );
 	}
 
 	// 3 - 4 in one's complement borrows, and takes one more...
@@ -428,15 +428,15 @@ static void TestRefusals()
 			   std::to_string( lWant ) + " zeroed C=1 G=0" );
 	};
 
-	refused( "word of nought", lzp_add( &ok, &ok, Word( 0 ), &f, &r ), kFailed );
+	refused( "word of zero", lzp_add( &ok, &ok, Word( 0 ), &f, &r ), kFailed );
 	refused( "word too wide", lzp_add( &ok, &ok, Word( kMaxWordBits + 1 ), &f, &r ), kFailed );
 	refused( "operand past the word", lzp_add( &wide, &ok, Word( 8 ), &f, &r ), kFailed );
 	refused( "negative operand", lzp_add( &negative, &ok, Word( 8 ), &f, &r ), kFailed );
 	refused( "fractional operand", lzp_add( &half, &ok, Word( 8 ), &f, &r ), kFailed );
 	refused( "null operand", lzp_add( nullptr, &ok, Word( 8 ), &f, &r ), kFailed );
-	refused( "divide by nought", lzp_divide( &ok, &zero, Word( 8 ), &f, &r ), kDivideByZero );
-	refused( "remainder by nought", lzp_remainder( &ok, &zero, Word( 8 ), &r ), kDivideByZero );
-	refused( "double divide by nought", lzp_double_divide( &ok, &ok, &zero, Word( 8 ), &f, &r ), kDivideByZero );
+	refused( "divide by zero", lzp_divide( &ok, &zero, Word( 8 ), &f, &r ), kDivideByZero );
+	refused( "remainder by zero", lzp_remainder( &ok, &zero, Word( 8 ), &r ), kDivideByZero );
+	refused( "double divide by zero", lzp_double_divide( &ok, &ok, &zero, Word( 8 ), &f, &r ), kDivideByZero );
 	refused( "double quotient too large", lzp_double_divide( &ok, &ok, &ok, Word( 8 ), &f, &r ), kTooLarge );
 
 	In			minus( "255", 10 );

@@ -296,10 +296,10 @@ static void TestExactAnswers()
 {
 	Banner( "exact answers" );
 
-	Check( "pmt at a rate of nought, short", Tvm( "pmt", 2, PT_end, "12", "0", "1200", "0" ), "-100" );
-	Check( "pmt at a rate of nought, not ending", Tvm( "pmt", 2, PT_end, "7", "0", "100", "0" ), "-14.29" );
-	Check( "fv at a rate of nought", Tvm( "fv", 2, PT_end, "10", "0", "-100", "-10" ), "200" );
-	Check( "pv at a rate of nought", Tvm( "pv", 4, PT_begin, "10", "0", "-10", "-50" ), "150" );
+	Check( "pmt at a rate of zero, short", Tvm( "pmt", 2, PT_end, "12", "0", "1200", "0" ), "-100" );
+	Check( "pmt at a rate of zero, not ending", Tvm( "pmt", 2, PT_end, "7", "0", "100", "0" ), "-14.29" );
+	Check( "fv at a rate of zero", Tvm( "fv", 2, PT_end, "10", "0", "-100", "-10" ), "200" );
+	Check( "pv at a rate of zero", Tvm( "pv", 4, PT_begin, "10", "0", "-10", "-50" ), "150" );
 
 	// A rate is written to the width, exact or not: five and an eighth percent...
 	Check( "rate exactly 5.125, half-even", Tvm( "rate", 2, PT_end, "1", "-100", "0", "105.125" ), "5.12" );
@@ -348,8 +348,8 @@ static void TestBasesAndModes()
 	Check( "pv in base sixteen", Tvm( "pv", 4, PT_end, "168", "0.8", "-257.8", "0", 16 ), "18697.92A5" );
 	Check( "pv rounded down", Tvm( "pv", 2, PT_end, "60", "0.75", "-450", "0", 10, RM_round_floor ), "21678.01" );
 	Check( "pv rounded up", Tvm( "pv", 2, PT_end, "60", "0.75", "-450", "0", 10, RM_round_ceiling ), "21678.02" );
-	Check( "pv toward nought", Tvm( "pv", 2, PT_end, "60", "0.75", "-450", "0", 10, RM_round_down ), "21678.01" );
-	Check( "pv away from nought", Tvm( "pv", 2, PT_end, "60", "0.75", "-450", "0", 10, RM_round_up ), "21678.02" );
+	Check( "pv toward zero", Tvm( "pv", 2, PT_end, "60", "0.75", "-450", "0", 10, RM_round_down ), "21678.01" );
+	Check( "pv away from zero", Tvm( "pv", 2, PT_end, "60", "0.75", "-450", "0", 10, RM_round_up ), "21678.02" );
 
 	// The answer is in the first operand's base, the rest brought into it...
 	CLZNumber	n, rate, pmt, fv, answer;
@@ -394,7 +394,7 @@ static void TestRefusals()
 
 	Check( "irr of flows that never change sign", Irr( 2, positive ), "ERR 7" );
 	Check( "irr of flows that change sign but have no root", Irr( 2, noRoot ), "ERR 7" );
-	Check( "npv with a count of nought", Npv( 2, "5", counted ), "ERR 1" );
+	Check( "npv with a count of zero", Npv( 2, "5", counted ), "ERR 1" );
 	CheckTrue( "sign changes of no flows", lzf_sign_changes( nullptr, nullptr, 1 ) == -1 );
 
 	Check( "bond, three coupons a year", Bond( false, 2, "5", "4", 3, 10, "30", "120" ), "ERR 1" );

@@ -360,7 +360,7 @@ static void TestRefusals()
 	Check( "sample of one", Code( lzs_variance( one.data(), 1, true, &t ), &t ), "code 4 flagged" );
 	Check( "regression, x level", Code( lzs_regression( ys.data(), same.data(), 3, &t, &u ), &u ), "code 4 flagged" );
 	Check( "correlation, y level", Code( lzs_correlation( level.data(), ys.data(), 3, &t ), &t ), "code 4 flagged" );
-	Check( "x-hat, slope nought", Code( lzs_estimate_x( level.data(), ys.data(), 3, n( "1" ), &t ), &t ), "code 4 flagged" );
+	Check( "x-hat, slope zero", Code( lzs_estimate_x( level.data(), ys.data(), 3, n( "1" ), &t ), &t ), "code 4 flagged" );
 	Check( "regression, one target", Code( lzs_regression( ys.data(), ys.data(), 3, &t, &t ), &t ), "code 1 flagged" );
 	Check( "null target", Code( lzs_mean( ys.data(), 3, nullptr ) ), "code 1" );
 
@@ -396,7 +396,7 @@ static void TestRefusals()
 	CLZNumber	d;
 
 	lzm_determinant( &s.m, &d );
-	Check( "a singular determinant is nought", Text( &d ), "0" );
+	Check( "a singular determinant is zero", Text( &d ), "0" );
 
 	Check( "Phi^-1 0", Of( lzs_normal_inverse, "0" ), "code 1 flagged" );
 	Check( "Phi^-1 1", Of( lzs_normal_inverse, "1" ), "code 1 flagged" );

@@ -1407,14 +1407,14 @@ static void TestPackedDivision()
 		bool		b_remainder = false;
 		bool		b_answered = lzi_packed_divide( three, 1, divisor, 10, 10, quotient, 2, &b_remainder );
 
-		CheckTrue( "3 / 1000000007 is nought, remainder 3",
+		CheckTrue( "3 / 1000000007 is zero, remainder 3",
 				   b_answered && (quotient[ 0 ] == 0) && (quotient[ 1 ] == 0) && b_remainder, "" );
 
 		b_answered = lzi_packed_divide( nought, 1, divisor, 10, 10, quotient, 2, &b_remainder );
 
 		CheckTrue( "0 / 1000000007, nothing left", b_answered && !b_remainder, "" );
 
-		CheckTrue( "a nought divisor is declined",
+		CheckTrue( "a zero divisor is declined",
 				   !lzi_packed_divide( divisor, 10, nought, 1, 10, quotient, 2, &b_remainder ), "" );
 	}
 
@@ -5199,9 +5199,9 @@ static void TestQuietFailures()
 			root of -8 was 0 reported as success.
 		*/
 		{ "even root of a negative", "-8", "2",   'N', kFailed, kfQNaN },
-		{ "root of order nought",    "8",  "0",   'N', kFailed, kfQNaN },
+		{ "root of order zero",    "8",  "0",   'N', kFailed, kfQNaN },
 		{ "fractional root of a negative", "-8", "2.5", 'N', kFailed, kfQNaN },
-		{ "negative order of nought", "0", "-3",  'N', kUndefinedResult, kfInfinity },
+		{ "negative order of zero", "0", "-3",  'N', kUndefinedResult, kfInfinity },
 		{ "5 / 0",                  "5",  "0",     '/', kDivideByZero,    kfDiv0     },
 		{ "0 / 0",                  "0",  "0",     '/', kUndefinedResult, kfQNaN     },
 		{ "5 modulo 0",             "5",  "0",     '%', kDivideByZero,    0          },
@@ -5468,7 +5468,7 @@ static void TestQuietFailures()
 		CLZNumber a;
 		CheckTrue( "0X15 is not a prefix", a.Assign( "0X15" ) == kNoError, "" );
 		CheckTrue( "0X15 stays base ten", a.m_lBase == 10, "" );
-		CheckRendering( "0X15 is nought", &a, "0" );
+		CheckRendering( "0X15 is zero", &a, "0" );
 	}
 
 	/*
@@ -5637,10 +5637,10 @@ static void TestQuietFailures()
 
 	{
 		CLZNumber a;
-		a.Assign( "00" );   CheckRendering( "\"00\" renders as a nought", &a, "0" );
-		a.Assign( "000" );  CheckRendering( "\"000\" renders as a nought", &a, "0" );
-		a.Assign( "-000" ); CheckRendering( "\"-000\" renders as a nought", &a, "0" );
-		a.Assign( "0e10" ); CheckRendering( "\"0e10\" renders as a nought", &a, "0" );
+		a.Assign( "00" );   CheckRendering( "\"00\" renders as a zero", &a, "0" );
+		a.Assign( "000" );  CheckRendering( "\"000\" renders as a zero", &a, "0" );
+		a.Assign( "-000" ); CheckRendering( "\"-000\" renders as a zero", &a, "0" );
+		a.Assign( "0e10" ); CheckRendering( "\"0e10\" renders as a zero", &a, "0" );
 	}
 
 	/*
@@ -5940,7 +5940,7 @@ static void TestFlagPropagation()
 			{ "inf to the tenth",    "10", kfInfinity, false, nullptr },
 			{ "inf to the second",   "2",  kfInfinity, false, nullptr },
 			{ "inf to the minus 2",  "-2", 0,          true,  "0"     },
-			{ "inf to the nought",   "0",  0,          true,  "1"     },
+			{ "inf to the zero",   "0",  0,          true,  "1"     },
 		};
 
 		for ( auto& theCase : powers )
@@ -6147,7 +6147,7 @@ static void TestRaising()
 
 		Set( a, "0" );     Set( b, "999999999999999999999999999999999999" );
 		lz_multiply( &a, &b, &result );
-		CheckExact( "nought by a long number", &result, "0" );
+		CheckExact( "zero by a long number", &result, "0" );
 	}
 
 	// An exponent written in another base counts the same...
@@ -6354,14 +6354,14 @@ static void TestPowerEdges()
 		long	l_code = lz_power( &x, &y, nullptr );
 
 		CheckTrue( "0^-1 in place", (l_code == kDivideByZero) && x.FlagIsOn( kfInfinity ) && x.IsZero(),
-				   "the base becomes a flagged nought" );
+				   "the base becomes a flagged zero" );
 
 		x.Assign( 2L );
 		y.Assign( "2.5" );
 		l_code = lz_raise_n( &x, &y, nullptr );
 
 		CheckTrue( "raise_n 2^2.5 in place", (l_code == kFailed) && x.FlagIsOn( kfQNaN ) && x.IsZero(),
-				   "the base becomes a flagged nought" );
+				   "the base becomes a flagged zero" );
 	}
 
 	// A negative base in another base, and an exponent in a third...
@@ -6565,7 +6565,7 @@ static void TestRendering()
 		past the end, which ASan reports and the plain build does not.
 	*/
 
-	Banner( "The nought in front of the mark" );
+	Banner( "The zero in front of the mark" );
 
 	struct { const char* szValue; const char* szExpect; } fronted[] =
 	{
@@ -6578,7 +6578,7 @@ static void TestRendering()
 	for ( auto& theCase : fronted )
 	{
 		char szLabel[ 64 ];
-		::snprintf( szLabel, 64, "%s keeps its nought", theCase.szValue );
+		::snprintf( szLabel, 64, "%s keeps its zero", theCase.szValue );
 
 		CLZNumber a;
 		Set( a, theCase.szValue );
@@ -6611,7 +6611,7 @@ static void TestRendering()
 		a.SetBase( lBase, true );
 		a.Assign( ".1" );
 
-		::snprintf( szLabel, 64, "base %ld .1 keeps its nought", lBase );
+		::snprintf( szLabel, 64, "base %ld .1 keeps its zero", lBase );
 		CheckRendering( szLabel, &a, "0.1" );
 	}
 }
@@ -7006,7 +7006,7 @@ static void TestGamma()
 			   lz_log_gamma( &a, &result ) == kFailed, "" );
 
 	Set( a, "0" ); result.Clear();
-	CheckTrue( "log gamma refuses nought",
+	CheckTrue( "log gamma refuses zero",
 			   lz_log_gamma( &a, &result ) == kFailed, "" );
 
 	/*
@@ -7461,11 +7461,11 @@ static void TestMeans()
 		MakeList( values, list, szZero, 3 );
 
 		result.Clear(); lz_gmean( list, 3, &result );
-		CheckRendering( "gmean with a nought", &result, "0" );
+		CheckRendering( "gmean with a zero", &result, "0" );
 
 		result.Clear();
 		long	lHmeanZero = lz_hmean( list, 3, &result );
-		CheckRendering( "hmean with a nought", &result, "0" );
+		CheckRendering( "hmean with a zero", &result, "0" );
 
 		/*
 			**Zero, and cleanly.** Without its own branch the harmonic
@@ -7477,7 +7477,7 @@ static void TestMeans()
 			existed.
 		*/
 
-		CheckTrue( "hmean with a nought is not an error",
+		CheckTrue( "hmean with a zero is not an error",
 				   (lHmeanZero == kNoError) && result.FlagIsOff( kfDiv0 ) &&
 				   result.FlagIsOff( kfInfinity ) && result.FlagIsOff( kfQNaN ), "" );
 	}
@@ -8680,7 +8680,7 @@ static void TestAnswerWidth()
 
 		x.Assign( "1E-40" );
 		lz_tangent( &x, &answer );
-		CheckExact( "tan 1e-40, which was nought", &answer, "0.0000000000000000000000000000000000000001" );
+		CheckExact( "tan 1e-40, which was zero", &answer, "0.0000000000000000000000000000000000000001" );
 
 		/*
 			pi/2 to 49 places is 4.7e-50 short of pi/2, and its cosine
@@ -8875,7 +8875,7 @@ static void TestRefusalsAnswer()
 		long	l_code = lz_arcsine( &x, nullptr );
 
 		CheckTrue( "arcsin(2) in place", (l_code == kFailed) && x.FlagIsOn( kfQNaN ) && x.IsZero(),
-				   "the operand becomes a flagged nought" );
+				   "the operand becomes a flagged zero" );
 	}
 }
 
@@ -9091,7 +9091,7 @@ static void TestRoundingModes()
 		Fresh( t2 );	lz_subtract( &a, &b, &t2 );			Check( t2, "subtract" );
 		Fresh( t3 );	lz_multiply( &a, &b, &t3 );			Check( t3, "multiply" );
 		Fresh( t4 );	lz_divide( &a, &b, &t4 );			Check( t4, "divide" );
-		Fresh( t5 );	lz_divide( &a, &zero, &t5 );		Check( t5, "divide by nought" );
+		Fresh( t5 );	lz_divide( &a, &zero, &t5 );		Check( t5, "divide by zero" );
 		Fresh( t6 );	lz_sine( &a, &t6 );					Check( t6, "sine" );
 		Fresh( t7 );	lz_modulo( &a, &b, &t7 );			Check( t7, "modulo" );
 		Fresh( t8 );	lz_amean( pValues, 2, &t8 );		Check( t8, "amean" );
@@ -9691,7 +9691,7 @@ static void TestShortMeansExact()
 	{
 		struct { const char* szLabel; Unary fn; const char* szArg; const char* szExpect; } pins[] =
 		{
-			{ "sin(1e-42), a rounded nought", lz_sine, "1E-42", "0.000000000000000000000000000000000000" },
+			{ "sin(1e-42), a rounded zero", lz_sine, "1E-42", "0.000000000000000000000000000000000000" },
 			{ "cos(1e-42), a rounded one", lz_cosine, "1E-42", "1.000000000000000000000000000000000000" },
 			{ "exp(1e-42)", lz_exp_e, "1E-42", "1.000000000000000000000000000000000000" },
 			{ "tanh(97)", lz_hypertangent, "97", "1.000000000000000000000000000000000000" },
@@ -9724,7 +9724,7 @@ static void TestShortMeansExact()
 		struct { const char* szLabel; Binary fn; const char* szLeft; const char* szRight; const char* szExpect; } pairs[] =
 		{
 			{ "4^0.5 a hair over, not exact", lz_power, "4.000000000000000000000000000000000000000001", "0.5", "2.000000000000000000000000000000000000" },
-			{ "83.24294 / 50.09425, guard nought", lz_divide, "83.24294", "50.09425", "1.6617264456499498445430363764304286420" },
+			{ "83.24294 / 50.09425, guard zero", lz_divide, "83.24294", "50.09425", "1.6617264456499498445430363764304286420" },
 			{ "4^0.5, exact", lz_power, "4", "0.5", "2" },
 			{ "4^1.5, exact", lz_power, "4", "1.5", "8" },
 			{ "2^-3, exact", lz_raise_n, "2", "-3", "0.125" },
@@ -13656,7 +13656,7 @@ static void TestLogBaseWide()
 
 static void TestGammaBelowNought()
 {
-	Banner( "Gamma below nought" );
+	Banner( "Gamma below zero" );
 
 	/*
 		pi / ( sin(pi z) Gamma(1 - z) ), worked at the guard's width
@@ -13713,7 +13713,7 @@ static void TestGammaBelowNought()
 		  "2480158730158730.158783250036655645089200771789758320248634276618130536735587" },
 	};
 
-	CheckReferenceCases( "gamma below nought, near nought and the poles", below,
+	CheckReferenceCases( "gamma below zero, near zero and the poles", below,
 						 static_cast<long>( sizeof( below ) / sizeof( below[ 0 ] ) ) );
 }
 
@@ -13917,7 +13917,7 @@ static void TestAnswerLimit()
 	l_wrong = LimitCheck( kLimitCases, n_cases, &s_first );
 
 	if ( l_wrong == 0 )
-		::snprintf( szDetail, sizeof( szDetail ), "all %zu refused, nought, one or a domain failure, at once", n_cases );
+		::snprintf( szDetail, sizeof( szDetail ), "all %zu refused, zero, one or a domain failure, at once", n_cases );
 	else
 		::snprintf( szDetail, sizeof( szDetail ), "%ld of %zu not, first %s", l_wrong, n_cases, s_first.c_str() );
 
@@ -14707,7 +14707,7 @@ static void TestComplexExact()
 		l_failed += !Has( t, kfQNaN );
 
 		::snprintf( szDetail, sizeof( szDetail ), "%ld of 10 not as the rules have it", l_failed );
-		CheckTrue( "infinity, nought and not-a-number", l_failed == 0, szDetail );
+		CheckTrue( "infinity, zero and not-a-number", l_failed == 0, szDetail );
 	}
 
 	// Refused: parts in two bases, and a modulus with nowhere to go...
@@ -14966,7 +14966,7 @@ static void TestArcTangent2()
 			b_ok = b_ok && (lz_arctangent2( &y, &x, &angle ) == kNoError) && SameAnswer( &angle, &reference );
 		}
 
-		CheckTrue( "atan2 at the origin and along +x", b_ok, b_ok ? "0, exactly, as arctan(0)" : "not arctan(0)'s nought" );
+		CheckTrue( "atan2 at the origin and along +x", b_ok, b_ok ? "0, exactly, as arctan(0)" : "not arctan(0)'s zero" );
 	}
 
 	// Inside the right half-plane it is the arctangent of the quotient, where
@@ -15100,7 +15100,7 @@ static void TestArcTangent2()
 		lz_divide( &one, &nought, &z.m_real );
 		b_ok = b_ok && (lzc_arg( &z, &arg ) == kNoError) && arg.FlagIsOn( kfQNaN );
 
-		CheckTrue( "lzc_arg: atan2 of the parts", b_ok, b_ok ? "five values, nought, a mismatch, no target, infinity" : "an answer wrong" );
+		CheckTrue( "lzc_arg: atan2 of the parts", b_ok, b_ok ? "five values, zero, a mismatch, no target, infinity" : "an answer wrong" );
 	}
 
 	glWorkingPrecision = l_saved;
@@ -15890,7 +15890,7 @@ static void TestSineCosinePairs()
 		l_wrong += PairAgainstSingles( false, &x, 1, 36, 1 );
 
 		::snprintf( szDetail, sizeof( szDetail ), "%ld answers differ", l_wrong );
-		CheckTrue( "flagged, nought, and in place", l_wrong == 0, szDetail );
+		CheckTrue( "flagged, zero, and in place", l_wrong == 0, szDetail );
 	}
 
 	// Past the kernel's floor, where one run gives both...
@@ -16212,7 +16212,7 @@ static void TestPolar()
 		r.Assign( 0L );
 		b_ok = b_ok && (lzc_polar( &r, &angle, &z ) == kNoError) && SpelledAs( &z.m_real, "0" ) && SpelledAs( &z.m_imag, "0" );
 
-		CheckTrue( "flagged operands, and nought", b_ok, b_ok ? "a not-a-number, the point at infinity, an exact nought" : "an answer wrong" );
+		CheckTrue( "flagged operands, and zero", b_ok, b_ok ? "a not-a-number, the point at infinity, an exact zero" : "an answer wrong" );
 	}
 
 	// A missing target or operand refused...
@@ -16655,7 +16655,7 @@ static void TestComplexLogExpRoot()
 		b_ok = b_ok && (lzc_root_2( &z, &t ) == kBaseMismatch) && (lzc_log_e( &z, &t ) == kBaseMismatch) &&
 			   (lzc_exp_e( &z, &t ) == kBaseMismatch) && t.m_real.FlagIsOn( kfQNaN );
 
-		CheckTrue( "nought, flags, limits, two bases", b_ok, b_ok ? "refused or flagged as the layer and the real functions do" : "an answer wrong" );
+		CheckTrue( "zero, flags, limits, two bases", b_ok, b_ok ? "refused or flagged as the layer and the real functions do" : "an answer wrong" );
 	}
 
 	// In place, as from a copy...
@@ -16859,34 +16859,34 @@ static void TestComplexTrig()
 		{ "exact", 1, 1, 20, 10, "0", "90",
 		  "2.50917847865805678201",
 		  "0" },
-		{ "near nought", 3, 0, 36, 14, "0.00000000000000000000000000000000000000000000000000000000000000000000000000000000010CABBB10965C10C148BB6851202B7215A0D46D4DB2", "0.00000000000000000000000000000000000000000000000000000000000000000000000000000000010CABBB10965C10C148BB6851202B7215A0D46D4DB2",
+		{ "near zero", 3, 0, 36, 14, "0.00000000000000000000000000000000000000000000000000000000000000000000000000000000010CABBB10965C10C148BB6851202B7215A0D46D4DB2", "0.00000000000000000000000000000000000000000000000000000000000000000000000000000000010CABBB10965C10C148BB6851202B7215A0D46D4DB2",
 		  "680097B1CB11434642D3C7A74A01000921C6ADC1911C6D5582AD1C2BA188CD1150237813A945685B4C.A6B97A94017382B2B3612C56138C1AC5061A",
 		  "-680097B1CB11434642D3C7A74A01000921C6ADC1911C6D5582AD1C2BA188CD1150237813A945685B4C.A6B97A94017382B2B3612C56138C1AC5061B" },
-		{ "near nought", 11, 0, 20, 6, "0.000000000000000000000000000000000000000000000000000000000023053353530155550541354043543542243325553444410304", "0.000000000000000000000000000000000000000000000000000000000023053353530155550541354043543542243325553444410304",
+		{ "near zero", 11, 0, 20, 6, "0.000000000000000000000000000000000000000000000000000000000023053353530155550541354043543542243325553444410304", "0.000000000000000000000000000000000000000000000000000000000023053353530155550541354043543542243325553444410304",
 		  "11043113303243542304355111411411014250202225004550225042121.34205032245410453104",
 		  "-11043113303243542304355111411411014250202225004550225042121.34205032245410453105" },
-		{ "near nought", 11, 0, 1, 14, "-0.00000000000000000000000000000000898D0B45D408", "0.00000000000000000000000000000000898D0B45D408",
+		{ "near zero", 11, 0, 1, 14, "-0.00000000000000000000000000000000898D0B45D408", "0.00000000000000000000000000000000898D0B45D408",
 		  "-B3CA81541A1C47048872CC9B147D030C.3",
 		  "-B3CA81541A1C47048872CC9B147D030C.4" },
-		{ "near nought", 5, 0, 0, 10, "-0.00000000000001048576", "-0.00000000000001048576",
+		{ "near zero", 5, 0, 0, 10, "-0.00000000000001048576", "-0.00000000000001048576",
 		  "-47683715820313",
 		  "47683715820312" },
-		{ "near nought", 8, 0, 20, 4, "-0.000000000000000000000000000000000000000000000000000000000000000000002", "0.000000000000000000122",
+		{ "near zero", 8, 0, 20, 4, "-0.000000000000000000000000000000000000000000000000000000000000000000002", "0.000000000000000000122",
 		  "0.00000000000000000000",
 		  "0.00000000000000000013" },
-		{ "near nought", 3, 0, 1, 10, "-0.00000000000000000000000000000000281474976710656", "-0.00000000000000000000000000000000281474976710656",
+		{ "near zero", 3, 0, 1, 10, "-0.00000000000000000000000000000000281474976710656", "-0.00000000000000000000000000000000281474976710656",
 		  "-177635683940025046467781066894531.2",
 		  "177635683940025046467781066894531.3" },
-		{ "near nought", 0, 0, 36, 8, "0.000000000000000000000000000000000000000000000000000000000000000000000032", "0.0000000000000000000000000000000000644",
+		{ "near zero", 0, 0, 36, 8, "0.000000000000000000000000000000000000000000000000000000000000000000000032", "0.0000000000000000000000000000000000644",
 		  "0.000000000000000000000000000000000000",
 		  "0.000000000000000000000000000000000065" },
-		{ "near nought", 3, 0, 3, 12, "-0.0000000000000000052356E91347790E107931ED994", "0.0000000000000000052356E91347790E107931ED994",
+		{ "near zero", 3, 0, 3, 12, "-0.0000000000000000052356E91347790E107931ED994", "0.0000000000000000052356E91347790E107931ED994",
 		  "-11D54D7096467EE306.E64",
 		  "-11D54D7096467EE306.E65" },
-		{ "near nought", 5, 0, 0, 6, "-0.0000000000000000042345300424", "-0.0000000000000000042345300424",
+		{ "near zero", 5, 0, 0, 6, "-0.0000000000000000042345300424", "-0.0000000000000000042345300424",
 		  "-40154420544110105",
 		  "40154420544110104" },
-		{ "near nought", 0, 0, 20, 4, "0.000000000000000000000000000000000000000000000031", "-0.000000000000000000202",
+		{ "near zero", 0, 0, 20, 4, "0.000000000000000000000000000000000000000000000031", "-0.000000000000000000202",
 		  "0.00000000000000000000",
 		  "-0.00000000000000000021" },
 		{ "near half", 4, 0, 20, 7, "-1.42", "1.301536220350214125245611642551165403456345156320141141616431300503502201040120414402334435",
@@ -17003,7 +17003,7 @@ static void TestComplexTrig()
 		{ 1, 0, 1 }, { 0, 1, 1 }, { 1, 2, 1 }, { 1, 3, -1 }, { 0, 4, 1 }, { 1, 5, -1 },
 	};
 
-	for ( const char* sz_family : { "random", "unit", "exact", "near nought", "near half", "pole", "large", "far", "small half" } )
+	for ( const char* sz_family : { "random", "unit", "exact", "near zero", "near half", "pole", "large", "far", "small half" } )
 	{
 		long		l_cases = 0;
 		long		l_wrong = 0;
@@ -17478,10 +17478,10 @@ static void TestComplexPowers()
 		{ "log host", 'l', 10, 14, "-9.4A", "-1.C6C32848B69733C2CC30B445BC39734970B71014B8531D9A34076A2542C3DD84696B2C03738D4D17", "0", "0",
 		  "0.BD5A0561AD",
 		  "-1.18688107A5" },
-		{ "noughts", 'p', 50, 12, "0", "-1", "2", "-9E",
+		{ "zeros", 'p', 50, 12, "0", "-1", "2", "-9E",
 		  "0.00000000000000000000000000000000000000000000000000",
 		  "0" },
-		{ "noughts", 'r', 1, 5, "0", "-1", "0", "0.00001",
+		{ "zeros", 'r', 1, 5, "0", "-1", "0", "0.00001",
 		  "0.0",
 		  "0" },
 		{ "large", 'p', 20, 3, "22110000", "1200", "1202", "2.2",
@@ -17496,16 +17496,16 @@ static void TestComplexPowers()
 		{ "large exponents", 'r', 20, 10, "1.000000000003", "0.000000000002", "0.0000000000001", "0",
 		  "4360958581221.25382716256603034899",
 		  "9756166215718.70823894631312217375" },
-		{ "log noughts", 'g', 1, 3, "102.2", "0", "0", "1",
+		{ "log zeros", 'g', 1, 3, "102.2", "0", "0", "1",
 		  "0",
 		  "-1.2" },
-		{ "log noughts", 'g', 36, 5, "-1", "0", "-0.3", "0.4",
+		{ "log zeros", 'g', 36, 5, "-1", "0", "-0.3", "0.4",
 		  "1.202133142144443344200332442333403324",
 		  "0" },
-		{ "log noughts", 'g', 36, 9, "8616", "0", "0", "-1",
+		{ "log zeros", 'g', 36, 9, "8616", "0", "0", "-1",
 		  "0",
 		  "5.513425213648216280354186736485471140" },
-		{ "log noughts", 'g', 3, 10, "-1", "0", "0.6", "0.8",
+		{ "log zeros", 'g', 3, 10, "-1", "0", "0.6", "0.8",
 		  "3.388",
 		  "0" },
 		{ "exact", 'p', 20, 10, "2", "1", "3", "0",
@@ -17574,8 +17574,8 @@ static void TestComplexPowers()
 	};
 
 	for ( const char* sz_family : { "random", "exact", "root ties", "near roots", "unit halves", "unit roots", "unit bound", "axis",
-									"odd roots", "axis products", "logs", "steered", "log host", "noughts", "large", "large exponents",
-									"log noughts" } )
+									"odd roots", "axis products", "logs", "steered", "log host", "zeros", "large", "large exponents",
+									"log zeros" } )
 	{
 		long		l_cases = 0;
 		long		l_wrong = 0;
@@ -17847,7 +17847,7 @@ static void TestComplexPowers()
 		SetComplex( z, 10, "10000000", "1" );
 		b_ok = b_ok && (lzc_exp_b( &z, &t ) == kTooLarge) && Both( t, kfInfinity );
 
-		CheckTrue( "nought, one, refusals, limits", b_ok, b_ok ? "as the real functions and the layer answer" : "an answer wrong" );
+		CheckTrue( "zero, one, refusals, limits", b_ok, b_ok ? "as the real functions and the layer answer" : "an answer wrong" );
 	}
 
 	// A not-a-number or an infinity in either operand answers a not-a-number,
@@ -19589,7 +19589,7 @@ static void TestWholePowers()
 	::free( sz_power );
 
 	::snprintf( szDetail, sizeof( szDetail ), "%ld of %zu differ from power; 10^37 %s", l_differ,
-				sizeof( kSame ) / sizeof( kSame[ 0 ] ), b_shift ? "a one and noughts, exact" : "NOT a one and noughts" );
+				sizeof( kSame ) / sizeof( kSame[ 0 ] ), b_shift ? "a one and zeros, exact" : "NOT a one and zeros" );
 
 	CheckTrue( "the digits power gives", (l_differ == 0) && b_shift, szDetail );
 
@@ -20797,7 +20797,7 @@ static void TestRootCore()
 			{ "base four, short of its floor",		4,	5,		"2",		false },
 			{ "base three, a short argument in its band",	3,	500,	"2",		false },
 			{ "base three, a long one in it",		3,	500,	s_long3,	true },
-			{ "base three, 2 held with its noughts",	3,	500,	s_padded3,	true },
+			{ "base three, 2 held with its zeros",	3,	500,	s_padded3,	true },
 			{ "base three, short, past its band",	3,	2500,	"2",		true },
 			{ "base twelve, short, in its band",	12, 200,	"2",		false },
 			{ "base twelve, short, past it",		12, 300,	"2",		true },
@@ -21520,13 +21520,13 @@ static void TestMixedPairsExact()
 			 long lRightBase; const char* szRight; const char* szExpected; } named[] =
 	{
 		{ "1 over 16^-7, short and exact",  "divide",  5, 10, "1", 16, "0.0000001", "268435456" },
-		{ "1 over 2^-34 is no nought",      "divide", 10, 10, "1",  2, kTwoToMinus34, "17179869184" },
+		{ "1 over 2^-34 is no zero",      "divide", 10, 10, "1",  2, kTwoToMinus34, "17179869184" },
 		{ "0.3333333333333 below 1/3",      "compare", 10, 10, "0.3333333333333", 3, "0.1", "-1" },
 		{ "10^(1/3), 36 digits",            "power",  36, 10, "10", 3, "0.1", "2.154434690031883721759293566519350495" },
 		{ "log10 of 1/3, 36 digits",        "log_n",  36, 10, "10", 3, "0.1", "-0.477121254719662437295027903255115309" },
 		{ "gmean of 1 and 2^-50",           "gmean",  10, 10, "1",  2, kTwoToMinus50, "0.0000000298" },
 		{ "amean of 1 and 2^-50, not short", "amean", 10, 10, "1",  2, kTwoToMinus50, "0.5000000000" },
-		{ "1 mod 2^-34 is nought",          "modulo", 10, 10, "1",  2, kTwoToMinus34, "0" },
+		{ "1 mod 2^-34 is zero",          "modulo", 10, 10, "1",  2, kTwoToMinus34, "0" },
 		{ "1.5 rem 3^-24 answers",          "remainder", 10, 10, "1.5", 3, "0.000000000000000000000001", "0.00000000000177035308074" },
 		{ "3 times 1/3 is exactly 1",       "multiply", 10, 10, "3", 3, "0.1", "1" },
 	};
@@ -22407,7 +22407,7 @@ static void TestNearOneDecided()
 
 static void TestAbsOfNought()
 {
-	Banner( "abs of nought, and of a constant" );
+	Banner( "abs of zero, and of a constant" );
 
 	/*
 		**lz_abs made every answer positive until 2026-10-15**, a zero
@@ -22463,8 +22463,8 @@ static void TestAbsOfNought()
 
 	char	szDetail[ 120 ];
 
-	::snprintf( szDetail, sizeof( szDetail ), "%ld of %ld equal to nought five ways", l_cases - l_wrong, l_cases );
-	CheckTrue( "abs of a nought is nought", l_wrong == 0, szDetail );
+	::snprintf( szDetail, sizeof( szDetail ), "%ld of %ld equal to zero five ways", l_cases - l_wrong, l_cases );
+	CheckTrue( "abs of a zero is zero", l_wrong == 0, szDetail );
 
 	// ...and a constant is not written in place, which it was...
 	CLZNumber	constant;
@@ -22802,7 +22802,7 @@ static void TestFlagsCarriedThroughDivision()
 		x.Assign( 7L );
 		infinity( y );
 		long	l_result = lz_divide_integer( &x, &y, &r );
-		CheckTrue( "divide_integer( 7, inf ) is nought", is( r, false, false, false ) && (l_result == kNoError), "" );
+		CheckTrue( "divide_integer( 7, inf ) is zero", is( r, false, false, false ) && (l_result == kNoError), "" );
 		CheckRendering( "divide_integer( 7, inf )", &r, "0" );
 	}
 
@@ -22893,9 +22893,9 @@ static void TestRoundLeftOfThePoint()
 
 	one.Assign( 1L );
 	lz_arccosine( &one, &r );
-	CheckRendering( "arccos( 1 ) is a short nought", &r, "0" );
+	CheckRendering( "arccos( 1 ) is a short zero", &r, "0" );
 	lz_arcsecant( &one, &r );
-	CheckRendering( "arcsec( 1 ) is a short nought", &r, "0" );
+	CheckRendering( "arcsec( 1 ) is a short zero", &r, "0" );
 }
 
 static void TestRootsAndHyperbolicsTakeTheShortRoad()
@@ -23028,7 +23028,7 @@ static void TestExactnessByPlacesFirst()
 
 	char	szDetail[ 80 ];
 
-	::snprintf( szDetail, sizeof( szDetail ), "%ld of %ld ending in a nought, %ld worked", l_short, l_tried, l_worked );
+	::snprintf( szDetail, sizeof( szDetail ), "%ld of %ld ending in a zero, %ld worked", l_short, l_tried, l_worked );
 	CheckTrue( "places rule raise_n( x, 4000 ) out", (l_short > 0) && (l_worked == 0), szDetail );
 
 	// ...while an exact one is still worked, and short...
@@ -23918,7 +23918,7 @@ static void TestSinCosWired()
 			l_chunks[ i ] = lzi_sincos_last_chunks();
 		}
 
-		::snprintf( szDetail, sizeof( szDetail ), "%ld chunks with the nines, %ld with the noughts", l_chunks[ 0 ], l_chunks[ 1 ] );
+		::snprintf( szDetail, sizeof( szDetail ), "%ld chunks with the nines, %ld with the zeros", l_chunks[ 0 ], l_chunks[ 1 ] );
 		CheckTrue( "a remainder either side costs alike", (l_chunks[ 0 ] <= 3) && (l_chunks[ 0 ] == l_chunks[ 1 ]), szDetail );
 	}
 
@@ -24110,7 +24110,7 @@ static void TestBaseConversionByProducts()
 		{ 10, 16, 30, "0.999999999999999999999999999999999999999999999999999999999999", "1", "a carry into the whole part" },
 		{ 16, 10, 0, "6BAA6C437C3C2DED2C3E16D6CBF0D421B830A3427FB8C304FDF9E7913202BAB334B0472694938DCF", "898330352830542402437692178098561166836774501807233699500349985825130305697849243756644504145359", "a whole number" },
 		{ 10, 7, 60, "-1160581236102961140135101223061142283355.54080883972092210670803723199765978131934131718702", "-13563061563663306523303516053016646302255325305.353332422244262661053106124035456123626566514112224613524131052312521456", "a negative" },
-		{ 2, 10, 50, "0.000000000000000000000000000000111100101111111010000011101001011011101100000010111011000011110000111001100000000010101000", "0.0000000008840077", "noughts after the point" },
+		{ 2, 10, 50, "0.000000000000000000000000000000111100101111111010000011101001011011101100000010111011000011110000111001100000000010101000", "0.0000000008840077", "zeros after the point" },
 		{ 16, 2, 400, "0.F0091D628F9A08AAB6EEF1AB227747", "0.111100000000100100011101011000101000111110011010000010001010101010110110111011101111000110101011001000100111011101000111", "hex to binary, ending" },
 		{ 10, 13, 200, "702957254584469521477598612264042606653329121953980843710845945160732901761756649035540997471284770416631019080759897636139241299716166804690470128325.779866620823728561787263241084293065844406872134437422189853354507023469581191197625585412175645235293266104396982482739249237213619221333606894911299194710833475895944856740903376552845353464258056403239226323173312132577747926993034137143258972889981486377990528173899373392076444049427757406093595", "3A344540CB907B6372762CA1211118B3312A22629873652C7534160C23902254C8104269745887C921C3C7089467329A3216677C4979A4BB86B9628A565320231297AB9.A1A4A02BB719AC30C03530059218A9A477B5A58A2997A4686337265B8779932464C8409C67277328B3368A17936B7913127301756873266B573431B0530CB1C184C16077819369363A882B1035848B877CB1607C691509856302", "wide, both parts" },
 	};
