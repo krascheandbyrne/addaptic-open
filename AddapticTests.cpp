@@ -1402,7 +1402,7 @@ static void TestPackedDivision()
 		//	one -- a divisor of one limb would be short division instead...
 		const long	three[] = { 3 };
 		const long	divisor[] = { 7, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
-		const long	nought[] = { 0 };
+		const long	zero[] = { 0 };
 		long		quotient[ 2 ] = { 9, 9 };
 		bool		b_remainder = false;
 		bool		b_answered = lzi_packed_divide( three, 1, divisor, 10, 10, quotient, 2, &b_remainder );
@@ -1410,12 +1410,12 @@ static void TestPackedDivision()
 		CheckTrue( "3 / 1000000007 is zero, remainder 3",
 				   b_answered && (quotient[ 0 ] == 0) && (quotient[ 1 ] == 0) && b_remainder, "" );
 
-		b_answered = lzi_packed_divide( nought, 1, divisor, 10, 10, quotient, 2, &b_remainder );
+		b_answered = lzi_packed_divide( zero, 1, divisor, 10, 10, quotient, 2, &b_remainder );
 
 		CheckTrue( "0 / 1000000007, nothing left", b_answered && !b_remainder, "" );
 
 		CheckTrue( "a zero divisor is declined",
-				   !lzi_packed_divide( divisor, 10, nought, 1, 10, quotient, 2, &b_remainder ), "" );
+				   !lzi_packed_divide( divisor, 10, zero, 1, 10, quotient, 2, &b_remainder ), "" );
 	}
 
 	/*
@@ -10010,11 +10010,11 @@ static void TestRootsDecided()
 	unsigned long long	l_seed = 20261002;
 
 	// A digit from a fixed generator, zero allowed or not...
-	auto Digit = [ & ]( long lBase, bool bNought ) -> char
+	auto Digit = [ & ]( long lBase, bool bZero ) -> char
 	{
 		l_seed = (l_seed * 6364136223846793005ULL) + 1442695040888963407ULL;
 
-		return bNought ? kDigitChars[ (l_seed >> 33) % lBase ] : kDigitChars[ 1 + ((l_seed >> 33) % (lBase - 1)) ];
+		return bZero ? kDigitChars[ (l_seed >> 33) % lBase ] : kDigitChars[ 1 + ((l_seed >> 33) % (lBase - 1)) ];
 	};
 
 	auto Digits = [ & ]( long lBase, long lCount ) -> std::string
@@ -10050,11 +10050,11 @@ static void TestRootsDecided()
 			return std::string( 1, Digit( lBase, false ) ) + Digits( lBase, iMag ) + "." + Digits( lBase, lPlaces );
 		}
 
-		long	l_noughts = -iMag;
+		long	l_zeros = -iMag;
 
-		*plRound = (iPower == 2) ? lPlaces : (lPlaces + l_noughts);
+		*plRound = (iPower == 2) ? lPlaces : (lPlaces + l_zeros);
 
-		return "0." + std::string( static_cast<size_t>( l_noughts ), '0' ) + Digit( lBase, false ) + Digits( lBase, *plRound - l_noughts - 1 );
+		return "0." + std::string( static_cast<size_t>( l_zeros ), '0' ) + Digit( lBase, false ) + Digits( lBase, *plRound - l_zeros - 1 );
 	};
 
 	// The root of x to iPower at lPlaces, against what it should be...
@@ -13471,14 +13471,14 @@ static void TestWideGamma()
 //	digits at 150 places.
 /////////////////////////////////////////////////////////////////
 
-static std::string DigitsWithNoughts( const char* szLead, long lNoughts, const char* szTail )
+static std::string DigitsWithZeros( const char* szLead, long lZeros, const char* szTail )
 {
-	return std::string( szLead ) + std::string( lNoughts, '0' ) + szTail;
+	return std::string( szLead ) + std::string( lZeros, '0' ) + szTail;
 }
 
-static std::string SmallWithNoughts( long lNoughts, const char* szDigits )
+static std::string SmallWithZeros( long lZeros, const char* szDigits )
 {
-	return "0." + std::string( lNoughts, '0' ) + szDigits;
+	return "0." + std::string( lZeros, '0' ) + szDigits;
 }
 
 static void TestLogFarFromOne()
@@ -13498,15 +13498,15 @@ static void TestLogFarFromOne()
 		struct { long lBase; long lPlaces; std::string sValue; } logs[] =
 		{
 			{ 10, 36, "4567.25" }, { 10, 36, "98765432.1" }, { 10, 36, "0.00012" },
-			{ 10, 36, DigitsWithNoughts( "3", 20, ".5" ) }, { 10, 36, SmallWithNoughts( 20, "71" ) },
-			{ 10, 150, DigitsWithNoughts( "2", 60, ".25" ) }, { 10, 150, "0.000000123" },
-			{ 2, 36, DigitsWithNoughts( "1011", 30, ".1" ) }, { 2, 36, "0.0000000000011" },
-			{ 3, 36, DigitsWithNoughts( "21", 40, ".1" ) },
-			{ 7, 60, DigitsWithNoughts( "6", 30, ".3" ) },
-			{ 12, 36, DigitsWithNoughts( "5E", 25, ".D" ) },
-			{ 16, 36, DigitsWithNoughts( "3E8", 20, ".8" ) },
-			{ 16, 150, SmallWithNoughts( 40, "F1" ) },
-			{ 16, 250, DigitsWithNoughts( "1", 200, ".8" ) },
+			{ 10, 36, DigitsWithZeros( "3", 20, ".5" ) }, { 10, 36, SmallWithZeros( 20, "71" ) },
+			{ 10, 150, DigitsWithZeros( "2", 60, ".25" ) }, { 10, 150, "0.000000123" },
+			{ 2, 36, DigitsWithZeros( "1011", 30, ".1" ) }, { 2, 36, "0.0000000000011" },
+			{ 3, 36, DigitsWithZeros( "21", 40, ".1" ) },
+			{ 7, 60, DigitsWithZeros( "6", 30, ".3" ) },
+			{ 12, 36, DigitsWithZeros( "5E", 25, ".D" ) },
+			{ 16, 36, DigitsWithZeros( "3E8", 20, ".8" ) },
+			{ 16, 150, SmallWithZeros( 40, "F1" ) },
+			{ 16, 250, DigitsWithZeros( "1", 200, ".8" ) },
 		};
 
 		const long	l_logs = static_cast<long>( sizeof( logs ) / sizeof( logs[ 0 ] ) );
@@ -13565,17 +13565,17 @@ static void TestLogFarFromOne()
 		the mantissa goes to Newton, and bases seven and twelve.
 	*/
 
-	const std::string	s_big = DigitsWithNoughts( "1", 10000, ".5" );
-	const std::string	s_small = SmallWithNoughts( 5000, "3" );
-	const std::string	s_hex = DigitsWithNoughts( "1", 1000, ".8" );
-	const std::string	s_seven = DigitsWithNoughts( "3", 400, ".5" );
-	const std::string	s_twelve = SmallWithNoughts( 300, "5E" );
+	const std::string	s_big = DigitsWithZeros( "1", 10000, ".5" );
+	const std::string	s_small = SmallWithZeros( 5000, "3" );
+	const std::string	s_hex = DigitsWithZeros( "1", 1000, ".8" );
+	const std::string	s_seven = DigitsWithZeros( "3", 400, ".5" );
+	const std::string	s_twelve = SmallWithZeros( 300, "5E" );
 
 	// ...and an exponent of five base-seven places, which ln 7 is
 	//	multiplied by: ln 7 not taken those places wider is 0.76 of a unit
 	//	out here, and 0.25 with them. Found by running a census through
 	//	that mistake; the rows above all survive it...
-	const std::string	s_sevenWide = DigitsWithNoughts( "6", 11833, ".3443623" );
+	const std::string	s_sevenWide = DigitsWithZeros( "6", 11833, ".3443623" );
 
 	const SReferenceCase	far[] =
 	{
@@ -13654,7 +13654,7 @@ static void TestLogBaseWide()
 //	needed.
 /////////////////////////////////////////////////////////////////
 
-static void TestGammaBelowNought()
+static void TestGammaBelowZero()
 {
 	Banner( "Gamma below zero" );
 
@@ -14952,12 +14952,12 @@ static void TestArcTangent2()
 		CLZNumber	y;
 		CLZNumber	x;
 		CLZNumber	angle;
-		CLZNumber	nought;
+		CLZNumber	zero;
 		CLZNumber	reference;
 		bool		b_ok = true;
 
-		nought.Assign( 0L );
-		lz_arctangent( &nought, &reference );
+		zero.Assign( 0L );
+		lz_arctangent( &zero, &reference );
 
 		for ( const char* sz_x : { "0", "5", "0.000001" } )
 		{
@@ -15006,21 +15006,21 @@ static void TestArcTangent2()
 		CLZNumber	x;
 		CLZNumber	angle;
 		CLZNumber	one;
-		CLZNumber	nought;
+		CLZNumber	zero;
 		bool		b_ok = true;
 
 		one.Assign( 1L );
-		nought.Assign( 0L );
+		zero.Assign( 0L );
 
-		lz_divide( &one, &nought, &x );		// infinite, kfDiv0
+		lz_divide( &one, &zero, &x );		// infinite, kfDiv0
 		y.Assign( 1L );
 		b_ok = b_ok && (lz_arctangent2( &y, &x, &angle ) == kNoError) && angle.FlagIsOn( kfQNaN ) && angle.FlagIsOn( kfDiv0 );
 
-		lz_divide( &one, &nought, &y );
+		lz_divide( &one, &zero, &y );
 		x.Assign( 1L );
 		b_ok = b_ok && (lz_arctangent2( &y, &x, &angle ) == kNoError) && angle.FlagIsOn( kfQNaN );
 
-		lz_divide( &nought, &nought, &y );	// not a number
+		lz_divide( &zero, &zero, &y );	// not a number
 		b_ok = b_ok && (lz_arctangent2( &y, &x, &angle ) == kNoError) && angle.FlagIsOn( kfQNaN );
 
 		angle.Assign( "12345" );
@@ -15075,9 +15075,9 @@ static void TestArcTangent2()
 
 		CLZComplex	z;
 		CLZNumber	arg;
-		CLZNumber	nought;
+		CLZNumber	zero;
 
-		nought.Assign( 0L );
+		zero.Assign( 0L );
 
 		// ...zero for zero...
 		SetComplex( z, 7, "0", "0" );
@@ -15097,7 +15097,7 @@ static void TestArcTangent2()
 
 		one.Assign( 1L );
 		SetComplex( z, 10, "1", "1" );
-		lz_divide( &one, &nought, &z.m_real );
+		lz_divide( &one, &zero, &z.m_real );
 		b_ok = b_ok && (lzc_arg( &z, &arg ) == kNoError) && arg.FlagIsOn( kfQNaN );
 
 		CheckTrue( "lzc_arg: atan2 of the parts", b_ok, b_ok ? "five values, zero, a mismatch, no target, infinity" : "an answer wrong" );
@@ -16534,19 +16534,19 @@ static void TestComplexLogExpRoot()
 
 			CLZComplex	z;
 			CLZComplex	t;
-			CLZNumber	nought;
+			CLZNumber	zero;
 			CLZNumber	want;
 			CLZNumber	want_imag;
 			CLZNumber	magnitude;
 
-			nought.SetBase( l_base, false );
-			nought.Assign( 0L );
+			zero.SetBase( l_base, false );
+			zero.Assign( 0L );
 			magnitude.Assign( &v );
 			magnitude.m_lSign = kPositive;
 
 			// ln |a| beside zero or pi...
 			z.m_real.Assign( &magnitude );
-			z.m_imag.Assign( &nought );
+			z.m_imag.Assign( &zero );
 			long	l_got = lzc_log_e( &z, &t );
 			long	l_want = lz_log_e( &magnitude, &want );
 			l_wrong += (SameInEveryRespect( &t.m_real, l_got, &want, l_want ) && SpelledAs( &t.m_imag, "0" )) ? 0 : 1;
@@ -16564,7 +16564,7 @@ static void TestComplexLogExpRoot()
 						SpelledAs( v.IsNegative() ? &t.m_real : &t.m_imag, "0" )) ? 0 : 1;
 
 			// e^(iy), cos y + i sin y, in radians with degrees set...
-			z.m_real.Assign( &nought );
+			z.m_real.Assign( &zero );
 			z.m_imag.Assign( &v );
 			geAngleUnit = AU_degrees;
 			l_got = lzc_exp_e( &z, &t );
@@ -17073,10 +17073,10 @@ static void TestComplexTrig()
 			v.SetBase( l_base, false );
 			v.Assign( RandomDigitsIn( u_state, l_base, 1 + static_cast<long>( (u_state >> 40) % 10 ), 4, (i % 2) == 1 ).c_str() );
 
-			CLZNumber	nought;
+			CLZNumber	zero;
 
-			nought.SetBase( l_base, false );
-			nought.Assign( 0L );
+			zero.SetBase( l_base, false );
+			zero.Assign( 0L );
 
 			for ( long l_fn = 0; l_fn < 12; l_fn++ )
 			{
@@ -17086,7 +17086,7 @@ static void TestComplexTrig()
 
 				// ...the real axis...
 				z.m_real.Assign( &v );
-				z.m_imag.Assign( &nought );
+				z.m_imag.Assign( &zero );
 				geAngleUnit = static_cast<AngleUnit>( l_unit );
 
 				long	l_got = kComplex[ l_fn ]( &z, &t );
@@ -17096,7 +17096,7 @@ static void TestComplexTrig()
 				l_wrong += SameOnTheAxis( &t, &t.m_real, &t.m_imag, l_got, &want, l_want ) ? 0 : 1;
 
 				// ...and the imaginary axis, in radians...
-				z.m_real.Assign( &nought );
+				z.m_real.Assign( &zero );
 				z.m_imag.Assign( &v );
 				l_got = kComplex[ l_fn ]( &z, &t );
 				l_want = kReal[ kImaginaryAxis[ l_fn ][ 1 ] ]( &v, &want );
@@ -17652,10 +17652,10 @@ static void TestComplexPowers()
 			CLZNumber	logBase;
 			CLZNumber	whole;
 			CLZNumber	odd;
-			CLZNumber	nought;
+			CLZNumber	zero;
 			CLZNumber	one;
 
-			for ( CLZNumber* p : { &v, &small, &order, &logBase, &whole, &odd, &nought, &one } )
+			for ( CLZNumber* p : { &v, &small, &order, &logBase, &whole, &odd, &zero, &one } )
 				p->SetBase( l_base, false );
 
 			v.Assign( RandomDigitsIn( u_state, l_base, 1 + static_cast<long>( (u_state >> 40) % 10 ), 4, false ).c_str() );
@@ -17664,7 +17664,7 @@ static void TestComplexPowers()
 			logBase.Assign( RandomDigitsIn( u_state, l_base, 2, 1, false ).c_str() );
 			whole.Assign( static_cast<long>( (u_state >> 35) % 25 ) - 12 );
 			odd.Assign( 2 * static_cast<long>( (u_state >> 37) % 6 ) - 5 );
-			nought.Assign( 0L );
+			zero.Assign( 0L );
 			one.Assign( 1L );
 
 			if ( lz_compare( &logBase, &one ) == kEqualTo )
@@ -17692,9 +17692,9 @@ static void TestComplexPowers()
 				long		l_want = kNoError;
 
 				z.m_real.Assign( on.m_pValue );
-				z.m_imag.Assign( &nought );
-				w.m_real.Assign( (on.m_pW != nullptr) ? on.m_pW : &nought );
-				w.m_imag.Assign( &nought );
+				z.m_imag.Assign( &zero );
+				w.m_real.Assign( (on.m_pW != nullptr) ? on.m_pW : &zero );
+				w.m_imag.Assign( &zero );
 
 				long	l_got = Call( on.m_cFunction, &z, &w, &t );
 
@@ -17719,7 +17719,7 @@ static void TestComplexPowers()
 			CLZComplex	logBaseZ;
 
 			logBaseZ.m_real.Assign( &logBase );
-			logBaseZ.m_imag.Assign( &nought );
+			logBaseZ.m_imag.Assign( &zero );
 
 			for ( long l_axis = 0; l_axis < 3; l_axis++ )
 			{
@@ -17727,8 +17727,8 @@ static void TestComplexPowers()
 				CLZComplex	t;
 				CLZNumber	want;
 
-				z.m_real.Assign( (l_axis == 0) ? &negative : &nought );
-				z.m_imag.Assign( (l_axis == 0) ? &nought : ((l_axis == 1) ? &v : &negative) );
+				z.m_real.Assign( (l_axis == 0) ? &negative : &zero );
+				z.m_imag.Assign( (l_axis == 0) ? &zero : ((l_axis == 1) ? &v : &negative) );
 
 				long	l_got = lzc_log_b( &z, &t );
 				long	l_want = lz_log_b( &v, &want );
@@ -18317,14 +18317,14 @@ static void TestComplexInverses()
 	//	-i arcsec 2, the +0 side of each cut. A real function refused as
 	//	infinite -- arcsech and arccsch of zero -- is the point at
 	//	infinity, with its code; arcsec and arccsc of zero are a pole...
-	enum { kHost, kScaled, kNought, kPole };
+	enum { kHost, kScaled, kZeroPart, kPole };
 	enum { kArgV, kArgMagnitude, kArgSign, kArgZero, kArgMinusOne };
 
 	struct SAxisPart { int m_iKind; int m_iFunction; int m_iArgument; bool m_bRadians; bool m_bNegate; };
 
 	auto	AxisParts = []( long lFunction, bool bReal, long lSign, long lAgainstOne, bool bUnit, SAxisPart* pParts )
 	{
-		const SAxisPart	N = { kNought, 0, 0, false, false };
+		const SAxisPart	N = { kZeroPart, 0, 0, false, false };
 
 		auto	H = []( int iF, int iArg, bool bNeg = false ) -> SAxisPart { return { kHost, iF, iArg, false, bNeg }; };
 		auto	R = []( int iF, int iArg, bool bNeg = false ) -> SAxisPart { return { kHost, iF, iArg, true, bNeg }; };
@@ -18408,16 +18408,16 @@ static void TestComplexInverses()
 				v.Assign( RandomDigitsIn( u_state, l_base, l_places + l_whole, l_places, (i % 2) == 1 ).c_str() );
 			}
 
-			CLZNumber	nought;
+			CLZNumber	zero;
 			CLZNumber	one;
 			CLZNumber	magnitude;
 			CLZNumber	sign;
 			CLZNumber	minus_one;
 
-			for ( CLZNumber* p : { &nought, &one, &magnitude, &sign, &minus_one } )
+			for ( CLZNumber* p : { &zero, &one, &magnitude, &sign, &minus_one } )
 				p->SetBase( l_base, false );
 
-			nought.Assign( 0L );
+			zero.Assign( 0L );
 			one.Assign( 1L );
 			minus_one.Assign( -1L );
 			v.CheckForZero();
@@ -18432,7 +18432,7 @@ static void TestComplexInverses()
 			long	l_order = lz_compare( &magnitude, &one );
 			long	l_against = (l_order == kGreaterThan) ? 1 : ((l_order == kLessThan) ? -1 : 0);
 
-			CLZNumber*	kArguments[] = { &v, &magnitude, &sign, &nought, &minus_one };
+			CLZNumber*	kArguments[] = { &v, &magnitude, &sign, &zero, &minus_one };
 
 			for ( long l_fn = 0; l_fn < 8; l_fn++ )
 			{
@@ -18448,8 +18448,8 @@ static void TestComplexInverses()
 					CLZComplex	t;
 
 					AxisParts( l_fn, b_real, l_sign, l_against, l_unit != 0, parts );
-					z.m_real.Assign( b_real ? &v : &nought );
-					z.m_imag.Assign( b_real ? &nought : &v );
+					z.m_real.Assign( b_real ? &v : &zero );
+					z.m_imag.Assign( b_real ? &zero : &v );
 					geAngleUnit = static_cast<AngleUnit>( l_unit );
 
 					long	l_got = kComplex[ l_fn ]( &z, &t );
@@ -18491,7 +18491,7 @@ static void TestComplexInverses()
 							{
 								CLZNumber*	p_got = (k == 0) ? &t.m_real : &t.m_imag;
 
-								if ( parts[ k ].m_iKind == kNought )
+								if ( parts[ k ].m_iKind == kZeroPart )
 									b_ok = b_ok && SpelledAs( p_got, "0" );
 								else if ( parts[ k ].m_iKind == kHost )
 									b_ok = b_ok && SameAnswer( p_got, &want[ k ] ) && (p_got->m_lPrecision == want[ k ].m_lPrecision);
@@ -18914,14 +18914,14 @@ static void TestComplexLogInverses()
 	//	taken here as the real arccot of zero. A real function refused as
 	//	infinite -- arctanh and arccoth of one -- is the point at infinity,
 	//	with its code; arctan and arccot of i are a pole...
-	enum { kHost, kScaled, kNought, kPole };
+	enum { kHost, kScaled, kZeroPart, kPole };
 	enum { kArgV, kArgMagnitude, kArgSign, kArgZero, kArgMinusOne };
 
 	struct SAxisPart { int m_iKind; int m_iFunction; int m_iArgument; bool m_bRadians; bool m_bNegate; };
 
 	auto	AxisParts = []( long lFunction, bool bReal, long lSign, long lAgainstOne, bool bUnit, SAxisPart* pParts )
 	{
-		const SAxisPart	N = { kNought, 0, 0, false, false };
+		const SAxisPart	N = { kZeroPart, 0, 0, false, false };
 
 		auto	H = []( int iF, int iArg, bool bNeg = false ) -> SAxisPart { return { kHost, iF, iArg, false, bNeg }; };
 		auto	R = []( int iF, int iArg, bool bNeg = false ) -> SAxisPart { return { kHost, iF, iArg, true, bNeg }; };
@@ -18990,16 +18990,16 @@ static void TestComplexLogInverses()
 				v.Assign( RandomDigitsIn( u_state, l_base, l_places + l_whole, l_places, (i % 2) == 1 ).c_str() );
 			}
 
-			CLZNumber	nought;
+			CLZNumber	zero;
 			CLZNumber	one;
 			CLZNumber	magnitude;
 			CLZNumber	sign;
 			CLZNumber	minus_one;
 
-			for ( CLZNumber* p : { &nought, &one, &magnitude, &sign, &minus_one } )
+			for ( CLZNumber* p : { &zero, &one, &magnitude, &sign, &minus_one } )
 				p->SetBase( l_base, false );
 
-			nought.Assign( 0L );
+			zero.Assign( 0L );
 			one.Assign( 1L );
 			minus_one.Assign( -1L );
 			v.CheckForZero();
@@ -19014,7 +19014,7 @@ static void TestComplexLogInverses()
 			long	l_order = lz_compare( &magnitude, &one );
 			long	l_against = (l_order == kGreaterThan) ? 1 : ((l_order == kLessThan) ? -1 : 0);
 
-			CLZNumber*	kArguments[] = { &v, &magnitude, &sign, &nought, &minus_one };
+			CLZNumber*	kArguments[] = { &v, &magnitude, &sign, &zero, &minus_one };
 
 			for ( long l_fn = 0; l_fn < 4; l_fn++ )
 			{
@@ -19030,8 +19030,8 @@ static void TestComplexLogInverses()
 					CLZComplex	t;
 
 					AxisParts( l_fn, b_real, l_sign, l_against, l_unit != 0, parts );
-					z.m_real.Assign( b_real ? &v : &nought );
-					z.m_imag.Assign( b_real ? &nought : &v );
+					z.m_real.Assign( b_real ? &v : &zero );
+					z.m_imag.Assign( b_real ? &zero : &v );
 					geAngleUnit = static_cast<AngleUnit>( l_unit );
 
 					long	l_got = kComplex[ l_fn ]( &z, &t );
@@ -19073,7 +19073,7 @@ static void TestComplexLogInverses()
 							{
 								CLZNumber*	p_got = (k == 0) ? &t.m_real : &t.m_imag;
 
-								if ( parts[ k ].m_iKind == kNought )
+								if ( parts[ k ].m_iKind == kZeroPart )
 									b_ok = b_ok && SpelledAs( p_got, "0" );
 								else if ( parts[ k ].m_iKind == kHost )
 									b_ok = b_ok && SameAnswer( p_got, &want[ k ] ) && (p_got->m_lPrecision == want[ k ].m_lPrecision);
@@ -22405,7 +22405,7 @@ static void TestNearOneDecided()
 	}
 }
 
-static void TestAbsOfNought()
+static void TestAbsOfZero()
 {
 	Banner( "abs of zero, and of a constant" );
 
@@ -22423,21 +22423,21 @@ static void TestAbsOfNought()
 
 	for ( long l_base = 2; l_base <= 16; l_base++ )
 	{
-		CLZNumber	noughts[ 5 ];
+		CLZNumber	zeros[ 5 ];
 		CLZNumber	x;
 		CLZNumber	tiny;
 		CLZNumber	minus_one;
 
-		noughts[ 0 ].SetBase( l_base, false );
-		noughts[ 0 ].Assign( 0L );
-		SetInBase( noughts[ 1 ], l_base, "0.000" );
-		SetInBase( noughts[ 2 ], l_base, "-0" );
+		zeros[ 0 ].SetBase( l_base, false );
+		zeros[ 0 ].Assign( 0L );
+		SetInBase( zeros[ 1 ], l_base, "0.000" );
+		SetInBase( zeros[ 2 ], l_base, "-0" );
 		SetInBase( x, l_base, "1.1" );
-		lz_subtract( &x, &x, &noughts[ 3 ] );
+		lz_subtract( &x, &x, &zeros[ 3 ] );
 		SetInBase( minus_one, l_base, "-1" );
-		lz_multiply( &minus_one, &noughts[ 0 ], &noughts[ 4 ] );
+		lz_multiply( &minus_one, &zeros[ 0 ], &zeros[ 4 ] );
 
-		for ( CLZNumber& nought : noughts )
+		for ( CLZNumber& form : zeros )
 		{
 			CLZNumber	zero;
 			CLZNumber	into;
@@ -22445,9 +22445,9 @@ static void TestAbsOfNought()
 
 			zero.SetBase( l_base, false );
 			zero.Assign( 0L );
-			lz_abs( &nought, &into );
+			lz_abs( &form, &into );
 			in_place.SetBase( l_base, false );
-			in_place.Assign( &nought );
+			in_place.Assign( &form );
 			lz_abs( &in_place );
 
 			for ( CLZNumber* p : { &into, &in_place } )
@@ -23014,12 +23014,12 @@ static void TestExactnessByPlacesFirst()
 
 		char*	sz_r = r.GetStringRep();
 		size_t	n_length = ::strlen( sz_r );
-		bool	b_nought = (n_length > 0) && (sz_r[ n_length - 1 ] == '0');
+		bool	b_zero = (n_length > 0) && (sz_r[ n_length - 1 ] == '0');
 
 		::free( sz_r );
 		l_tried++;
 
-		if ( b_nought )
+		if ( b_zero )
 		{
 			l_short++;
 			l_worked += lzi_exactness_proofs() - l_before;
@@ -23904,7 +23904,7 @@ static void TestSinCosWired()
 		glWorkingPrecision = 600;
 
 		std::string	s_nines = "0.6" + std::string( 590, '9' ) + "1234";
-		std::string	s_noughts = "0.7" + std::string( 590, '0' ) + "1234";
+		std::string	s_zeros = "0.7" + std::string( 590, '0' ) + "1234";
 		long		l_chunks[ 2 ] = { 0, 0 };
 
 		for ( int i = 0; i < 2; i++ )
@@ -23913,7 +23913,7 @@ static void TestSinCosWired()
 			CLZNumber	sine;
 			CLZNumber	cosine;
 
-			x.Assign( (i == 0) ? s_nines.c_str() : s_noughts.c_str() );
+			x.Assign( (i == 0) ? s_nines.c_str() : s_zeros.c_str() );
 			lzi_sincos_by_splitting( &x, &sine, &cosine );
 			l_chunks[ i ] = lzi_sincos_last_chunks();
 		}
@@ -24925,7 +24925,7 @@ int main()
 	TestWideGamma();
 	TestLogFarFromOne();
 	TestLogBaseWide();
-	TestGammaBelowNought();
+	TestGammaBelowZero();
 	TestAnswerLimit();
 	TestCombinationsWhole();
 	TestPermutationsWhole();
@@ -24957,7 +24957,7 @@ int main()
 	TestCarryKeepsDoubt();
 	TestAmeanRoundedOnce();
 	TestNearOneDecided();
-	TestAbsOfNought();
+	TestAbsOfZero();
 	TestSmallSinhKeepsItsDigits();
 	TestGammaInPlace();
 	TestQuantizeIntoItsQuantum();

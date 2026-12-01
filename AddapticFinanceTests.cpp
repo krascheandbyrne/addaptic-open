@@ -461,9 +461,9 @@ static void TestIdentities()
 	Flows		flows( { "-1000", "300", "400", "500" }, { 1, 1, 2 } );
 	std::string	irr = Irr( 40, flows );
 	std::string	npv = Npv( 20, irr.c_str(), flows );
-	bool		b_nought = (npv.find_first_not_of( "-0." ) == std::string::npos);
+	bool		b_zero = (npv.find_first_not_of( "-0." ) == std::string::npos);
 
-	CheckTrue( "npv at the irr", b_nought, npv );
+	CheckTrue( "npv at the irr", b_zero, npv );
 
 	// n periods from the payment, then the payment from n...
 	std::string	periods = Tvm( "n", 40, PT_begin, "0.75", "15000", "-400", "-2000" );

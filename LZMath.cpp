@@ -2313,7 +2313,7 @@ static long lzi_places_for( double dLnAnswer, long lBase )
 
 static long	gAnswerLimitPlaces = kAnswerLimitPlaces;
 
-const long	kNoughtMarginPlaces = 2;
+const long	kZeroMarginPlaces = 2;
 
 long lzu_answer_limit()
 {
@@ -2351,7 +2351,7 @@ enum ELZAnswerSize
 {
 	AS_fits,
 	AS_too_large,
-	AS_nought
+	AS_zero
 };
 
 /*
@@ -2377,8 +2377,8 @@ static ELZAnswerSize lzi_answer_size( double dLnAnswer, long lBase )
 	if ( d_places > static_cast<double>( gAnswerLimitPlaces ) )
 		return AS_too_large;
 
-	if ( d_places < -static_cast<double>( glWorkingPrecision + kNoughtMarginPlaces ) )
-		return AS_nought;
+	if ( d_places < -static_cast<double>( glWorkingPrecision + kZeroMarginPlaces ) )
+		return AS_zero;
 
 	return AS_fits;
 }
@@ -2440,7 +2440,7 @@ static bool lzi_unit_beyond_width( CLZNumber* leftOperand, CLZNumber* targetNumb
 	if ( !lzi_value_or_infinity( leftOperand, &d_x ) )
 		return false;
 
-	double	d_reach = (static_cast<double>( glWorkingPrecision + kNoughtMarginPlaces ) *
+	double	d_reach = (static_cast<double>( glWorkingPrecision + kZeroMarginPlaces ) *
 					   std::log( static_cast<double>( leftOperand->m_lBase ) )) + std::log( 4.0 );
 
 	if ( 2.0 * std::fabs( d_x ) <= d_reach )
@@ -3268,11 +3268,11 @@ static long lzi_circular_in_unit( long lFunction, CLZNumber* leftOperand, CLZNum
 	if ( theta.IsZero() )
 	{
 		// 0, 1, or a pole, as the radian function answers an exact zero...
-		CLZNumber	nought;
+		CLZNumber	zero;
 
-		nought.SetBase( l_base, false );
-		nought.Assign( 0L );
-		lResult = lzi_first_failure( lResult, sl_radians[ l_function ]( &nought, &value ) );
+		zero.SetBase( l_base, false );
+		zero.Assign( 0L );
+		lResult = lzi_first_failure( lResult, sl_radians[ l_function ]( &zero, &value ) );
 		answer.ExactAndShort();
 	}
 	else
@@ -4798,7 +4798,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 		// Asked before the target is written: in place the target is the
 		//	dividend, and until 2026-10-15 x / 0 in place zeroed it first and
 		//	reported zero over zero -- NaN and kUndefinedResult...
-		bool	b_noughtOverNought = leftOperand->IsZero();
+		bool	b_zeroOverZero = leftOperand->IsZero();
 
 		if ( !(p_target->IsConstant()) )
 		{
@@ -4806,13 +4806,13 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 			p_target->SetFlag( kfDiv0 );
 
 			// Zero divided by zero is not infinite, merely undefined...
-			if ( b_noughtOverNought )
+			if ( b_zeroOverZero )
 				p_target->SetFlag( kfQNaN );
 			else
 				p_target->SetFlag( kfInfinity );
 		}
 
-		lResult = b_noughtOverNought ? kUndefinedResult : kDivideByZero;
+		lResult = b_zeroOverZero ? kUndefinedResult : kDivideByZero;
 
 		goto DivideExit;
 	}
@@ -6060,9 +6060,9 @@ static void lzi_into_base_keeping( CLZNumber* pValue, long lBase, long lSignific
 	else
 	{
 		long	l_lead = lzi_leading_exponent( pValue );
-		long	l_noughts = (l_lead < 0) ? (CLZNumber::EquivalentPlaces( -l_lead, pValue->m_lBase, lBase ) + 1) : 0;
+		long	l_zeros = (l_lead < 0) ? (CLZNumber::EquivalentPlaces( -l_lead, pValue->m_lBase, lBase ) + 1) : 0;
 
-		pValue->SetBaseForWork( lBase, lSignificant + l_noughts );
+		pValue->SetBaseForWork( lBase, lSignificant + l_zeros );
 	}
 
 	pValue->SetPrecision( l_precision );
@@ -9973,14 +9973,14 @@ long lz_arctangent2( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber*
 	// The origin and the positive real axis answer zero, exactly...
 	if ( y.IsZero() && !(x.IsNegative()) )
 	{
-		CLZNumber	nought;
+		CLZNumber	zero;
 
-		nought.SetBase( l_base, false );
-		nought.Assign( 0L );
+		zero.SetBase( l_base, false );
+		zero.Assign( 0L );
 		answer.ExactAndShort();
 
 		if ( !(p_target->IsConstant()) )
-			p_target->Assign( &nought );
+			p_target->Assign( &zero );
 
 		return lResult;
 	}
@@ -14069,7 +14069,7 @@ long lz_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 		ELZAnswerSize	e_size = lzi_answer_size( d_lnAnswer, leftOperand->m_lBase );
 
-		if ( (d_x < 0.0) && (e_size != AS_nought) )
+		if ( (d_x < 0.0) && (e_size != AS_zero) )
 			e_size = AS_fits;
 
 		if ( lzi_answer_beyond( e_size, leftOperand, targetNumber, &l_beyond ) )
@@ -19632,7 +19632,7 @@ static long lzi_places_of_power( CLZNumber* pValue, long lPower, bool bReciproca
 		return -1;
 
 	long long	ll_places = static_cast<long long>( pValue->m_lRadix ) - l_low;
-	long long	ll_noughts = -1;		// k = 1: the least floor( k v / e )
+	long long	ll_zeros = -1;		// k = 1: the least floor( k v / e )
 	long long	ll_most = 0;			// k = 1: the most ceil( k v / e )
 
 	for ( long l_prime = 2, l_rest = l_base; l_rest > 1; l_prime++ )
@@ -19679,15 +19679,15 @@ static long lzi_places_of_power( CLZNumber* pValue, long lPower, bool bReciproca
 		long long	ll_floor = (static_cast<long long>( lPower ) * ll_valuation) / l_exponent;
 		long long	ll_ceiling = ((static_cast<long long>( lPower ) * ll_valuation) + l_exponent - 1) / l_exponent;
 
-		if ( (ll_noughts < 0) || (ll_floor < ll_noughts) )
-			ll_noughts = ll_floor;
+		if ( (ll_zeros < 0) || (ll_floor < ll_zeros) )
+			ll_zeros = ll_floor;
 
 		if ( ll_ceiling > ll_most )
 			ll_most = ll_ceiling;
 	}
 
 	long long	ll_answer = bReciprocal ? (ll_most - (static_cast<long long>( lPower ) * ll_places))
-										: ((static_cast<long long>( lPower ) * ll_places) - ll_noughts);
+										: ((static_cast<long long>( lPower ) * ll_places) - ll_zeros);
 
 	if ( ll_answer < 0 )
 		ll_answer = 0;
@@ -23128,14 +23128,14 @@ long lzc_exp_e( CLZComplex* leftOperand, CLZComplex* targetNumber )
 	// Copies, so an answer written in place cannot reach the work...
 	CLZNumber	x;
 	CLZNumber	y;
-	CLZNumber	nought;
+	CLZNumber	zero;
 
 	x.Assign( &leftOperand->m_real );
 	y.Assign( &leftOperand->m_imag );
 	x.CheckForZero();
 	y.CheckForZero();
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 
 	// On the real axis, e^x, and the point at infinity where it is refused...
 	if ( y.IsZero() )
@@ -23149,7 +23149,7 @@ long lzc_exp_e( CLZComplex* leftOperand, CLZComplex* targetNumber )
 			return lResult;
 		}
 
-		return lzi_first_failure( lResult, lzi_answer_as_function( &nought, &x, &p_target->m_imag, false, true, true ) );
+		return lzi_first_failure( lResult, lzi_answer_as_function( &zero, &x, &p_target->m_imag, false, true, true ) );
 	}
 
 	// ...on the imaginary axis, cos y + i sin y, in radians...
@@ -23175,11 +23175,11 @@ long lzc_exp_e( CLZComplex* leftOperand, CLZComplex* targetNumber )
 			return kTooLarge;
 		}
 
-		if ( e_size == AS_nought )
+		if ( e_size == AS_zero )
 		{
-			lResult = lzi_answer_as_function( &nought, &x, &p_target->m_real, false );
+			lResult = lzi_answer_as_function( &zero, &x, &p_target->m_real, false );
 
-			return lzi_first_failure( lResult, lzi_answer_as_function( &nought, &x, &p_target->m_imag, false ) );
+			return lzi_first_failure( lResult, lzi_answer_as_function( &zero, &x, &p_target->m_imag, false ) );
 		}
 	}
 
@@ -23469,14 +23469,14 @@ long lzc_root_2( CLZComplex* leftOperand, CLZComplex* targetNumber )
 	// Copies, so an answer written in place cannot reach the work...
 	CLZNumber	a;
 	CLZNumber	b;
-	CLZNumber	nought;
+	CLZNumber	zero;
 
 	a.Assign( &leftOperand->m_real );
 	b.Assign( &leftOperand->m_imag );
 	a.CheckForZero();
 	b.CheckForZero();
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 
 	// On the real axis, sqrt a or i sqrt -a...
 	if ( b.IsZero() )
@@ -23489,7 +23489,7 @@ long lzc_root_2( CLZComplex* leftOperand, CLZComplex* targetNumber )
 
 		lResult = lz_root_2( &magnitude, b_negative ? &p_target->m_imag : &p_target->m_real );
 
-		return lzi_first_failure( lResult, lzi_answer_as_function( &nought, &a, b_negative ? &p_target->m_real
+		return lzi_first_failure( lResult, lzi_answer_as_function( &zero, &a, b_negative ? &p_target->m_real
 																						: &p_target->m_imag,
 																	false, true, true ) );
 	}
@@ -23708,7 +23708,7 @@ static const SLZTrigAxis	sl_trigOnImaginaryAxis[ 12 ] =
 */
 enum ELZNearFactor { TN_one = 0, TN_x, TN_y, TN_xy };
 
-struct SLZTrigNearNought
+struct SLZTrigNearZero
 {
 	bool			m_bByModulusSquared;		// S is r^2
 	ELZNearFactor	m_eFactor;					// c
@@ -23718,7 +23718,7 @@ struct SLZTrigNearNought
 	long			m_lRemainderPower;			// m
 };
 
-static const SLZTrigNearNought	sl_trigNearNought[ 12 ][ 2 ] =
+static const SLZTrigNearZero	sl_trigNearZero[ 12 ][ 2 ] =
 {
 	{ { false, TN_x, 120, { 120, -20, 60, 1, -10, 5, 0, 0, 0, 0 }, 1, 3 },
 	  { false, TN_y, 120, { 120, -60, 20, 5, -10, 1, 0, 0, 0, 0 }, 1, 3 } },		// sin
@@ -23830,7 +23830,7 @@ static long lzi_complex_trig_values( CLZNumber* pAlpha, AngleUnit eUnit, CLZNumb
 
 // Whether a part is exactly zero -- a sine or cosine in it exactly
 //	zero, which only a quarter turn in a unit gives...
-static bool lzi_trig_part_nought( const SLZTrigPart& part, const SLZTrigValues& values )
+static bool lzi_trig_part_zero( const SLZTrigPart& part, const SLZTrigValues& values )
 {
 	for ( ELZTrigFactor e_factor : part.m_eFactors )
 	{
@@ -24002,15 +24002,15 @@ static bool lzi_complex_trig_half_decide( CLZNumber* pResult, long lFunction, CL
 	//	own: twice the larger lead's zeros, and forty...
 	long	l_lead_d = lzi_leading_exponent( &twelve_dx );
 	long	l_lead_b = lzi_leading_exponent( &y_part );
-	long	l_noughts = 0;
+	long	l_zeros = 0;
 
-	if ( -l_lead_d > l_noughts )
-		l_noughts = -l_lead_d;
+	if ( -l_lead_d > l_zeros )
+		l_zeros = -l_lead_d;
 
-	if ( -l_lead_b > l_noughts )
-		l_noughts = -l_lead_b;
+	if ( -l_lead_b > l_zeros )
+		l_zeros = -l_lead_b;
 
-	long	l_wide = 2 * l_noughts + 40;
+	long	l_wide = 2 * l_zeros + 40;
 
 	if ( l_wide < glWorkingPrecision )
 		l_wide = glWorkingPrecision;
@@ -24156,14 +24156,14 @@ static bool lzi_complex_trig_half_decide( CLZNumber* pResult, long lFunction, CL
 
 /*
 	**A part of a small z on a half, decided by its polynomial** -- see
-	sl_trigNearNought. With y the part's magnitude cut at its places and u a
+	sl_trigNearZero. With y the part's magnitude cut at its places and u a
 	unit there, 2 N S |part| against N S (2y + u) is 2 |W| against it, W =
 	c poly worked exactly, give or take twice the remainder's bound: above
 	where the difference outweighs it, below where it falls short of minus
 	it, and otherwise declined, the retake going on as before. Nothing here
 	rounds: x and y are as given, so every product and sum is exact.
 */
-static bool lzi_complex_trig_near_decide( CLZNumber* pResult, const SLZTrigNearNought& near, CLZNumber* pX, CLZNumber* pY,
+static bool lzi_complex_trig_near_decide( CLZNumber* pResult, const SLZTrigNearZero& near, CLZNumber* pX, CLZNumber* pY,
 										  long lPlaces )
 {
 	long	l_base = pResult->m_lBase;
@@ -24397,14 +24397,14 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 	// Copies, so an answer written in place cannot reach the work...
 	CLZNumber	x;
 	CLZNumber	y;
-	CLZNumber	nought;
+	CLZNumber	zero;
 
 	x.Assign( &leftOperand->m_real );
 	y.Assign( &leftOperand->m_imag );
 	x.CheckForZero();
 	y.CheckForZero();
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 
 	// The host's unit, read as an answer guard reads it -- see
 	//	lzi_angle_unit_here...
@@ -24431,7 +24431,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 			return lResult;
 		}
 
-		return lzi_first_failure( lResult, lzi_answer_as_function( &nought, &x, &p_target->m_imag, false, true, true ) );
+		return lzi_first_failure( lResult, lzi_answer_as_function( &zero, &x, &p_target->m_imag, false, true, true ) );
 	}
 
 	// ...and on the imaginary axis in radians, one of the other family's...
@@ -24457,7 +24457,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 		if ( axis.m_lSign < 0 )
 			lz_negate( p_part );
 
-		return lzi_first_failure( lResult, lzi_answer_as_function( &nought, &x, p_other, false, true, true ) );
+		return lzi_first_failure( lResult, lzi_answer_as_function( &zero, &x, p_other, false, true, true ) );
 	}
 
 	// The circular argument and the hyperbolic one, its size in radians as
@@ -24495,7 +24495,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 	}
 
 	CLZNumber	parts[ 2 ];						// real, imaginary
-	bool		b_nought[ 2 ] = { false, false };
+	bool		b_zero[ 2 ] = { false, false };
 	bool		b_refused = false;
 
 	{
@@ -24568,7 +24568,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 				const SLZTrigPart&	part = function.m_parts[ l_part ];
 				CLZNumber			product;
 
-				b_nought[ l_part ] = lzi_trig_part_nought( part, values );
+				b_zero[ l_part ] = lzi_trig_part_zero( part, values );
 
 				product.SetBase( l_base, false );
 				product.Assign( 1L );
@@ -24630,9 +24630,9 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 			{
 				// ...its zeros after the point, which a lead of -1 has none
 				//	of -- see kTrigQuotientPlaces...
-				long	l_noughts = -lzi_leading_exponent( &denominator ) - 1;
+				long	l_zeros = -lzi_leading_exponent( &denominator ) - 1;
 
-				l_need = (l_noughts > 0) ? ((2 * l_noughts) + 4) : 0;
+				l_need = (l_zeros > 0) ? ((2 * l_zeros) + 4) : 0;
 			}
 
 			if ( l_need <= l_pole )
@@ -24649,7 +24649,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 
 		for ( long l_part = 0; (l_part < 2) && !b_refused; l_part++ )
 		{
-			if ( b_nought[ l_part ] )
+			if ( b_zero[ l_part ] )
 				continue;
 
 			// The real part of sin or cos in a unit is decided by the bound it
@@ -24658,7 +24658,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 			const SLZTrigPart&			part = function.m_parts[ l_part ];
 			bool						b_bounded = !b_hyperbolic && !b_quotient && lzi_trig_part_has( part, TF_ch );
 			SLZExactPart				circular = lzi_trig_part_has( part, TF_s ) ? exact[ 0 ] : exact[ 1 ];
-			const SLZTrigNearNought&	near = sl_trigNearNought[ lFunction ][ l_part ];
+			const SLZTrigNearZero&	near = sl_trigNearZero[ lFunction ][ l_part ];
 
 			auto	tieCall = [ & ]( CLZNumber* pResult, long lPlaces, long ) -> bool
 			{
@@ -24695,8 +24695,8 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 	{
 		CLZNumber*	p_out = (l_part == 0) ? &p_target->m_real : &p_target->m_imag;
 
-		lResult = lzi_first_failure( lResult, lzi_answer_as_function( b_nought[ l_part ] ? &nought : &parts[ l_part ], &x, p_out,
-																	  false, b_nought[ l_part ], b_nought[ l_part ] ) );
+		lResult = lzi_first_failure( lResult, lzi_answer_as_function( b_zero[ l_part ] ? &zero : &parts[ l_part ], &x, p_out,
+																	  false, b_zero[ l_part ], b_zero[ l_part ] ) );
 	}
 
 	return lResult;
@@ -25686,13 +25686,13 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 	// ...zero below the width, a part whose sine or cosine is exactly
 	//	zero an exact one: the phase whole degrees, a cosine of zero at
 	//	90 more than a multiple of 180 and a sine at a multiple...
-	if ( e_size == AS_nought )
+	if ( e_size == AS_zero )
 	{
-		CLZNumber	nought;
-		bool		b_exactNought[ 2 ] = { false, false };
+		CLZNumber	zero;
+		bool		b_exactZero[ 2 ] = { false, false };
 
-		nought.SetBase( l_base, false );
-		nought.Assign( 0L );
+		zero.SetBase( l_base, false );
+		zero.Assign( 0L );
 
 		if ( b_degreePhase )
 		{
@@ -25703,9 +25703,9 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 			turn.Assign( 180L );
 			lz_remainder( &phase, &turn, &rest );
 			rest.CheckForZero();
-			b_exactNought[ 1 ] = rest.IsZero();
+			b_exactZero[ 1 ] = rest.IsZero();
 
-			if ( !b_exactNought[ 1 ] )
+			if ( !b_exactZero[ 1 ] )
 			{
 				CLZNumber	ninety;
 
@@ -25715,14 +25715,14 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 				if ( rest.IsNegative() )
 					lz_add( &rest, &turn );
 
-				b_exactNought[ 0 ] = (lz_compare( &rest, &ninety ) == kEqualTo);
+				b_exactZero[ 0 ] = (lz_compare( &rest, &ninety ) == kEqualTo);
 			}
 		}
 
-		lResult = lzi_answer_as_function( &nought, &a, &pTarget->m_real, false, b_exactNought[ 0 ], b_exactNought[ 0 ] );
+		lResult = lzi_answer_as_function( &zero, &a, &pTarget->m_real, false, b_exactZero[ 0 ], b_exactZero[ 0 ] );
 
-		return lzi_first_failure( lResult, lzi_answer_as_function( &nought, &a, &pTarget->m_imag, false,
-																	b_exactNought[ 1 ], b_exactNought[ 1 ] ) );
+		return lzi_first_failure( lResult, lzi_answer_as_function( &zero, &a, &pTarget->m_imag, false,
+																	b_exactZero[ 1 ], b_exactZero[ 1 ] ) );
 	}
 
 	long	l_magnitude = lzi_places_for( d_u, l_base );
@@ -25764,7 +25764,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 
 	CLZNumber		parts[ 2 ];
 	bool			b_exact[ 2 ] = { false, false };
-	bool			b_nought[ 2 ] = { false, false };
+	bool			b_zero[ 2 ] = { false, false };
 
 	{
 		CLZNumber		scratch;
@@ -25932,7 +25932,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 
 				CLZNumber	product;
 
-				b_nought[ l_part ] = e.m_bExact && (e.m_lNumerator == 0);
+				b_zero[ l_part ] = e.m_bExact && (e.m_lNumerator == 0);
 				lz_multiply( &m, p_factor, &product );
 				p_out->Assign( &product );
 			}
@@ -26008,12 +26008,12 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 				CLZNumber	z_imag;
 				CLZNumber	two;
 				CLZNumber	power_of_two;
-				CLZNumber	nought;
+				CLZNumber	zero;
 
 				two.SetBase( l_base, false );
 				two.Assign( 2L );
-				nought.SetBase( l_base, false );
-				nought.Assign( 0L );
+				zero.SetBase( l_base, false );
+				zero.Assign( 0L );
 				lzi_exact_power( &two, l_q, &power_of_two );
 				lzi_complex_exact_power( &wide[ 0 ], &wide[ 1 ], l_q, &r_real, &r_imag );
 				lzi_complex_exact_power( &a, &b, (l_p < 0) ? -l_p : l_p, &z_real, &z_imag );
@@ -26023,7 +26023,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 				if ( l_p < 0 )
 				{
 					lzi_complex_times( &r_real, &r_imag, &z_real, &z_imag );
-					b_holds = (lz_compare( &r_real, &power_of_two ) == kEqualTo) && (lz_compare( &r_imag, &nought ) == kEqualTo);
+					b_holds = (lz_compare( &r_real, &power_of_two ) == kEqualTo) && (lz_compare( &r_imag, &zero ) == kEqualTo);
 				}
 				else
 				{
@@ -26055,7 +26055,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 
 		for ( long l_part = 0; (l_part < 2) && !b_proved; l_part++ )
 		{
-			if ( b_nought[ l_part ] )
+			if ( b_zero[ l_part ] )
 			{
 				parts[ l_part ].SetBase( l_base, false );
 				parts[ l_part ].Assign( 0L );
@@ -26223,34 +26223,34 @@ static long lzi_complex_real_answer( long lResult, CLZNumber* pOperand, CLZCompl
 		return lResult;
 	}
 
-	CLZNumber	nought;
+	CLZNumber	zero;
 
-	nought.SetBase( pOperand->m_lBase, false );
-	nought.Assign( 0L );
+	zero.SetBase( pOperand->m_lBase, false );
+	zero.Assign( 0L );
 
-	return lzi_first_failure( lResult, lzi_answer_as_function( &nought, pOperand, &pTarget->m_imag, false, true, true ) );
+	return lzi_first_failure( lResult, lzi_answer_as_function( &zero, pOperand, &pTarget->m_imag, false, true, true ) );
 }
 
 // One, exactly, an exact zero beside it...
 static long lzi_complex_one( CLZNumber* pOperand, CLZComplex* pTarget )
 {
 	CLZNumber	one;
-	CLZNumber	nought;
+	CLZNumber	zero;
 
 	one.SetBase( pOperand->m_lBase, false );
 	one.Assign( 1L );
-	nought.SetBase( pOperand->m_lBase, false );
-	nought.Assign( 0L );
+	zero.SetBase( pOperand->m_lBase, false );
+	zero.Assign( 0L );
 
 	long	lResult = lzi_answer_as_function( &one, pOperand, &pTarget->m_real, false, true, true );
 
-	return lzi_first_failure( lResult, lzi_answer_as_function( &nought, pOperand, &pTarget->m_imag, false, true, true ) );
+	return lzi_first_failure( lResult, lzi_answer_as_function( &zero, pOperand, &pTarget->m_imag, false, true, true ) );
 }
 
 // Zero to a complex power E: zero where Re E is past zero, the point
 //	at infinity where it is below -- one over zero -- and a not-a-number
 //	where it is zero and E is not, which has no limit...
-static long lzi_complex_nought_to( CLZNumber* pReal, CLZNumber* pOperand, CLZComplex* pTarget )
+static long lzi_complex_zero_to( CLZNumber* pReal, CLZNumber* pOperand, CLZComplex* pTarget )
 {
 	long	l_base = pOperand->m_lBase;
 
@@ -26270,14 +26270,14 @@ static long lzi_complex_nought_to( CLZNumber* pReal, CLZNumber* pOperand, CLZCom
 		return kDivideByZero;
 	}
 
-	CLZNumber	nought;
+	CLZNumber	zero;
 
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 
-	long	lResult = lzi_answer_as_function( &nought, pOperand, &pTarget->m_real, false, true, true );
+	long	lResult = lzi_answer_as_function( &zero, pOperand, &pTarget->m_real, false, true, true );
 
-	return lzi_first_failure( lResult, lzi_answer_as_function( &nought, pOperand, &pTarget->m_imag, false, true, true ) );
+	return lzi_first_failure( lResult, lzi_answer_as_function( &zero, pOperand, &pTarget->m_imag, false, true, true ) );
 }
 
 /*
@@ -26326,7 +26326,7 @@ long lzc_power( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex* t
 		return lzi_complex_real_answer( lz_power( &a, &w.m_real, &p_target->m_real ), &a, p_target );
 
 	if ( a.IsZero() && b.IsZero() )
-		return lzi_complex_nought_to( &w.m_real, &a, p_target );
+		return lzi_complex_zero_to( &w.m_real, &a, p_target );
 
 	// One to any power is one...
 	if ( b.IsZero() && lzi_exactly( &a, 1 ) )
@@ -26477,7 +26477,7 @@ static long lzi_complex_root( CLZComplex* leftOperand, CLZComplex* rightOperand,
 	}
 
 	if ( a.IsZero() && b.IsZero() )
-		return lzi_complex_nought_to( &w.m_real, &a, p_target );
+		return lzi_complex_zero_to( &w.m_real, &a, p_target );
 
 	if ( b.IsZero() && lzi_exactly( &a, 1 ) )
 		return lzi_complex_one( &a, p_target );
@@ -26568,14 +26568,14 @@ long lzc_exp_b( CLZComplex* leftOperand, CLZComplex* targetNumber )
 		return lzi_complex_real_answer( lz_exp_b( &z.m_real, &p_target->m_real ), &z.m_real, p_target );
 
 	CLZNumber	base;
-	CLZNumber	nought;
+	CLZNumber	zero;
 
 	base.SetBase( l_base, false );
 	base.Assign( l_base );
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 
-	return lzi_complex_power_general( &base, &nought, &z, false, p_target );
+	return lzi_complex_power_general( &base, &zero, &z, false, p_target );
 }
 
 
@@ -26803,20 +26803,20 @@ static long lzi_complex_log( CLZComplex* pBase, CLZComplex* pValue, bool bBaseOf
 			double	d_den = (d_lnr * d_lnr) + (d_lni * d_lni);
 			double	d_num = std::sqrt( (d_lzr * d_lzr) + (d_lzi * d_lzi) );
 			long	l_answer = lzi_places_for( std::log( d_num / std::sqrt( d_den ) + 1.0 ), l_base );
-			long	l_noughts = lzi_places_for( -std::log( d_den ), l_base );
+			long	l_zeros = lzi_places_for( -std::log( d_den ), l_base );
 
 			if ( l_answer < 0 )
 				l_answer = 0;
 
-			if ( l_noughts < 0 )
-				l_noughts = 0;
+			if ( l_zeros < 0 )
+				l_zeros = 0;
 
 			auto	fnParts = [ & ]( long lWidth, CLZNumber* pReal, CLZNumber* pImag ) -> long
 			{
 				long	l_saved = glWorkingPrecision;
 				long	l_result = kNoError;
 
-				glWorkingPrecision = lWidth + l_answer + (2 * l_noughts) + 4;
+				glWorkingPrecision = lWidth + l_answer + (2 * l_zeros) + 4;
 
 				CLZNumber	two;
 				CLZNumber	lzr;
@@ -26894,13 +26894,13 @@ static long lzi_complex_log( CLZComplex* pBase, CLZComplex* pValue, bool bBaseOf
 			one.Assign( 1L );
 
 			bool	b_unitBase = (lz_compare( &base_norm, &one ) == kEqualTo);
-			bool	b_nought[ 2 ] = { b_unitBase && zi.IsZero() && zr.IsPositive(), b_unitBase && (lz_compare( &norm, &one ) == kEqualTo) };
+			bool	b_zero[ 2 ] = { b_unitBase && zi.IsZero() && zr.IsPositive(), b_unitBase && (lz_compare( &norm, &one ) == kEqualTo) };
 
 			for ( long l_part = 0; l_part < 2; l_part++ )
 			{
 				long	l_this = l_part;
 
-				if ( b_nought[ l_part ] )
+				if ( b_zero[ l_part ] )
 				{
 					parts[ l_part ].Assign( 0L );
 					b_exact[ l_part ] = true;
@@ -27064,7 +27064,7 @@ static void lzi_complex_root_at( CLZNumber* pA, CLZNumber* pB, long lWidth, CLZN
 	long	l_base = pA->m_lBase;
 	double	d_a = 0.0;
 	double	d_b = 0.0;
-	long	l_noughts = 0;
+	long	l_zeros = 0;
 
 	lzi_value_or_infinity( pA, &d_a );
 	lzi_value_or_infinity( pB, &d_b );
@@ -27072,9 +27072,9 @@ static void lzi_complex_root_at( CLZNumber* pA, CLZNumber* pB, long lWidth, CLZN
 	double	d_size = std::hypot( d_a, d_b );
 
 	if ( (d_size > 0.0) && (d_size < 1.0) )
-		l_noughts = lzi_places_for( -std::log( d_size ), l_base );
+		l_zeros = lzi_places_for( -std::log( d_size ), l_base );
 
-	glWorkingPrecision = lWidth + (l_noughts + 1) / 2;
+	glWorkingPrecision = lWidth + (l_zeros + 1) / 2;
 
 	CLZNumber	a;
 	CLZNumber	b;
@@ -27093,13 +27093,13 @@ static void lzi_complex_root_at( CLZNumber* pA, CLZNumber* pB, long lWidth, CLZN
 
 	if ( b.IsZero() )
 	{
-		CLZNumber	nought;
+		CLZNumber	zero;
 
-		nought.SetBase( l_base, false );
-		nought.Assign( 0L );
+		zero.SetBase( l_base, false );
+		zero.Assign( 0L );
 		lz_root_2( &A, &t );
-		pReal->Assign( a.IsNegative() ? &nought : &t );
-		pImag->Assign( a.IsNegative() ? &t : &nought );
+		pReal->Assign( a.IsNegative() ? &zero : &t );
+		pImag->Assign( a.IsNegative() ? &t : &zero );
 		glWorkingPrecision = l_saved;
 
 		return;
@@ -27242,7 +27242,7 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 	CLZNumber	magnitude;
 	CLZNumber	sign_one;		// +-1, its sign
 	CLZNumber	one;
-	CLZNumber	nought;
+	CLZNumber	zero;
 	CLZNumber	minus_one;
 
 	v.Assign( b_real ? pX : pY );
@@ -27252,8 +27252,8 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 	one.Assign( 1L );
 	minus_one.SetBase( l_base, false );
 	minus_one.Assign( -1L );
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 	sign_one.Assign( v.IsNegative() ? &minus_one : &one );
 
 	long	l_against_one = lz_compare( &magnitude, &one );
@@ -27282,9 +27282,9 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 		return Host( fn, pArg, pOut, bNegate );
 	};
 
-	auto	Nought = [ & ]( CLZNumber* pOut ) -> long
+	auto	Zero = [ & ]( CLZNumber* pOut ) -> long
 	{
-		return lzi_answer_as_function( &nought, pX, pOut, false, true, true );
+		return lzi_answer_as_function( &zero, pX, pOut, false, true, true );
 	};
 
 	// A pole, or a real function's refusal, is the point at infinity with
@@ -27303,14 +27303,14 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 		if ( b_real )
 		{
 			if ( b_inside )
-				return Refused( lzi_first_failure( Host( lz_arcsine, &v, p_real, false ), Nought( p_imag ) ) );
+				return Refused( lzi_first_failure( Host( lz_arcsine, &v, p_real, false ), Zero( p_imag ) ) );
 
 			lResult = Host( lz_arcsine, &sign_one, p_real, false );
 
 			return lzi_first_failure( lResult, lzi_inverse_part( lz_archypercosine, &magnitude, false, eUnit, p_imag ) );
 		}
 
-		lResult = Nought( p_real );
+		lResult = Zero( p_real );
 
 		return lzi_first_failure( lResult, lzi_inverse_part( lz_archypersine, &v, false, eUnit, p_imag ) );
 
@@ -27318,14 +27318,14 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 		if ( b_real )
 		{
 			if ( b_inside )
-				return Refused( lzi_first_failure( Host( lz_arccosine, &v, p_real, false ), Nought( p_imag ) ) );
+				return Refused( lzi_first_failure( Host( lz_arccosine, &v, p_real, false ), Zero( p_imag ) ) );
 
 			lResult = Host( lz_arccosine, &sign_one, p_real, false );
 
 			return lzi_first_failure( lResult, lzi_inverse_part( lz_archypercosine, &magnitude, true, eUnit, p_imag ) );
 		}
 
-		lResult = Host( lz_arccosine, &nought, p_real, false );
+		lResult = Host( lz_arccosine, &zero, p_real, false );
 
 		return lzi_first_failure( lResult, lzi_inverse_part( lz_archypersine, &v, true, eUnit, p_imag ) );
 
@@ -27344,24 +27344,24 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 			}
 
 			if ( b_within )
-				return Refused( lzi_first_failure( Host( b_secant ? lz_arcsecant : lz_arccosecant, &v, p_real, false ), Nought( p_imag ) ) );
+				return Refused( lzi_first_failure( Host( b_secant ? lz_arcsecant : lz_arccosecant, &v, p_real, false ), Zero( p_imag ) ) );
 
 			lResult = Host( b_secant ? lz_arcsecant : lz_arccosecant, &sign_one, p_real, false );
 
 			return lzi_first_failure( lResult, lzi_inverse_part( lz_archypersecant, &magnitude, !b_secant, eUnit, p_imag ) );
 		}
 
-		lResult = b_secant ? Host( lz_arccosine, &nought, p_real, false ) : Nought( p_real );
+		lResult = b_secant ? Host( lz_arccosine, &zero, p_real, false ) : Zero( p_real );
 
 		return lzi_first_failure( lResult, lzi_inverse_part( lz_archypercosecant, &v, !b_secant, eUnit, p_imag ) );
 	}
 
 	case kInverseArcHyperSine:
 		if ( b_real )
-			return Refused( lzi_first_failure( Host( lz_archypersine, &v, p_real, false ), Nought( p_imag ) ) );
+			return Refused( lzi_first_failure( Host( lz_archypersine, &v, p_real, false ), Zero( p_imag ) ) );
 
 		if ( b_inside )
-			return lzi_first_failure( Nought( p_real ), HostRadians( lz_arcsine, &v, p_imag, false ) );
+			return lzi_first_failure( Zero( p_real ), HostRadians( lz_arcsine, &v, p_imag, false ) );
 
 		lResult = Host( lz_archypercosine, &magnitude, p_real, false );
 
@@ -27371,10 +27371,10 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 		if ( b_real )
 		{
 			if ( lz_compare( &v, &one ) != kLessThan )
-				return Refused( lzi_first_failure( Host( lz_archypercosine, &v, p_real, false ), Nought( p_imag ) ) );
+				return Refused( lzi_first_failure( Host( lz_archypercosine, &v, p_real, false ), Zero( p_imag ) ) );
 
 			if ( lz_compare( &v, &minus_one ) != kLessThan )
-				return lzi_first_failure( Nought( p_real ), HostRadians( lz_arccosine, &v, p_imag, false ) );
+				return lzi_first_failure( Zero( p_real ), HostRadians( lz_arccosine, &v, p_imag, false ) );
 
 			lResult = Host( lz_archypercosine, &magnitude, p_real, false );
 
@@ -27389,7 +27389,7 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 		if ( b_real )
 		{
 			if ( v.IsZero() || (!v.IsNegative() && b_inside) )
-				return Refused( lzi_first_failure( Host( lz_archypersecant, &v, p_real, false ), Nought( p_imag ) ) );
+				return Refused( lzi_first_failure( Host( lz_archypersecant, &v, p_real, false ), Zero( p_imag ) ) );
 
 			if ( v.IsNegative() && b_inside )
 			{
@@ -27398,7 +27398,7 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 				return lzi_first_failure( lResult, HostRadians( lz_arccosine, &minus_one, p_imag, true ) );
 			}
 
-			return lzi_first_failure( Nought( p_real ), HostRadians( lz_arcsecant, &v, p_imag, true ) );
+			return lzi_first_failure( Zero( p_real ), HostRadians( lz_arcsecant, &v, p_imag, true ) );
 		}
 
 		lResult = Host( lz_archypercosecant, &magnitude, p_real, false );
@@ -27407,10 +27407,10 @@ static long lzi_complex_inverse_on_axis( long lFunction, CLZNumber* pX, CLZNumbe
 
 	default:	// kInverseArcHyperCosecant
 		if ( b_real )
-			return Refused( lzi_first_failure( Host( lz_archypercosecant, &v, p_real, false ), Nought( p_imag ) ) );
+			return Refused( lzi_first_failure( Host( lz_archypercosecant, &v, p_real, false ), Zero( p_imag ) ) );
 
 		if ( b_within )
-			return lzi_first_failure( Nought( p_real ), HostRadians( lz_arccosecant, &v, p_imag, true ) );
+			return lzi_first_failure( Zero( p_real ), HostRadians( lz_arccosecant, &v, p_imag, true ) );
 
 		lResult = Host( lz_archypersecant, &magnitude, p_real, false );
 
@@ -27938,7 +27938,7 @@ static long lzi_complex_inverse_general( long lFunction, CLZNumber* pX, CLZNumbe
 
 	// The widening, from doubles: half the zeros of the smaller root's
 	//	argument and of D...
-	auto	Noughts = [ & ]( double dValue ) -> long
+	auto	Zeros = [ & ]( double dValue ) -> long
 	{
 		if ( !(dValue > 0.0) || (dValue >= 1.0) )
 			return 0;
@@ -27961,7 +27961,7 @@ static long lzi_complex_inverse_general( long lFunction, CLZNumber* pX, CLZNumbe
 	double	d_first = std::hypot( d_u1r, d_u1i );
 	double	d_second = std::hypot( d_u2r, d_u2i );
 	double	d_smaller = (d_first < d_second) ? d_first : d_second;
-	long	l_extra = (Noughts( d_smaller ) + 1) / 2 + (b_divided ? (Noughts( d_n2 ) + 1) / 2 : 0);
+	long	l_extra = (Zeros( d_smaller ) + 1) / 2 + (b_divided ? (Zeros( d_n2 ) + 1) / 2 : 0);
 
 	if ( l_turn != 0 )
 		l_extra += lzi_guard_places( 3, l_base );
@@ -28744,15 +28744,15 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 	CLZNumber	v;				// the axis coordinate
 	CLZNumber	magnitude;
 	CLZNumber	one;
-	CLZNumber	nought;
+	CLZNumber	zero;
 
 	v.Assign( b_real ? pX : pY );
 	magnitude.Assign( &v );
 	magnitude.m_lSign = v.IsZero() ? kZero : kPositive;
 	one.SetBase( l_base, false );
 	one.Assign( 1L );
-	nought.SetBase( l_base, false );
-	nought.Assign( 0L );
+	zero.SetBase( l_base, false );
+	zero.Assign( 0L );
 
 	long	l_against_one = lz_compare( &magnitude, &one );
 	bool	b_inside = (l_against_one == kLessThan);		// |v| < 1
@@ -28780,9 +28780,9 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 		return Host( fn, pArg, pOut, bNegate );
 	};
 
-	auto	Nought = [ & ]( CLZNumber* pOut ) -> long
+	auto	Zero = [ & ]( CLZNumber* pOut ) -> long
 	{
-		return lzi_answer_as_function( &nought, pX, pOut, false, true, true );
+		return lzi_answer_as_function( &zero, pX, pOut, false, true, true );
 	};
 
 	// A real function's refusal is the point at infinity with its code...
@@ -28805,10 +28805,10 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 	{
 	case kLogInverseArcTangent:
 		if ( b_real )
-			return Refused( lzi_first_failure( Host( lz_arctangent, &v, p_real, false ), Nought( p_imag ) ) );
+			return Refused( lzi_first_failure( Host( lz_arctangent, &v, p_real, false ), Zero( p_imag ) ) );
 
 		if ( b_inside )
-			return lzi_first_failure( Nought( p_real ), lzi_inverse_part( lz_archypertangent, &v, false, eUnit, p_imag ) );
+			return lzi_first_failure( Zero( p_real ), lzi_inverse_part( lz_archypertangent, &v, false, eUnit, p_imag ) );
 
 		if ( !b_beyond )
 			return Pole();
@@ -28819,10 +28819,10 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 
 	case kLogInverseArcCotangent:
 		if ( b_real )
-			return Refused( lzi_first_failure( Host( lz_arccotangent, &v, p_real, false ), Nought( p_imag ) ) );
+			return Refused( lzi_first_failure( Host( lz_arccotangent, &v, p_real, false ), Zero( p_imag ) ) );
 
 		if ( b_beyond )
-			return lzi_first_failure( Nought( p_real ), lzi_inverse_part( lz_archypercotangent, &v, true, eUnit, p_imag ) );
+			return lzi_first_failure( Zero( p_real ), lzi_inverse_part( lz_archypercotangent, &v, true, eUnit, p_imag ) );
 
 		if ( !b_inside )
 			return Pole();
@@ -28833,10 +28833,10 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 
 	case kLogInverseArcHyperTangent:
 		if ( !b_real )
-			return lzi_first_failure( Nought( p_real ), HostRadians( lz_arctangent, &v, p_imag, false ) );
+			return lzi_first_failure( Zero( p_real ), HostRadians( lz_arctangent, &v, p_imag, false ) );
 
 		if ( !b_beyond )
-			return Refused( lzi_first_failure( Host( lz_archypertangent, &v, p_real, false ), Nought( p_imag ) ) );
+			return Refused( lzi_first_failure( Host( lz_archypertangent, &v, p_real, false ), Zero( p_imag ) ) );
 
 		lResult = Host( lz_archypercotangent, &v, p_real, false );
 
@@ -28844,10 +28844,10 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 
 	default:	// kLogInverseArcHyperCotangent
 		if ( !b_real )
-			return lzi_first_failure( Nought( p_real ), HostRadians( lz_arccotangent, &v, p_imag, true ) );
+			return lzi_first_failure( Zero( p_real ), HostRadians( lz_arccotangent, &v, p_imag, true ) );
 
 		if ( !b_inside )
-			return Refused( lzi_first_failure( Host( lz_archypercotangent, &v, p_real, false ), Nought( p_imag ) ) );
+			return Refused( lzi_first_failure( Host( lz_archypercotangent, &v, p_real, false ), Zero( p_imag ) ) );
 
 		lResult = Host( lz_archypertangent, &v, p_real, false );
 
