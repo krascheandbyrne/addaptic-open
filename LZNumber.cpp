@@ -326,7 +326,7 @@ long CLZNumber::Assign( const char *cpTextNumber )
 	assignment failed and left a not-a-number. Either way lz_log_e of
 	a base-two value was lost, because it builds its own constants
 	with Assign( 2L ) -- it hung before the validation and answered
-	nought after it.
+	zero after it.
 
 	The conversion only runs when the base is not ten, so the ordinary
 	call pays a comparison.
@@ -433,7 +433,7 @@ long CLZNumber::Assign( CLZNumber* p_sourceNumber )
 			performance item 8 of that day's review. It cleared the whole
 			array and copied the source's whole array, slack included:
 			9-12% of a wide logarithm. Everything past a number's length is
-			nought -- a carry writes into the digit past it on that
+			zero -- a carry writes into the digit past it on that
 			understanding -- so copying the source's digits and clearing
 			this one's past them leaves the same array...
 		*/
@@ -560,7 +560,7 @@ long CLZNumber::EquivalentPlaces( long lPlaces, long lFromBase, long lToBase )
 /*
 	A fraction's digits, least significant first, against one half:
 	-1 below, 0 equal, 1 above. In an even base a half is the digit
-	base / 2 and noughts after it. In an odd base it is the middle
+	base / 2 and zeros after it. In an odd base it is the middle
 	digit repeated forever, so a finite fraction is never equal to it
 	and the first digit that is not the middle one decides; a run of
 	nothing but middle digits falls short.
@@ -624,7 +624,7 @@ static long FractionAgainstHalf( const long* lpDigits, long lLength, long lBase 
 	whole is some log n products in place of n^2 digit steps.
 
 	**What it writes is the loops' answer to the digit**: the same trailing
-	noughts trimmed, a whole part of nought kept as the one digit "0" when
+	zeros trimmed, a whole part of zero kept as the one digit "0" when
 	the value had a whole part and as none when it had not, the same
 	precision afterwards. Proved by a census of 78,200 conversions against
 	the loops, every pair of bases, 4,368 exact ties, carries into the
@@ -666,7 +666,7 @@ long CLZNumber::ConversionsByProducts()
 	return ms_lConversionsByProducts;
 }
 
-// A digit array's length less its leading noughts...
+// A digit array's length less its leading zeros...
 static long DigitsLength( const long* lpDigits, long lLength )
 {
 	while ( (lLength > 0) && (lpDigits[ lLength - 1 ] == 0) )
@@ -891,7 +891,7 @@ bool CLZNumber::BaseConvertByProducts( long lOldBase, long lFractionBudget, long
 		long				l_ends = PlacesWithinWhichItEnds( m_lRadix, lOldBase, m_lBase );
 
 		// A fraction that ends sooner is exact there, and the budget past
-		//	it would only add noughts...
+		//	it would only add zeros...
 		if ( (l_ends >= 0) && (l_ends < l_budget) )
 			l_budget = l_ends;
 
@@ -1233,7 +1233,7 @@ void CLZNumber::BaseConvertValue( long lOldBase )
 void CLZNumber::CheckForZero()
 {
 	// Decided before anything is written, and then only what changes is
-	//	written. Every function that asks whether an operand is nought
+	//	written. Every function that asks whether an operand is zero
 	//	asks here, an operand may be shared between threads, and a number
 	//	that is already right is then only read...
 	bool	b_zero = true;
@@ -1585,7 +1585,7 @@ static char lzi_exponent_char( long lBase )
 
 
 /*
-	The index of the most significant digit that is not a nought, or -1
+	The index of the most significant digit that is not a zero, or -1
 	where there is none. Both exponent renderers measure the exponent
 	from it, and the display renderer counts significant digits down
 	from it.
@@ -1604,16 +1604,16 @@ static long lzi_high_digit( const CLZNumber* pNumber )
 
 
 /*
-	The digit at an index, with noughts beyond either end of the array.
+	The digit at an index, with zeros beyond either end of the array.
 
 	A display asks for a fixed number of digits and the value may not
 	have that many: SCI 9 of a value carrying four figures wants five
-	noughts that are nowhere in the array. Reading through this saves
+	zeros that are nowhere in the array. Reading through this saves
 	the writer from having to know where the digits stop.
 
 	It is also what pads a short value out to the width, so nothing
 	else has to. GetDisplayRep called PadRight for that until a
-	mutation removing the call changed no test's answer: every nought
+	mutation removing the call changed no test's answer: every zero
 	it added was one this was already supplying, and the padding was
 	an allocation and a memmove for nothing.
 */
@@ -1701,7 +1701,7 @@ char* CLZNumber::GetDisplayRep( RenderStyle rsStyle, long lDigits )
 
 		/*
 			Writing starts at the leading digit, or at the mark where
-			the value has nothing above it -- that is the nought in
+			the value has nothing above it -- that is the zero in
 			front of the point, and it is written rather than
 			suppressed. A rounded-away value reads 0.000 and a half
 			reads 0.50.
@@ -1711,7 +1711,7 @@ char* CLZNumber::GetDisplayRep( RenderStyle rsStyle, long lDigits )
 		l_before = (l_top - shown.m_lRadix) + 1;
 	}
 
-	// Nought has no leading digit to measure an exponent from, and
+	// Zero has no leading digit to measure an exponent from, and
 	//	reads 0.00E0 in both of the exponent styles...
 	else if ( l_high >= 0 )
 	{
@@ -1797,8 +1797,8 @@ char* CLZNumber::GetStringRep( RenderStyle rsStyle )
 		return GetStringRep();
 
 	// The exponent is measured from the most significant digit that is
-	//	not a nought, not from the top of the array: above it there may
-	//	be leading noughts the positional form suppresses...
+	//	not a zero, not from the top of the array: above it there may
+	//	be leading zeros the positional form suppresses...
 	long	l_high = lzi_high_digit( this );
 
 	// Sign, the digits, a radix mark, the exponent mark and its own
@@ -1808,7 +1808,7 @@ char* CLZNumber::GetStringRep( RenderStyle rsStyle )
 	if ( cp_result == nullptr )
 		return nullptr;
 
-	// Nought has no exponent worth writing...
+	// Zero has no exponent worth writing...
 	if ( l_high < 0 )
 	{
 		cp_result[ 0 ] = '0';
@@ -1875,10 +1875,10 @@ char* CLZNumber::GetStringRep()
 	long	l_digitIndex = 0;
 	long	l_stringIndex = 0;
 	/*
-		Room for the digits, a sign, a radix mark, the nought written
+		Room for the digits, a sign, a radix mark, the zero written
 		in front of the mark, and the terminator.
 
-		Three was right while that nought did not exist, and is still
+		Three was right while that zero did not exist, and is still
 		right whenever the value carries a suppressed digit above the
 		mark to pay for it. **A fraction the engine computes usually
 		does not**: m_lRadix equals m_lDigitsLength for 1/2, for
@@ -1924,7 +1924,7 @@ char* CLZNumber::GetStringRep()
             {
                 /*
                 	A value with nothing above the mark still shows the
-                	nought in front of it. Every digit up here was a
+                	zero in front of it. Every digit up here was a
                 	leading zero and was suppressed, which is right for
                 	the ones further up and wrong for this one: a half
                 	is 0.5, not .5. The leading-zero test cannot make
@@ -1946,19 +1946,19 @@ char* CLZNumber::GetStringRep()
             	mapping lzi_digit_char holds, base twelve's D and E
             	included, and the two had to be kept in step by hand.
             	The only part that was ever this loop's own business is
-            	the leading nought below.
+            	the leading zero below.
             */
 
             long	l_value = m_lpDigits[m_lDigitsLength - (++l_stringIndex)];
 
             /*
-            	A leading nought is one with no digit written before
+            	A leading zero is one with no digit written before
             	it, and that is judged from where the digits start
             	rather than from the start of the string -- a minus
             	sign is not a digit. Getting that wrong is how sixteen
             	less a hundred came to read -084.
 
-            	A value one digit wide is all nought and keeps it.
+            	A value one digit wide is all zero and keeps it.
             */
 
             if ( (l_value != 0) || (l_digitIndex > l_digitsBegin) || (m_lDigitsLength == 1) )
@@ -1969,7 +1969,7 @@ char* CLZNumber::GetStringRep()
         	A value that is all zeros and more than one digit wide had
         	every one of them suppressed as a leading zero and came
         	back as the empty string: Assign("00") rendered as nothing
-        	at all. Nought is written with a nought.
+        	at all. Zero is written with a zero.
 
         	Only reachable through text -- the arithmetic trims -- which
         	is why it survived: nothing wrote "00" until exponent
@@ -1996,14 +1996,14 @@ char* CLZNumber::GetStringRep()
 	    0x   hexadecimal   0x15     either x or h is taken
 	    0h   hexadecimal   0h15
 
-	The leading character is always a nought and the identifier always
+	The leading character is always a zero and the identifier always
 	lower case, which is what keeps the prefix apart from everything
 	else that could start a number. It matters here: this engine reads
 	a lower-case x as an exponent mark, so without the position rule
-	"0x15" would be nought times ten to the fifteenth rather than
+	"0x15" would be zero times ten to the fifteenth rather than
 	twenty-one. **A prefix at the front wins; an x anywhere else is an
 	exponent.** "0X15" is not a prefix -- the identifier is lower case
-	-- and does mean nought times ten to the fifteenth.
+	-- and does mean zero times ten to the fifteenth.
 
 	Addaptic differs from Elzed on one point deliberately. Elzed reads
 	unprefixed text as base ten always and says the default input base
@@ -2213,7 +2213,7 @@ static char* lzi_expand_exponent( const SNumberText& theParts )
 	if ( l_total > kMaxExpansion )
 		return nullptr;
 
-	// Sign, a possible leading nought, the radix mark, the digits and
+	// Sign, a possible leading zero, the radix mark, the digits and
 	//	the terminator...
 	char*	cp_plain = static_cast<char*>( ::calloc( l_total + 4, sizeof(char) ) );
 
@@ -2287,7 +2287,7 @@ void CLZNumber::Initialize( const char *cpTextNumber, unsigned long lDigitsLengt
 	}
 
 	/*
-		Text that is not a number becomes nought carrying a
+		Text that is not a number becomes zero carrying a
 		not-a-number flag, rather than whatever the decoder below
 		would have made of it. Taken here, after the base is settled,
 		because what counts as a digit depends on it -- see
@@ -2743,7 +2743,7 @@ long CLZNumber::PrecisionFor( RoundingDigit rd_digit )
 
 	In an even base that is the comparison the modes always made: a
 	guard digit above half is above, one below is below, and one equal
-	to half is exactly half only if everything after it is nought.
+	to half is exactly half only if everything after it is zero.
 
 	**An odd base has no half digit**, and until 2026-09-24 the modes
 	treated its middle digit as one -- m_lHalfDigit is base / 2, three
@@ -2776,8 +2776,8 @@ long CLZNumber::RoundAt( RoundingMode rm_mode, long lPrecision, bool bMiddleRepe
 		1200. It discarded whole digits and moved the radix past them,
 		answering a wrong magnitude; before that it shifted forever. The
 		value over b^k, rounded at the point, then times b^k: the first a
-		move of the radix, with noughts above where the digits run out, the
-		last noughts below...
+		move of the radix, with zeros above where the digits run out, the
+		last zeros below...
 	*/
 	if ( (lPrecision < 0) && (rm_mode != RM_round_noop) )
 	{
@@ -2849,7 +2849,7 @@ long CLZNumber::RoundAt( RoundingMode rm_mode, long lPrecision, bool bMiddleRepe
 				long	lScan = (lDiscard < m_lDigitsLength) ? lDiscard : m_lDigitsLength;
 
 				// Its own index: lDigitIndex has to reach the carry below
-				//	still at nought...
+				//	still at zero...
 				for ( long lScanIndex = 0; lScanIndex < lScan; lScanIndex++ )
 				{
 					if ( m_lpDigits[ lScanIndex ] != 0 )

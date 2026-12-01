@@ -394,7 +394,7 @@ static long lzi_domain_failure( CLZNumber* leftOperand, CLZNumber* targetNumber,
 	The hyperbolic sine and cosine, and the cube root, are infinite
 	whichever sign went in, so infinity is a true answer. The
 	exponential is not -- e to the plus infinity is infinite and e to
-	the minus infinity is nought -- and neither is the hyperbolic
+	the minus infinity is zero -- and neither is the hyperbolic
 	tangent, which is plus or minus one. Those, and the square root,
 	the factorial and the logarithm, have no answer that does not
 	depend on the sign, so they give a not-a-number rather than a
@@ -454,12 +454,12 @@ static bool lzi_propagate_as_nan( CLZNumber* leftOperand, CLZNumber* rightOperan
 	Raising to a power, where more survives than elsewhere. An
 	infinite base still has no sign, but the exponent does, and that
 	is enough: an infinity to any positive power is infinite whichever
-	sign it had, to any negative power is nought, and to the nought
+	sign it had, to any negative power is zero, and to the zero
 	power is one by the usual convention.
 
 	An infinite exponent is the other way about and has no answer at
 	all -- two to the plus infinity is infinite, and to the minus
-	infinity is nought.
+	infinity is zero.
 */
 
 static bool lzi_propagate_power( CLZNumber* leftOperand, CLZNumber* rightOperand,
@@ -517,7 +517,7 @@ static bool lzi_propagate_power( CLZNumber* leftOperand, CLZNumber* rightOperand
 	lz_raise_n each met them their own way and agreed at none: a
 	negative base to a fraction was a flagged not-a-number reporting
 	success from one, a refusal from another and a silently truncated
-	exponent from the third; nought to the minus two was infinite,
+	exponent from the third; zero to the minus two was infinite,
 	refused, or infinite again but reporting success; and lz_exp_n
 	refused every negative and every zero base, (-8)^3 and 0^2
 	included, because it took a logarithm of the base first.
@@ -526,13 +526,13 @@ static bool lzi_propagate_power( CLZNumber* leftOperand, CLZNumber* rightOperand
 
 	- a not-a-number or an infinity is carried by lzi_propagate_power's
 	  rules, which also keeps a flagged zero from being read below as
-	  an honest nought;
+	  an honest zero;
 	- a whole-exponent function refuses a fraction, as lz_factorial
 	  refuses 2.5 -- lz_power is the function that takes one;
-	- nought to a positive power is nought, and to the nought power
+	- zero to a positive power is zero, and to the zero power
 	  one, by the convention lz_power already kept;
-	- nought to a negative power is the reciprocal's pole, and is
-	  answered by dividing one by nought, so its code and flags are
+	- zero to a negative power is the reciprocal's pole, and is
+	  answered by dividing one by zero, so its code and flags are
 	  lz_divide's and cannot drift from them;
 	- a negative base to a fraction has no real answer, and is refused
 	  the way every other domain failure is. To a whole power it has
@@ -895,7 +895,7 @@ static void lzi_e_in_base( CLZNumber* pValue, long lBase, long lPlaces )
 /*
 	**Pi as wide as it is asked for**, as e is. The text constants hold
 	120 places, and every circular function reads pi, pi/2, pi/4 or
-	2*pi: past that width the tail was nought, so until 2026-09-26 the
+	2*pi: past that width the tail was zero, so until 2026-09-26 the
 	whole family went wrong past 120 places in base ten -- cos at 150
 	places missed correct rounding for two arguments in three even
 	below pi/4, every large argument's reduction missed, and base two
@@ -1398,10 +1398,10 @@ static void lzi_trim_after_carry( CLZNumber* pAnswer );
 	**And written out to its width unless it is exact**, since
 	2026-10-01 -- see lzi_write_to_width. A function marks an answer it
 	knows to be exact with Exact(), which leaves its spelling as it is,
-	or with ExactAndShort(), which takes its trailing noughts off -- for
+	or with ExactAndShort(), which takes its trailing zeros off -- for
 	an answer reached through other functions, whose own guards will
 	have written it out. Any other answer shorter than its width gets
-	its trailing noughts as the function returns. QuotientWidth() gives
+	its trailing zeros as the function returns. QuotientWidth() gives
 	a small answer the width the rule for a quotient gives it.
 */
 
@@ -1662,7 +1662,7 @@ static bool lzi_rounding_recorded_in_doubt( CLZNumber* pAnswer, bool bQuotientWi
 
 	/*
 		**Only a rounding at the answer's own width is the answer's**:
-		the working precision, and for a small quotient its noughts as
+		the working precision, and for a small quotient its zeros as
 		well. A function whose answer took no final rounding -- e^x
 		of 1e-20 is a sum at the width -- leaves an inner one as the
 		last, at a guard's width, and a retake taken from that rounded
@@ -1684,8 +1684,8 @@ static bool lzi_rounding_recorded_in_doubt( CLZNumber* pAnswer, bool bQuotientWi
 		wider than the answer**: 0.00999...97 rounds at the places
 		0.00999... takes and carries to 0.01, which the rule gives one
 		fewer -- see lzi_round_quotient_answer. Until 2026-10-15 the
-		nought trimmed after it was a second rounding, recorded over the
-		first with a tail of nought, and the doubt was never seen: a
+		zero trimmed after it was a second rounding, recorded over the
+		first with a tail of zero, and the doubt was never seen: a
 		tangent 1e-12 of a unit under the half answered 0.01 where
 		0.00999...9 is right...
 	*/
@@ -2166,11 +2166,11 @@ static long lzi_work_at_width( LZWidenedWork fnWork, CLZNumber* pLeft, CLZNumber
 	- **Sixteen digits, in every base.** In base two that is sixteen
 	  bits, an error of 3E-5 in the logarithm: times an exponent of a
 	  million, 43 places of the answer's size, against a margin of two
-	  for calling it nought.
+	  for calling it zero.
 	- **Near one, the logarithm of a truncated value is mostly
 	  cancellation.** 1 + 1E-20 read as 1.000000000000000, whose
 	  logarithm and the place's cancel to a rounding residue of 1E-15;
-	  to the 1E19th, that called e^0.1 nought, and answered 0. Within
+	  to the 1E19th, that called e^0.1 zero, and answered 0. Within
 	  kLnEstimateNearOne of one the logarithm is log1p of the difference
 	  from one instead, which a subtraction gives exactly, past the
 	  width as well.
@@ -2255,7 +2255,7 @@ static bool lzi_ln_estimate( CLZNumber* pValue, double* pdLn )
 }
 
 // The value itself, for an exponent or an order: its sign on the exponential
-//	of the estimate above, and nought for nought...
+//	of the estimate above, and zero for zero...
 static bool lzi_value_estimate( CLZNumber* pValue, double* pdValue )
 {
 	double	d_ln = 0.0;
@@ -2291,14 +2291,14 @@ static long lzi_places_for( double dLnAnswer, long lBase )
 
 /*
 	**An answer too large to hold is refused, and one too small to show
-	is nought, both before any of it is worked out**. Until 2026-10-11
+	is zero, both before any of it is worked out**. Until 2026-10-11
 	neither was: e^(1E24)
 	multiplied ever wider numbers until memory ran out, and so did
-	e^(-1E24), whose answer at any width is nought.
+	e^(-1E24), whose answer at any width is zero.
 
 	The limit is on the answer's order of magnitude in places of its
 	base: the whole places of a large answer, or, for a quotient, which
-	keeps its significant digits however small, the noughts after its
+	keeps its significant digits however small, the zeros after its
 	point. It is the process's, like the settings the tests change, so
 	it wants setting before a second thread starts.
 
@@ -2306,9 +2306,9 @@ static long lzi_places_for( double dLnAnswer, long lBase )
 	so an answer within a place of the limit may fall either side of it.
 	This said a dozen, of the estimate as it was before 2026-10-12, which
 	was not true near one or in base two -- see lzi_ln_estimate: near one
-	it called e^0.1 nought. And nought needs a
+	it called e^0.1 zero. And zero needs a
 	margin below the last place, not a guess at it: an answer two places
-	under the width cannot round to anything but nought.
+	under the width cannot round to anything but zero.
 */
 
 static long	gAnswerLimitPlaces = kAnswerLimitPlaces;
@@ -2356,13 +2356,13 @@ enum ELZAnswerSize
 
 /*
 	What an answer whose natural logarithm is about dLnAnswer comes to in
-	lBase: one past the limit, one that rounds to nought at the working
+	lBase: one past the limit, one that rounds to zero at the working
 	precision, or one to work out. No estimate is no refusal.
 
 	**A quotient's small answer needs nothing here.** sech and csch keep
 	their significant digits however small, and are too small to hold
 	exactly when cosh and sinh are too large -- whose exponentials refuse,
-	and one over an infinity is an unflagged nought, which with kTooLarge
+	and one over an infinity is an unflagged zero, which with kTooLarge
 	is the refusal a quotient too small wants. They had a check of their
 	own, which mutation showed could not change an answer.
 */
@@ -2383,9 +2383,9 @@ static ELZAnswerSize lzi_answer_size( double dLnAnswer, long lBase )
 	return AS_fits;
 }
 
-// Refuse the answer or write nought, as eSize says, answering whether it
+// Refuse the answer or write zero, as eSize says, answering whether it
 //	did, with the function's return in *plResult. A refusal zeroes the
-//	result and flags kfInfinity -- see lzi_domain_failure. Nought is
+//	result and flags kfInfinity -- see lzi_domain_failure. Zero is
 //	written at the working precision, so it is spelled exactly as worked
 //	out it would have been...
 static bool lzi_answer_beyond( ELZAnswerSize eSize, CLZNumber* leftOperand, CLZNumber* targetNumber,
@@ -2409,7 +2409,7 @@ static bool lzi_answer_beyond( ELZAnswerSize eSize, CLZNumber* leftOperand, CLZN
 	return true;
 }
 
-// ln Gamma(z) for z above nought, from Stirling's leading terms once z is
+// ln Gamma(z) for z above zero, from Stirling's leading terms once z is
 //	shifted past ten -- a few good figures, for sizing an answer and
 //	nothing else. std::lgamma would do, but it writes signgam, which every
 //	thread shares...
@@ -2672,7 +2672,7 @@ long lzi_set_reciprocal_floor( long lPlaces )
 	**A staircase since 2026-10-16** -- performance item 7 of the review
 	of 2026-10-15, on Rich's choice of a measurement in two dimensions.
 	The rule above counted the
-	quotient's places, noughts before its leading digit and all: 1 over a
+	quotient's places, zeros before its leading digit and all: 1 over a
 	16,000-digit whole number at 16,000 places looked 32,001 places wide
 	and went the long way, 14.0 ms against 5.0, while 1 over the same
 	digits as a fraction, the same work exactly, took the reciprocal. And
@@ -2691,7 +2691,7 @@ long lzi_set_reciprocal_floor( long lPlaces )
 	chosen by dynamic programming over the grid's quotient widths: every
 	point the old rule took and won by 2% stays, on both families it read
 	differently -- a quotient near one, and 1 over a whole number, its
-	noughts counted -- and every point added gains 15% or more in both
+	zeros counted -- and every point added gains 15% or more in both
 	shapes and both passes; of the staircases that do, these leave the
 	least time. **On the grid no point is slower than the old rule on
 	either family, in any base**; 28 to 67 points a base are faster, by as
@@ -2915,7 +2915,7 @@ static long lzi_pair_refused( CLZNumber* pFirst, CLZNumber* pSecond )
 */
 thread_local AngleUnit	geAngleUnit = AU_radians;
 
-// A whole turn in a unit, nought for the radian or for a value that names
+// A whole turn in a unit, zero for the radian or for a value that names
 //	no unit at all...
 static long lzi_turn_of( AngleUnit eUnit )
 {
@@ -2990,7 +2990,7 @@ static void lzi_times_whole( CLZNumber* pValue, long lWhole, CLZNumber* pResult 
 	parity. A division would not do: it writes a place or two past its
 	width, and rounding that again goes wrong on the one tie these parts
 	have, a sine of 1/2 in an odd base, wherever the kept digit is not the
-	repeating one -- at nought places in base three, sin 30 degrees came
+	repeating one -- at zero places in base three, sin 30 degrees came
 	back 1 for 0, from a division twelve places wider; rounding a plain
 	division again got every one of base two's 480 thirds wrong, and none
 	in six other small bases.
@@ -3163,7 +3163,7 @@ static long lzi_function_of_theta( long lFunction, long lQuadrant, bool bComplem
 /*
 	**Theta in a unit as radians, theta 2pi / turn, worked to lWidth
 	places**: 2pi two places wider, the product, and the quotient by the
-	turn at lWidth. The caller sizes lWidth -- theta's own noughts past
+	turn at lWidth. The caller sizes lWidth -- theta's own zeros past
 	the answer it wants, so a small angle keeps its digits. Out of
 	lzi_circular_in_unit since stage 3, 2026-10-22.
 */
@@ -3208,10 +3208,10 @@ static void lzi_unit_to_radians( CLZNumber* pTheta, AngleUnit eUnit, long lWidth
 	where it is past one, all exactly. The function of x is then a sign
 	times the function or its complement of theta -- the table below --
 	and only theta is converted, which keeps every function away from its
-	poles but cot and csc near nought.
+	poles but cot and csc near zero.
 
-	**Exact where the mathematics is**: at theta of nought, the radian
-	function at an exact nought -- 0, 1, or the pole cot(0) and csc(0)
+	**Exact where the mathematics is**: at theta of zero, the radian
+	function at an exact zero -- 0, 1, or the pole cot(0) and csc(0)
 	answer -- and at a twelfth of a turn the sine 1/2 and the cosecant 2,
 	at an eighth the tangent and cotangent 1. Every other rational
 	multiple of a turn has an irrational sine (Niven's theorem), so
@@ -3219,7 +3219,7 @@ static void lzi_unit_to_radians( CLZNumber* pTheta, AngleUnit eUnit, long lWidth
 
 	**Otherwise theta becomes theta 2pi / turn, wide enough not to
 	matter**: kAngleUnitGuardDigits past the answer, theta's own leading
-	noughts again so a small angle keeps its digits, and those twice more
+	zeros again so a small angle keeps its digits, and those twice more
 	for cot and csc, whose answer is one over it. The radian function of
 	that is taken kAngleUnitGuardDigits wider than the answer and rounded
 	once, by the function's own rule: places for sin, cos, sec and csc,
@@ -3267,7 +3267,7 @@ static long lzi_circular_in_unit( long lFunction, CLZNumber* leftOperand, CLZNum
 
 	if ( theta.IsZero() )
 	{
-		// 0, 1, or a pole, as the radian function answers an exact nought...
+		// 0, 1, or a pole, as the radian function answers an exact zero...
 		CLZNumber	nought;
 
 		nought.SetBase( l_base, false );
@@ -3305,7 +3305,7 @@ static long lzi_circular_in_unit( long lFunction, CLZNumber* leftOperand, CLZNum
 	{
 		long	l_guard = lzi_guard_places( kAngleUnitGuardDigits, l_base );
 
-		// Theta's noughts again, and the factor's three at most -- 2pi over a
+		// Theta's zeros again, and the factor's three at most -- 2pi over a
 		//	thousand is 0.00628 -- and twice for cot and csc...
 		long	l_lead = lzi_leading_exponent( &theta );
 		long	l_small = ((l_lead < 0) ? -l_lead : 0) + 3;
@@ -3351,7 +3351,7 @@ static long lzi_circular_in_unit( long lFunction, CLZNumber* leftOperand, CLZNum
 	arctan, arccot, arcsec or arccsc in degrees, grads or millicles.
 
 	**Exact where the mathematics is**: at the arguments whose angle is a
-	whole number of twelfths or eighths of a turn -- nought, a half, one
+	whole number of twelfths or eighths of a turn -- zero, a half, one
 	and two, either sign, as each function's domain allows -- the angle is
 	that part of a turn, divided out and so correctly rounded, short where
 	it ends: arcsin(1/2) is 30 degrees, 33.3... grads. These are the only
@@ -3626,7 +3626,7 @@ static void lzi_reciprocal_newton( CLZNumber* divisor, long places, CLZNumber* t
 	divisors are taken away in one pass. **The estimate is never low and
 	at most one too high**, in every base, provided it reads
 	kDivideLeadDigits of the divisor against one more of the window:
-	the divisor's own leading digit is never nought -- lzi_divide_op
+	the divisor's own leading digit is never zero -- lzi_divide_op
 	trims it -- so the error is under the base over the base squared,
 	which is under one. A divisor no longer than that is read whole and
 	the estimate is exact.
@@ -3834,15 +3834,15 @@ static long lzi_quotient_digit( long* lpWindow, const long* lpDivisor, long lLen
 	tenth.
 
 	**The shape to know is a divisor that is a power of the base**,
-	whose quotient is all noughts but one -- the loop's best case,
-	since a nought digit skips the subtraction. In bases 8 to 16 from
+	whose quotient is all zeros but one -- the loop's best case,
+	since a zero digit skips the subtraction. In bases 8 to 16 from
 	32, random shapes pack 1.03 to 3 times faster and that one loses up
 	to 6 per cent; the worst single shape measured, all the largest
 	digit over the same, lost 10 once. Below 32 random shapes lose too,
 	as low as 0.90.
 
 	**Base two wants its own floor**, because a quotient digit there is
-	nought or one, so about half of them are the loop's cheap case. At
+	zero or one, so about half of them are the loop's cheap case. At
 	256, random shapes pack at least 1.5 times faster and three times
 	typically, and the power of two loses at most 3 per cent; 128 would
 	sit on the crossing, the random ones' worst there being 0.99. It was
@@ -4050,7 +4050,7 @@ static bool lzi_packed_divide_wanted( long lBase, long lQuotientDigits, long lDi
 }
 
 // The fewest quotient digits that pack over a divisor of lDivisorDigits at
-//	the measured floor, nought in a base that never packs. A cut dividend
+//	the measured floor, zero in a base that never packs. A cut dividend
 //	keeps at least these, or a division the packed path took would fall
 //	back to the loop and be slower for doing less -- see the cut in
 //	lzi_divide_work. The measured floor and not the one in force, so a
@@ -4115,7 +4115,7 @@ static long lzi_packed_pack_in( const long* lpDigits, long lLength, long lBase, 
 		lpLimbs[ l_whole ] = l_value;
 	}
 
-	// ...answering how many are in use, leading noughts not counted...
+	// ...answering how many are in use, leading zeros not counted...
 	while ( (l_limbs > 0) && (lpLimbs[ l_limbs - 1 ] == 0) )
 		l_limbs--;
 
@@ -4155,7 +4155,7 @@ static void lzi_packed_unpack_in( const uint64_t* lpLimbs, long lLimbs, long lBa
 		}
 	}
 
-	// ...and any past the last limb are noughts...
+	// ...and any past the last limb are zeros...
 	for ( ; l_index < lLength; l_index++ )
 		lpDigits[ l_index ] = 0;
 }
@@ -4488,7 +4488,7 @@ static bool lzi_packed_divide_long( uint64_t* u, long lDividendLimbs, uint64_t* 
 	}
 
 	// The remainder is what is left in u, scaled, and scaling cannot turn
-	//	a remainder that is not nought into one that is...
+	//	a remainder that is not zero into one that is...
 	for ( long i = 0; i < l_n; i++ )
 	{
 		if ( u[ i ] != 0 )
@@ -4545,7 +4545,7 @@ bool lzi_packed_divide( const long* lpDividend, long lDividendLength,
 
 	gPackedDivisions++;
 
-	// A dividend under the divisor divides to nought, and is its own remainder...
+	// A dividend under the divisor divides to zero, and is its own remainder...
 	if ( l_dividendLimbs < l_divisorLimbs )
 	{
 		b_remainder = (l_dividendLimbs > 0);
@@ -4603,7 +4603,7 @@ bool lzi_packed_divide( const long* lpDividend, long lDividendLength,
 	digits in one base, least significant first: -1 below, 0 equal, 1
 	above. That is where the remainder stands against half the
 	divisor, which an odd base needs to round a quotient; see the
-	sticky digit in lzi_divide_op. lPlus, nought or one, is added to
+	sticky digit in lzi_divide_op. lPlus, zero or one, is added to
 	twice the remainder first: one when a cut dividend dropped more than
 	half a unit of its last place -- see the cut in lzi_divide_work.
 */
@@ -4661,7 +4661,7 @@ static long lzi_twice_against( const long* lpRemainder, long lRemainderLength,
 	and so on down. The dividend's leading position less the divisor's,
 	less one more when the dividend's digits from there compare below the
 	divisor's. The divisor is whole and trimmed by the time this is asked;
-	the dividend carries the radix the two had between them. A nought
+	the dividend carries the radix the two had between them. A zero
 	dividend answers 0.
 */
 
@@ -4721,7 +4721,7 @@ static long lzi_quotient_lead( const CLZNumber* pDividend, const CLZNumber* pDiv
 
 	**bAnswerWidth rounds the raw quotient once at the width a function's
 	answer is rounded to** -- the precision, and for a quotient under a
-	tenth its noughts as well; see lzi_round_quotient_answer -- in place
+	tenth its zeros as well; see lzi_round_quotient_answer -- in place
 	of the quotient's own, a place or two wider. A function whose answer
 	is a single exact division takes it, lz_reciprocal since 2026-10-03:
 	dividing wider and rounding again rounded twice, and an answer within
@@ -4752,7 +4752,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 	bool		b_middleRepeats = false;
 
 	// A dividend cut to the places worked, whether what it dropped was not
-	//	all nought, and whether it was over half a unit of the last place
+	//	all zero, and whether it was over half a unit of the last place
 	//	kept -- see the cut below...
 	bool		b_cut = false;
 	bool		b_cutLeft = false;
@@ -4797,7 +4797,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 
 		// Asked before the target is written: in place the target is the
 		//	dividend, and until 2026-10-15 x / 0 in place zeroed it first and
-		//	reported nought over nought -- NaN and kUndefinedResult...
+		//	reported zero over zero -- NaN and kUndefinedResult...
 		bool	b_noughtOverNought = leftOperand->IsZero();
 
 		if ( !(p_target->IsConstant()) )
@@ -4834,7 +4834,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 
 			A fraction carries a zero in front of the radix mark -- .1
 			occupies two digit slots, not one -- and setting the radix
-			to nought above turns that into a leading zero rather than
+			to zero above turns that into a leading zero rather than
 			removing it. The offset below is then computed as the
 			dividend's length less the divisor's, comes out one too
 			small, and the first quotient digit has to absorb a whole
@@ -4881,14 +4881,14 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 			cut to the G places worked, A = A' + E with E under a unit of
 			place G, and A'b^G = QD + R with R under D: R + Eb^G is then
 			under D, so the quotient's digits to place G are Q, the very
-			digits the whole dividend gives. What was left is not nought
+			digits the whole dividend gives. What was left is not zero
 			when R or E is not, which is the sticky digit in an even base.
 			An odd base wants where it stands against half the divisor,
 			2R + 2Eb^G against D, and with R whole that turns on one more
 			fact about E: whether Eb^G is over a half, which no finite
 			string of digits in an odd base equals. So 2R plus that, one or
-			nought, against D settles it, the two being equal meaning over,
-			since E is not nought; see lzi_twice_against.
+			zero, against D settles it, the two being equal meaning over,
+			since E is not zero; see lzi_twice_against.
 
 			**It keeps kRecordedTailDigits places past the answer**, the
 			digits a rounding records for a function deciding whether its
@@ -4928,8 +4928,8 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 				bool	b_decided = false;
 
 				// From the top: the first digit off the middle says which side
-				//	of half it lies, and any digit that is not nought that it
-				//	was not all nought...
+				//	of half it lies, and any digit that is not zero that it
+				//	was not all zero...
 				for ( long i = l_cut - 1; (i >= 0) && !(b_cutLeft && b_decided); i-- )
 				{
 					long	l_digit = p_dividend->m_lpDigits[ i ];
@@ -4954,7 +4954,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 		/*
 			Make sure the dividend is 'larger' than the divisor.
 
-			**All the noughts at once.** This padded one at a time, and each
+			**All the zeros at once.** This padded one at a time, and each
 			PadRight moves every digit up, so a dividend k digits short of
 			the divisor cost k moves of a growing array -- quadratic in the
 			divisor's length. 1 over a 16,900-digit integer spent 99% of its
@@ -4991,7 +4991,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 			**A quotient's width is set by its value, since 2026-09-30**:
 			the precision plus one place from one up, and the precision
 			plus two significant digits below one -- one place more for
-			each nought after the point. Nothing about how the dividend
+			each zero after the point. Nothing about how the dividend
 			was written enters into it.
 
 			Until then the width was counted from the bookkeeping: the
@@ -5141,7 +5141,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 				leading digit sits at the dividend's exponent less the
 				divisor's, so its digits are the places asked for plus
 				that, and one for the estimate. Its places also count a
-				small quotient's leading noughts, which this takes back
+				small quotient's leading zeros, which this takes back
 				off.
 			*/
 
@@ -5261,13 +5261,13 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 				The loop used to make room for each digit by moving every
 				digit of the quotient up one place, and every digit of the
 				dividend too once the dividend's own digits were used up
-				and noughts had to be brought down. Both grow as the
+				and zeros had to be brought down. Both grow as the
 				division proceeds, so that was quadratic: a third of the
 				time at 36 places and more than three quarters of it at
 				390, once the digits themselves had stopped being found
 				by trial.
 
-				**How many digits, and how many of those need a nought
+				**How many digits, and how many of those need a zero
 				brought down, is known before the first one.** The
 				quotient's radix only moves on a digit that pads, and the
 				loop runs until it passes the precision, so the padding is
@@ -5276,11 +5276,11 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 				against the shifting loop over 88,082 divisions -- the
 				corpus, the suite and the sweep -- and it never disagreed.
 
-				So the dividend is padded once with every nought it would
+				So the dividend is padded once with every zero it would
 				have been given, and the window walks down through them;
 				the quotient is widened once, and each digit is written
 				where the shifting would have left it. The first lands on
-				the nought already at the bottom, which the rest of the
+				the zero already at the bottom, which the rest of the
 				quotient is carried up with.
 			*/
 
@@ -5372,13 +5372,13 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 					Measured before this: 30 of 400 quotients at 400 to 800
 					places wrong in their last place at full width.
 
-					One more digit, 1 if the remainder is not nought and 0
+					One more digit, 1 if the remainder is not zero and 0
 					if it is, gives Round everything it needs in every mode:
 					each that cares about the discarded tail -- half-even,
 					half-down, half-odd, up, ceiling, floor -- asks only
 					whether any of it is non-zero. It is discarded in the
 					rounding, so the answer's width does not change, and a
-					quotient that divides exactly gets a nought there and
+					quotient that divides exactly gets a zero there and
 					comes out as it always did.
 
 					A single 1 is the right value in every base, including
@@ -5419,7 +5419,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 				{
 					long	l_half = 0;
 
-					// Nothing left by the division, only by the cut: twice nought
+					// Nothing left by the division, only by the cut: twice zero
 					//	and what the cut adds, against the divisor...
 					if ( !b_dividedLeft )
 						l_half = ((l_cutHalf != 0) && (p_divisor->m_lDigitsLength == 1) &&
@@ -5430,7 +5430,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 													p_divisor->m_lpDigits, p_divisor->m_lDigitsLength,
 													leftOperand->m_lBase, l_cutHalf );
 
-					// Past a cut, level is over: what it dropped was not nought...
+					// Past a cut, level is over: what it dropped was not zero...
 					if ( b_cutLeft && (l_half == 0) )
 						l_half = 1;
 
@@ -5479,7 +5479,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 		leading zeros, and adding them back is what lets 1 / a 35-digit
 		divisor carry 38 significant digits rather than the two that 36
 		places would leave it. Rounding those away is not an option --
-		it was tried while the noughts were still counted twice, and it
+		it was tried while the zeros were still counted twice, and it
 		took that division from 57 correct digits to 8.
 
 		What must not persist is the wider figure in m_lPrecision.
@@ -5534,7 +5534,7 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 				10^42 at 36 places rounds to 1, which takes 37 places, and
 				until 2026-10-10 was written to 38 -- in every base, and
 				0.0999...9 to 0.1 alike. Rounding at the narrower width
-				carries the same way, so this only trims a nought.
+				carries the same way, so this only trims a zero.
 			*/
 
 			if ( !bWhole )
@@ -5556,11 +5556,11 @@ static long lzi_divide_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 			/*
 				**Trimmed before rounding and never after**, since
 				2026-10-01, so a short quotient is an exact one. The trim
-				above takes the noughts off a quotient that ended -- the
-				guard and sticky digits nought with it -- and one that did
-				not keeps every place of its width, trailing noughts and
+				above takes the zeros off a quotient that ended -- the
+				guard and sticky digits zero with it -- and one that did
+				not keeps every place of its width, trailing zeros and
 				all. It used to trim again after rounding whenever the
-				guard digit was nought, to keep the spelling the old
+				guard digit was zero, to keep the spelling the old
 				truncating division gave, and so wrote a quotient a hair
 				from 22.5 as 22.5.
 			*/
@@ -5635,7 +5635,7 @@ static long lzi_divide_whole( CLZNumber* leftOperand, CLZNumber* rightOperand, C
 	units out of its 36th place -- bases fourteen and fifteen, at 41 and
 	42 digits, 6 and 73. Lengthened, the entries stay fifty digits wide,
 	so nothing in the fast path grows (see below on widening); and the
-	tabled loop now stops at the first term that rounds to nought, so
+	tabled loop now stops at the first term that rounds to zero, so
 	the default path sums no more terms than it did. Base ten's answers
 	did not move, the audit's and the sweep's byte for byte.
 
@@ -5815,9 +5815,9 @@ long lzi_trig_series( CLZNumber* argument, bool useCosineSeries, CLZNumber* targ
 		*/
 
 		/*
-			**The loop stops at the first term that rounds to nought**,
+			**The loop stops at the first term that rounds to zero**,
 			every term after it being smaller still, the argument being
-			under one. Adding a nought changes nothing, so this stops
+			under one. Adding a zero changes nothing, so this stops
 			nothing that mattered -- and it is what lets the table be
 			longer without the default path paying for it: at 40
 			places the terms past x^31 round away, and a small argument
@@ -5825,8 +5825,8 @@ long lzi_trig_series( CLZNumber* argument, bool useCosineSeries, CLZNumber* targ
 			answer is the same without it; it is speed.
 
 			**Not for a flagged argument.** An infinity or a
-			not-a-number is held as a nought carrying a flag, so every
-			term reads as nought; the flag reaches the sum only by the
+			not-a-number is held as a zero carrying a flag, so every
+			term reads as zero; the flag reaches the sum only by the
 			loop running on through the arithmetic that carries it. See
 			b_tabled.
 		*/
@@ -6036,8 +6036,8 @@ static bool lzi_ends_in_base( long lFrom, long lInto )
 	its k places become at most 4k, four being the largest power of a
 	prime among bases two to sixteen. Otherwise lSignificant places past
 	its leading digit. SetBaseForWork's fixed count lost all of a small
-	value: 2^-50 in base two reached base ten at ten places as nought, so
-	a geometric mean of it and 1 answered nought, and an exponent of 0.1
+	value: 2^-50 in base two reached base ten at ten places as zero, so
+	a geometric mean of it and 1 answered zero, and an exponent of 0.1
 	in base three gave 10^0.1 twenty right digits of thirty-six. The value
 	keeps the precision it came with.
 */
@@ -6073,7 +6073,7 @@ static void lzi_into_base_keeping( CLZNumber* pValue, long lBase, long lSignific
 	CLZMatchedBase converts the right operand at a fixed count of the
 	left base's places and the arithmetic then treats it as exact, so a
 	small right operand lost its relative precision -- 1 over 2^-34
-	written in base two refused at five places as a division by nought,
+	written in base two refused at five places as a division by zero,
 	and at ten answered 16666666666.67 -- and two
 	values that differ past those places compared equal or the wrong
 	way round.
@@ -6281,7 +6281,7 @@ private:
 	cut at its places and u a unit there, 2|f(x)| against 2y + u is
 	2|x| - (2y + u), worked exactly, plus twice a term of that sign and
 	under 2|x|^3: decided where the two agree in sign, where the exact
-	part is nought, or where it outweighs the bound. Anything else
+	part is zero, or where it outweighs the bound. Anything else
 	declines, and the retake goes on as before.
 */
 
@@ -6402,7 +6402,7 @@ static bool lzi_outside_x_decide( CLZNumber* pResult, CLZNumber* pLeft, CLZNumbe
 	[0, a turn) lies a hair from k twelfths of a turn, and the function is
 	that half there, the answer lies on the side of the half that r lies of
 	k/12 of a turn, times the sign of the slope there -- cos 30k degrees
-	for the sine, -sin 30k for the cosine, neither nought at those k. 12r
+	for the sine, -sin 30k for the cosine, neither zero at those k. 12r
 	against k turns is exact, the remainder that makes r being exact.
 	Nothing else in a unit is a half: the tangent and cotangent at an
 	eighth are one, the secant and cosecant at a twelfth two. pScale is
@@ -6774,11 +6774,11 @@ long lz_abs( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		targetNumber->Assign( leftOperand );
 
 	/*
-		**A nought keeps the sign a nought has**, kZero -- since 2026-10-15,
+		**A zero keeps the sign a zero has**, kZero -- since 2026-10-15,
 		item 10 of that day's review. Every answer was made kPositive, and
-		Compare reads the sign first, so abs(0) ranked above nought by
-		lz_compare, Compare, lz_max and lz_min alike, however the nought
-		was made. Only a negative is turned: every nought the engine makes
+		Compare reads the sign first, so abs(0) ranked above zero by
+		lz_compare, Compare, lz_max and lz_min alike, however the zero
+		was made. Only a negative is turned: every zero the engine makes
 		carries kZero already, which twelve ways of making one confirmed...
 	*/
 	if ( p_answer->m_lSign == kNegative )
@@ -6911,7 +6911,7 @@ long lz_add( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targetN
 //
 //	  - the geometric mean multiplies, and a product of small values
 //	    underflows: 1e-21 * 4e-21 is 4e-42, which 36 places holds as
-//	    nought, so the naive geometric mean came back nought -- and
+//	    zero, so the naive geometric mean came back zero -- and
 //	    unlike division, multiplication really does round to the
 //	    working places, which a mutation confirmed. The exponents are taken out and summed as
 //	    integers instead, and only the mantissas are multiplied;
@@ -6928,12 +6928,12 @@ long lz_add( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targetN
 	one's base at the working width.
 
 	**An infinity or a not-a-number makes the mean a not-a-number.** The
-	engine holds an infinity as a nought carrying a flag, often with no
+	engine holds an infinity as a zero carrying a flag, often with no
 	sign, and every one of these needs the sign -- infinity plus minus
 	infinity has no average, and the other two are defined only where
 	nothing is negative. It is the same reading lzi_propagate_unary
 	takes as kUnaryNeedsTheSign, and it has to come before any test of
-	a value, which would read the infinity as nought.
+	a value, which would read the infinity as zero.
 
 	Answers kNoError with the result written when a flag decided it,
 	kFailed for a list that is not one, and -1 to mean "carry on" with
@@ -7197,11 +7197,11 @@ static void lzi_mean_record( CLZNumber* result, CLZNumber* targetNumber, long lS
 	it takes its operands through the same preparation as the means of
 	a list, as a list of two.
 
-	**A negative is refused, as MPFR refuses it**, and a nought anywhere
-	makes the answer nought, exactly. Before, a negative answered nought
+	**A negative is refused, as MPFR refuses it**, and a zero anywhere
+	makes the answer zero, exactly. Before, a negative answered zero
 	with a not-a-number flag and kNoError -- the failure was the square
-	root's, and nothing passed its code on -- and a nought answered
-	5 / 2^15 for agm(0, 5): the geometric mean stays nought, the
+	root's, and nothing passed its code on -- and a zero answered
+	5 / 2^15 for agm(0, 5): the geometric mean stays zero, the
 	arithmetic one only halves, and sixteen fixed cycles stopped there.
 
 	**The iteration works between one and the base, and the answer is
@@ -7211,7 +7211,7 @@ static void lzi_mean_record( CLZNumber* result, CLZNumber* targetNumber, long lS
 
 	  - **the first product underflows** where the smaller value is
 	    small beside the larger. agm(1e-40, 1) multiplied them to
-	    1e-40, nought at 36 places, and answered 3.05e-5 for 0.0168.
+	    1e-40, zero at 36 places, and answered 3.05e-5 for 0.0168.
 	    The width is raised by the geometric mean's exponent, which is
 	    what makes that product hold its digits -- the smaller value's
 	    at first, and less every cycle as the two close;
@@ -7242,7 +7242,7 @@ static const long	kAgmMaxCycles = 256;
 
 // For the tests: the most places past the first cycle's width of the means
 //	going into it, since the last read, this thread's, which the read sets
-//	back -- nought or less, LONG_MIN for none...
+//	back -- zero or less, LONG_MIN for none...
 static thread_local long gAgmFirstOverrun = LONG_MIN;
 static thread_local long gAgmCycles = 0;
 
@@ -7297,7 +7297,7 @@ long lz_agm( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targetN
 
 	CLZNumber	result;
 
-	// Nought, and identical values below, answer exactly -- see
+	// Zero, and identical values below, answer exactly -- see
 	//	lzi_write_to_width...
 	if ( p_copies[ 0 ].IsZero() || p_copies[ 1 ].IsZero() )
 	{
@@ -7308,7 +7308,7 @@ long lz_agm( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targetN
 	/*
 		The AGM of identical values is that value, and the iteration
 		reaches it anyway -- a mutation removing this changed no value
-		over 300 identical pairs, only whether a trailing nought the
+		over 300 identical pairs, only whether a trailing zero the
 		value was written with survives. Kept for that, for the cycles it
 		saves, and to answer as the means beside it do.
 	*/
@@ -7582,8 +7582,8 @@ long lz_amean( CLZNumber** values, long count, CLZNumber* targetNumber )
 	**A negative value is refused rather than answered**, even where
 	the product comes out positive: an even number of negatives
 	multiplies to something with a real root, but that root is not the
-	geometric mean of anything. A nought anywhere makes the answer
-	nought, exactly.
+	geometric mean of anything. A zero anywhere makes the answer
+	zero, exactly.
 
 	**The exponents are taken out and summed as integers, and only the
 	mantissas are multiplied.** Each value is m * b^e with m in [1, b),
@@ -7591,7 +7591,7 @@ long lz_amean( CLZNumber** values, long count, CLZNumber* targetNumber )
 	exponents. The mantissa product sits in [1, b^n) whatever the
 	values were, so it cannot underflow and keeps its relative
 	precision; multiplying the values directly took the geometric mean
-	of 1e-20 with itself to nought, the product 1e-40 being below the
+	of 1e-20 with itself to zero, the product 1e-40 being below the
 	working width.
 
 	Then E = q*n + r, so the root splits cleanly:
@@ -7751,8 +7751,8 @@ long lz_gmean( CLZNumber** values, long count, CLZNumber* targetNumber )
 	n / (1/x1 + 1/x2 + ... + 1/xn), for values none of which is
 	negative.
 
-	**A nought anywhere makes the answer nought.** Its reciprocal is
-	infinite, so the sum is, and n over it is nought -- a finite limit
+	**A zero anywhere makes the answer zero.** Its reciprocal is
+	infinite, so the sum is, and n over it is zero -- a finite limit
 	approached from the positive side, and the only one the definition
 	allows, so it is answered rather than refused. A negative is
 	refused, as for the geometric mean.
@@ -7765,7 +7765,7 @@ long lz_gmean( CLZNumber** values, long count, CLZNumber* targetNumber )
 
 	This was first written with a widening by the largest value's
 	magnitude, and a mutation removing it was caught by no test: until
-	2026-09-29 division counted a small quotient's noughts twice, so
+	2026-09-29 division counted a small quotient's zeros twice, so
 	1/3e40 at 36 places came back holding 118 significant digits and
 	the widening was dead. Counting them once took hmean(1e40, 3e40)
 	to 15000000000000000000000000000000000000000.00375, and the
@@ -7882,7 +7882,7 @@ long lz_hmean( CLZNumber** values, long count, CLZNumber* targetNumber )
 	other arc functions sit between them.
 
 	Two of them share an awkwardness worth stating once. arccsc and
-	arcsec of an infinity are nought and pi/2, from either direction:
+	arcsec of an infinity are zero and pi/2, from either direction:
 	the sign does not matter, but the answer is finite. This engine's
 	unary propagation offers two readings, carry the infinity or give
 	a not-a-number, and a finite limit is neither. They give a
@@ -7902,7 +7902,7 @@ long lz_hmean( CLZNumber** values, long count, CLZNumber* targetNumber )
 	up to 600 million units in base ten, arcsech by 95 and arccsc and
 	arcsec by 9 -- and those after their inverses were mended.
 
-	So as many places as ||x| - 1| has noughts after the point, which
+	So as many places as ||x| - 1| has zeros after the point, which
 	covers arccoth's slope and more than covers the square-root ones.
 	Nothing away from one: a gap of a tenth or more has none.
 */
@@ -7950,7 +7950,7 @@ long lz_arccosecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	/*
 		Before any test of the value, an infinity being held as zero
-		-- which would read as nought and be refused as outside the
+		-- which would read as zero and be refused as outside the
 		domain, which is the right refusal for the wrong reason.
 	*/
 
@@ -7973,7 +7973,7 @@ long lz_arccosecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	/*
 		Defined only from one outwards, which is exactly where the
-		reciprocal lands inside the arcsine's own domain. Nought is
+		reciprocal lands inside the arcsine's own domain. Zero is
 		refused here too: it is the far end of the same exclusion, not
 		a pole, since the cosecant never returns a value below one.
 	*/
@@ -8041,7 +8041,7 @@ long lz_arccosine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	if ( e_unit == AU_radians )
 		answer.DecideTies( lzi_arccosine_decide );
 
-	// Exact at one, its nought spelled short -- until 2026-10-15 it was
+	// Exact at one, its zero spelled short -- until 2026-10-15 it was
 	//	written to the full width, though nothing about it is in doubt...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 1 ) );
 
@@ -8054,7 +8054,7 @@ long lz_arccosine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		arccos of an infinity is outside the domain whichever sign it
 		had, and an infinity here is held as zero with no sign anyway.
 		A not-a-number, then, and before any test of the value, which
-		would read the infinity as nought and answer pi/2.
+		would read the infinity as zero and answer pi/2.
 	*/
 
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
@@ -8082,7 +8082,7 @@ long lz_arccosine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		arccos(x) = pi/2 - arcsin(x), and nothing cleverer.
 
 		The received advice is that this cancels as x approaches 1 --
-		the arcsine climbs to pi/2, the difference shrinks to nought,
+		the arcsine climbs to pi/2, the difference shrinks to zero,
 		and the leading digits go with it -- and that the half-angle
 		form, 2*arcsin(sqrt((1-x)/2)), avoids it by computing a small
 		answer from a small argument. Both were built and scored side
@@ -8163,7 +8163,7 @@ long lz_arccotangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		return lzi_inverse_in_unit( kAngleArcCotangent, leftOperand, targetNumber, answer, e_unit );
 
 	/*
-		arccot is nought at an infinity from either direction, a finite
+		arccot is zero at an infinity from either direction, a finite
 		limit -- the arccosecant's awkwardness, and its answer: a
 		not-a-number, since this engine's unary propagation carries the
 		infinity or gives a not-a-number and a finite limit is neither.
@@ -8179,8 +8179,8 @@ long lz_arccotangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	CLZNumber magnitude;
 
 	/*
-		arccot(x) = arctan(1/x), pi/2 at nought: the range (-pi/2,
-		pi/2], odd, and a jump of pi at nought -- **Rich's call,
+		arccot(x) = arctan(1/x), pi/2 at zero: the range (-pi/2,
+		pi/2], odd, and a jump of pi at zero -- **Rich's call,
 		2026-10-23, the convention Elzed answers, and DLMF's and
 		Mathematica's**, so a host moving to the engine meets the
 		answers it had. Until then the engine took the continuous
@@ -8191,11 +8191,11 @@ long lz_arccotangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		Worked as pi/2 - arctan(|x|), and negated for a negative x:
 		the subtraction is the one the continuous form took on the
 		positives, and a correctly rounded answer negated is correctly
-		rounded, half-even rounding being symmetric. Nought is not
+		rounded, half-even rounding being symmetric. Zero is not
 		negative, so it answers pi/2.
 
 		No cancellation needs guarding. The received worry is the cancellation
-		for large x, where the answer shrinks to nought while both
+		for large x, where the answer shrinks to zero while both
 		terms sit at pi/2 -- but the same reasoning as the arccosine's
 		applies, and for the same reason: this representation counts
 		places after the radix mark, so a small answer has few
@@ -8263,7 +8263,7 @@ long lz_arccotangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	argument, exactly as the circular three do. Alphabetical order
 	again puts the other arc functions between them.
 
-	All three are nought at an infinity, from either direction. The
+	All three are zero at an infinity, from either direction. The
 	same awkwardness as the arccosecant's, and the same answer: a
 	not-a-number, because this engine's unary propagation says carry
 	the infinity or give a not-a-number and a finite limit is neither.
@@ -8279,7 +8279,7 @@ long lz_archypercosecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	answer.Retake( lz_archypercosecant, kRetakeDoubt );
 
 	// Before any test of the value, an infinity being held as zero
-	//	-- which would read as nought and be reported as the pole...
+	//	-- which would read as zero and be reported as the pole...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
 
@@ -8290,7 +8290,7 @@ long lz_archypercosecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	CLZNumber result;
 
 	/*
-		Defined for every real but nought, where the limit is an
+		Defined for every real but zero, where the limit is an
 		infinity that cannot be written down. kUndefinedResult with
 		kfInfinity, following lz_log_e at zero rather than the flat
 		refusal an argument outside the domain gets.
@@ -8578,7 +8578,7 @@ long lz_archypercotangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	through it.
 
 	Three, and the reason this stops on a comparison rather than on
-	reaching nought: the term never reaches nought. Each pass
+	reaching zero: the term never reaches zero. Each pass
 	multiplies by x^2 and rounds back, and once x^2 is above a half
 	that is more than half a unit in the last place, which half-even
 	rounding returns whole. The sequence arrives at a fixed point and
@@ -8690,7 +8690,7 @@ long lz_archypersecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	one.Assign( 1L );
 
 	/*
-		Defined on (0, 1]. Nought is the pole -- the limit there is an
+		Defined on (0, 1]. Zero is the pole -- the limit there is an
 		infinity -- and everything below it, along with everything
 		above one, is outside the domain altogether.
 	*/
@@ -8786,7 +8786,7 @@ long lz_archypersine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	//	lzi_beside_x_decide...
 	answer.DecideTies( lzi_inside_x_decide );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -8882,7 +8882,7 @@ long lz_archypertangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	//	lzi_beside_x_decide...
 	answer.DecideTies( lzi_outside_x_decide );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -9029,7 +9029,7 @@ long lz_arcsecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	//	-- see lzi_angle_unit_here...
 	AngleUnit	e_unit = lzi_angle_unit_here();
 
-	// Exact at one, its nought spelled short -- until 2026-10-15 it was
+	// Exact at one, its zero spelled short -- until 2026-10-15 it was
 	//	written to the full width, though nothing about it is in doubt...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 1 ) );
 
@@ -9057,7 +9057,7 @@ long lz_arcsecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	lResult = lzi_first_failure( lResult, lz_abs( leftOperand, &magnitude ) );
 
 	// Defined only from one outwards, where the reciprocal lands
-	//	inside the arccosine's domain. Nought is refused with the
+	//	inside the arccosine's domain. Zero is refused with the
 	//	rest: the secant never returns a value below one...
 	if ( lz_compare( &magnitude, &one ) == kLessThan )
 		return lzi_domain_failure( leftOperand, targetNumber, kfQNaN, kFailed );
@@ -9185,7 +9185,7 @@ long lz_arcsine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	if ( e_unit == AU_radians )
 		answer.DecideTies( lzi_outside_x_decide );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -9198,8 +9198,8 @@ long lz_arcsine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		An infinity or a not-a-number has no arcsine: a not-a-number, as
 		the arctangent answers. This used to be left to the flags spreading
 		through the table's multiplications, which the computed series
-		past the table does not do -- an infinity, held as nought, gave a
-		first term of nought and came straight back out. Before anything
+		past the table does not do -- an infinity, held as zero, gave a
+		first term of zero and came straight back out. Before anything
 		reads the value...
 	*/
 
@@ -9275,7 +9275,7 @@ long lz_arcsine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	/*
 		Outside [-1, 1] there is no angle to find -- refused the way
-		every other function refuses, the target a nought flagged
+		every other function refuses, the target a zero flagged
 		not-a-number. This one alone used to return kFailed and write
 		nothing, leaving the target holding whatever it held before, and
 		in place leaving the operand as it was: the one refusal in the
@@ -9564,7 +9564,7 @@ long lz_arctangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	if ( e_unit == AU_radians )
 		answer.DecideTies( lzi_inside_x_decide );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -9580,7 +9580,7 @@ long lz_arctangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		rule the exponential and the hyperbolic tangent already follow.
 
 		Before any test of the value, which would read the infinity as
-		nought.
+		zero.
 	*/
 
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
@@ -9761,7 +9761,7 @@ static bool lzi_arctangent2_decide( CLZNumber* pResult, CLZNumber* pLeft, CLZNum
 /*
 	**atan2 answering in a unit** -- the host's own call, from
 	lz_arctangent2 once the origin and the positive real axis have
-	answered nought. The operands are its copies, both in the left base.
+	answered zero. The operands are its copies, both in the left base.
 
 	**The axes and the diagonals are exact**: the negative real axis half
 	a turn, the imaginary axis a quarter, |y| = |x| an eighth or three --
@@ -9849,7 +9849,7 @@ static long lzi_arctangent2_in_unit( CLZNumber* pY, CLZNumber* pX, CLZNumber* pT
 	call, 2026-10-22, so no release has a unit some of them ignore.
 
 	**On the axes it answers by the convention std::atan2 and std::arg keep
-	for +0**, this engine having no negative nought: 0 along the positive
+	for +0**, this engine having no negative zero: 0 along the positive
 	real axis, pi along the negative one -- the side the real-to-complex
 	switch arrives from, Rich's decision of 2026-10-21 -- and +-pi/2 on
 	the imaginary axis. **The origin answers 0**, Rich's call, 2026-10-22:
@@ -9970,7 +9970,7 @@ long lz_arctangent2( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber*
 	y.CheckForZero();
 	x.CheckForZero();
 
-	// The origin and the positive real axis answer nought, exactly...
+	// The origin and the positive real axis answer zero, exactly...
 	if ( y.IsZero() && !(x.IsNegative()) )
 	{
 		CLZNumber	nought;
@@ -10076,7 +10076,7 @@ long lz_arctangent2( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber*
 
 
 /*
-	**The ways to choose k of n, on the whole numbers, and nought past n**
+	**The ways to choose k of n, on the whole numbers, and zero past n**
 	-- Rich's call, 2026-10-11, as factorial is defined: a fraction or a
 	negative is refused, with kFailed and a not-a-number. It used to be
 	n! / (k! (n - k)!) on anything, checking none of the three factorials
@@ -10462,7 +10462,7 @@ long lz_cosecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	one->Assign( 1L );
 	/*
 		**Wider by twice the answer's size where the sine is small** --
-		see lzi_small_divisor_widening. Near nought the argument says
+		see lzi_small_divisor_widening. Near zero the argument says
 		how small, before the sine is taken. Near any other multiple of
 		pi only the sine can, so it is taken, and taken again wider when
 		its size would spend more than half the guard -- which leaves
@@ -10544,7 +10544,7 @@ long lz_cosine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	if ( e_unit != AU_radians )
 		answer.DecideTies( lzi_cosine_unit_decide );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -10804,7 +10804,7 @@ long lz_cube( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	/*
 		**Checked, where the square need not be.** The product rounds, and
-		can round to nought: 3e-20 cubed is 2.7e-59, nought at 36 places,
+		can round to zero: 3e-20 cubed is 2.7e-59, zero at 36 places,
 		which would write the cube as a short 0. So a short cube is checked
 		against the operand before it is called exact -- see
 		lzi_write_to_width...
@@ -10887,7 +10887,7 @@ long lz_divide( CLZNumber* leftOperand, CLZNumber* rightOperand, long precision 
 
 	// An infinity or a NaN carries through, as through the other division;
 	//	until 2026-10-15 a NaN dividend was lost and a NaN divisor read as a
-	//	division by nought...
+	//	division by zero...
 	if ( lzi_propagate_flags( leftOperand, rightOperand, nullptr, kOpDivide ) )
 		return kNoError;
 
@@ -10921,7 +10921,7 @@ long lz_divide_integer( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumb
 	rightOperand = matched.Operand();
 
 	// An infinity or a NaN carries through as through division -- infinity
-	//	over a finite value infinite, a finite one over infinity nought, as
+	//	over a finite value infinite, a finite one over infinity zero, as
 	//	the decimal arithmetic's divide-integer has them. Until 2026-10-15
 	//	nothing was propagated...
 	if ( lzi_propagate_flags( leftOperand, rightOperand, targetNumber, kOpDivide ) )
@@ -10992,10 +10992,10 @@ static long lzi_exp_b_work( CLZNumber* leftOperand, CLZNumber*, CLZNumber* targe
 		**A whole operand is the base to a whole power, and needs no
 		logarithm.** ln(base) was worked out at the full width before
 		anything looked at the fraction -- a width that grows with the
-		answer -- and then multiplied by nought: b to the 99,999 spent 96
+		answer -- and then multiplied by zero: b to the 99,999 spent 96
 		per cent of 22 seconds on it. The squaring alone gives the same
-		answer, since e to the nought is one; and squaring a power of the
-		base is cheap in every base, the digit loop skipping noughts.
+		answer, since e to the zero is one; and squaring a power of the
+		base is cheap in every base, the digit loop skipping zeros.
 	*/
 
 	if ( fractional_base->IsZero() )
@@ -11066,7 +11066,7 @@ long lz_exp_b( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		double	d_lnAnswer = d_x * std::log( static_cast<double>( leftOperand->m_lBase ) );
 		long	l_beyond = kNoError;
 
-		// Refused past the limit, nought below the width -- see
+		// Refused past the limit, zero below the width -- see
 		//	lzi_answer_size...
 		if ( lzi_answer_beyond( lzi_answer_size( d_lnAnswer, leftOperand->m_lBase ),
 								leftOperand, targetNumber, &l_beyond ) )
@@ -11713,9 +11713,9 @@ static long lzi_sincos_split_work( CLZNumber* pArgument, CLZNumber* pSine, CLZNu
 		**The fraction's chunks are taken to the nearest, not cut**, and what
 		each leaves -- either sign -- goes on to the next. Cut, 0.6999...9xyz
 		had a digit in every chunk and paid for all of them, where 0.7000...0xyz
-		skipped the noughts; and the reductions leave either, by the sign of
+		skipped the zeros; and the reductions leave either, by the sign of
 		a rounding residue: cosine of 0.7 at 3,000 places reached the kernel
-		with five digits that were not nought, the same cosine inside secant
+		with five digits that were not zero, the same cosine inside secant
 		and tangent with 3,014, and cost four times as much. To the nearest,
 		both are 0.7 and a tail. A chunk so taken is at most a unit, and each
 		after the first under half a unit of the place before it, so the
@@ -11938,7 +11938,7 @@ static void lzi_sine_and_cosine( CLZNumber* pArgument, CLZNumber* pSine, CLZNumb
 	**An angle by Newton on the sine/cosine kernel** -- stage 3 of
 	performance item 1 of the review of 2026-10-15, for the inverse
 	functions, which all come down to lz_arcsine. Given s and c, not both
-	nought, this finds theta = atan2(s, c) by
+	zero, this finds theta = atan2(s, c) by
 
 		t = (s cos y - c sin y) / (c cos y + s sin y),   y <- y + t
 
@@ -11963,7 +11963,7 @@ static void lzi_sine_and_cosine( CLZNumber* pArgument, CLZNumber* pSine, CLZNumb
 	  worth of decimal places in the operand's base -- 110,422 places in
 	  base two at 10,000 digits, for a seed good to fourteen;
 	- **the iterate**, the step being a small quotient that answers to the
-	  width's significant digits and its noughts, added unrounded: a third
+	  width's significant digits and its zeros, added unrounded: a third
 	  again past its stage;
 	- **s and c**, at their full length in all four products every stage.
 
@@ -12038,7 +12038,7 @@ long lzi_arcsine_newtons()
 // For the tests: the most places past its width of the seed as converted
 //	-- the larger of its text's places and the first stage -- or of the
 //	iterate or s and c in any stage but the last, since the last read, this
-//	thread's, which the read sets back -- nought or less, LONG_MIN for none...
+//	thread's, which the read sets back -- zero or less, LONG_MIN for none...
 static thread_local long gAngleNewtonOverrun = LONG_MIN;
 
 long lzi_angle_newton_overrun()
@@ -12181,16 +12181,16 @@ long lz_exp_e( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	//	CLZAnswerBase::Retake...
 	answer.Retake( lz_exp_e, kRetakeDoubtExp );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
 
-	// Refused past the limit, nought below the width, before anything is
+	// Refused past the limit, zero below the width, before anything is
 	//	worked out -- see lzi_answer_size...
 	double	d_exponent = 0.0;
 	long	l_beyond = kNoError;
@@ -12595,10 +12595,10 @@ static long lzi_exp_n_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZ
 
 	/*
 		**A whole exponent takes no logarithm either.** The fraction's
-		power below is e to the nought times ln x, which is one, but the
+		power below is e to the zero times ln x, which is one, but the
 		logarithm was worked out first at the full width -- and that
 		width grows with the answer, so 1.2345 to the millionth spent 17
-		of its 17 seconds on a logarithm it multiplied by nought. lz_power
+		of its 17 seconds on a logarithm it multiplied by zero. lz_power
 		has always sent a whole exponent straight to the squaring. The
 		answer is the same, digit for digit: the squaring's, times one.
 	*/
@@ -12958,7 +12958,7 @@ static bool lzi_log_decide( CLZNumber* pResult, CLZNumber* pBase, CLZNumber* pVa
 	lzi_whole_over_base_power( pBase, l_base, &a_whole, &a_scale );
 	lzi_whole_over_base_power( pValue, l_base, &x_whole, &x_scale );
 
-	// A base of nought or one has no logarithm, and nor does nought...
+	// A base of zero or one has no logarithm, and nor does zero...
 	if ( a_whole.IsZero() || x_whole.IsZero() || (lz_compare( &a_whole, &a_scale ) == kEqualTo) )
 		return false;
 
@@ -13208,7 +13208,7 @@ long lz_exp_n( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targe
 	{
 		long	l_beyond = kNoError;
 
-		// Refused past the limit, nought below the width -- see
+		// Refused past the limit, zero below the width -- see
 		//	lzi_answer_size...
 		if ( lzi_answer_beyond( lzi_answer_size( d_y * d_ln, leftOperand->m_lBase ),
 								leftOperand, targetNumber, &l_beyond ) )
@@ -13230,7 +13230,7 @@ long lz_exp_n( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targe
 	long	lResult = lzi_widened_by_answer( lzi_exp_n_work, leftOperand, rightOperand, targetNumber, l_magnitude );
 
 	// A short answer is checked against the operands before it is called
-	//	exact, and spelled without its noughts if it is -- see
+	//	exact, and spelled without its zeros if it is -- see
 	//	lzi_write_to_width...
 	CLZNumber*	p_answer = (targetNumber != nullptr) ? targetNumber : leftOperand;
 
@@ -13253,7 +13253,7 @@ long lz_factorial( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	answer.Exact();
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
 
@@ -13261,15 +13261,15 @@ long lz_factorial( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		Defined here on the non-negative integers, and refused
 		everywhere else.
 
-		The loop below counts down to nought by ones, so anything that
-		does not reach nought by that route never stops. A negative
+		The loop below counts down to zero by ones, so anything that
+		does not reach zero by that route never stops. A negative
 		counted away from zero forever; so did a fraction, stepping
 		2.5, 1.5, .5, -.5 and past it. Both spun with no answer and no
 		error, which is worse than either a wrong number or a refusal.
 
 		The mathematics has answers this does not, and **lz_gamma
 		provides them** -- the continuation to every argument but the
-		poles at nought and the negative whole numbers.
+		poles at zero and the negative whole numbers.
 
 		It stays a separate function on purpose. This refusal is part
 		of a published entry point and something may be relying on it
@@ -13913,8 +13913,8 @@ static long lzi_log_gamma( CLZNumber* argument, CLZNumber* targetNumber )
 /*
 	The logarithm of the gamma function, for a positive argument.
 
-	Refused at nought and below rather than answering ln|Gamma|. Gamma
-	alternates sign below nought, so a real logarithm of it does not
+	Refused at zero and below rather than answering ln|Gamma|. Gamma
+	alternates sign below zero, so a real logarithm of it does not
 	exist there; the absolute value is a different function and
 	pretending otherwise is the sort of quiet substitution this engine
 	avoids elsewhere. lz_gamma answers the whole domain, and a caller
@@ -13986,19 +13986,19 @@ long lz_log_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	    worth more than a well-rounded one, and this is the same
 	    reasoning that has lz_root_3 answer the cube root of 8 as 2.
 
-	  - **Nought and the negative whole numbers are poles**, and the
+	  - **Zero and the negative whole numbers are poles**, and the
 	    refusal there is not the usual "outside the domain". Gamma runs
 	    to plus infinity on one side of each and minus infinity on the
 	    other, so there is no answer, not even an infinity with a sign
 	    -- kUndefinedResult and a not-a-number rather than kfInfinity.
 
-	  - **Anything else above nought** is exp of the logarithm.
+	  - **Anything else above zero** is exp of the logarithm.
 
-	  - **Anything else below nought** comes from the reflection
+	  - **Anything else below zero** comes from the reflection
 
 	        Gamma(z) = pi / ( sin(pi z) Gamma(1 - z) )
 
-	    which turns a negative argument into a positive one. Near nought
+	    which turns a negative argument into a positive one. Near zero
 	    and near the poles sin(pi z) is small and the answer large, and
 	    this said the accuracy lost there was honest, the answer being
 	    that badly conditioned. It is conditioned badly only against a
@@ -14020,7 +14020,7 @@ long lz_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	leftOperand->CheckForZero();
 
-	// The poles: nought and every negative whole number...
+	// The poles: zero and every negative whole number...
 	if ( leftOperand->IsInteger() && !(leftOperand->IsPositive()) )
 		return lzi_domain_failure( leftOperand, targetNumber, kfQNaN, kUndefinedResult );
 
@@ -14046,7 +14046,7 @@ long lz_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		the limit, refused. A negative argument's answer is pi over
 		sin(pi x) Gamma(1 - x), and sin(pi x) can be no smaller than the
 		argument's own places allow, so that bounds the answer from
-		above: nought if even the bound is two places under the width,
+		above: zero if even the bound is two places under the width,
 		and otherwise worked out as before. A bound from above says
 		nothing about too large...
 	*/
@@ -14060,7 +14060,7 @@ long lz_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		double	d_lnAnswer = 0.0;
 
 		// Gamma(x) is about 1/x for a tiny x, which a double would round
-		//	to nought...
+		//	to zero...
 		if ( d_x > 0.0 )
 			d_lnAnswer = (d_lnX < -20.0) ? -d_lnX : lzi_ln_gamma_estimate( d_x );
 		else
@@ -14167,8 +14167,8 @@ long lz_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 			  - **A small sine.** sin(pi z) comes back to so many places,
 			    so its relative accuracy falls with its size, and near
-			    nought or a pole it is small: as many places as it has
-			    noughts. z's distance to the nearest whole number says
+			    zero or a pole it is small: as many places as it has
+			    zeros. z's distance to the nearest whole number says
 			    how small, exactly.
 			  - **The answer's own size**, as for a positive argument:
 			    capped the same way, past about 1e30.
@@ -14218,7 +14218,7 @@ long lz_gamma( CLZNumber* leftOperand, CLZNumber* targetNumber )
 									: std::log( std::sin( std::acos( -1.0 ) * std::exp( d_lnDistance ) ) );
 				double	d_lnBase = std::log( static_cast<double>( l_base ) );
 
-				// The sine's noughts after the point...
+				// The sine's zeros after the point...
 				if ( -d_lnSine > d_lnBase )
 					l_widening += static_cast<long>( -d_lnSine / d_lnBase );
 
@@ -14314,16 +14314,16 @@ long lz_fraction( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	take both from the one: tanh at 300 places cost five and a half
 	exponentials, and one exponential and a division gave the same digits
 	three to seven times faster. |x|, so the reciprocal is of the larger:
-	e^x of a large negative x rounds to nought at the width.
+	e^x of a large negative x rounds to zero at the width.
 
 	Worked at the width given. **A small argument widens the sine by its
-	own noughts**, e^x - e^-x cancelling to 2x + x^3/3 + ...: worked to W
+	own zeros**, e^x - e^-x cancelling to 2x + x^3/3 + ...: worked to W
 	places it held only W - k significant digits of an answer about
 	base^-k, where the rule for a quotient writes W of them --
 	sinh(-0.00000000002332) in base four at three digits answered
 	-0.000000000100 until 2026-10-15. **Where x^3/6 lies past the width
 	beside x, the sine is x and the cosine one**, taken as they stand
-	rather than widened by noughts past any width the answer needs; an x
+	rather than widened by zeros past any width the answer needs; an x
 	near a half of its own places is left to the retake and decided by its
 	side of x -- see lzi_beside_x_decide. Either answer may be wanted
 	alone.
@@ -14411,12 +14411,12 @@ long lz_hypersine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// A small answer is as wide as a quotient's -- see lzi_write_to_width...
 	answer.QuotientWidth();
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryStaysInfinite ) )
 		return kNoError;
 
@@ -14434,7 +14434,7 @@ long lz_hypersine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
     /*
         sinh(x) = (e^x - e^-x) / 2, from one exponential and its
-        reciprocal, a small argument widened by its noughts -- see
+        reciprocal, a small argument widened by its zeros -- see
         lzi_sinh_cosh.
 
         Two things used to sit in front of that and both were wrong.
@@ -14443,7 +14443,7 @@ long lz_hypersine( CLZNumber* leftOperand, CLZNumber* targetNumber )
         not periodic, and sinh(10) came back as sinh(10 - 2*pi).
         Then the exponentials went through lz_raise_e, which raises e
         to an integer power by squaring and simply drops a fraction:
-        sinh(0.5) answered sinh(0), which is nought, and sinh(1.1)
+        sinh(0.5) answered sinh(0), which is zero, and sinh(1.1)
         answered sinh(1).
 
         Between them the three hyperbolic functions were right only
@@ -14483,12 +14483,12 @@ long lz_hypercosine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// A small answer is as wide as a quotient's -- see lzi_write_to_width...
 	answer.QuotientWidth();
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryStaysInfinite ) )
 		return kNoError;
 
@@ -14536,7 +14536,7 @@ long lz_hypercosine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	**Both from one exponential and its reciprocal** -- see lzi_sinh_cosh
 	-- under the guard the two functions work at, each rounded once by the
 	rule for a quotient. An answer within its function's doubt window, a
-	flagged one, nought's exact pair, or any where the work failed is that
+	flagged one, zero's exact pair, or any where the work failed is that
 	function's to answer instead, as the host's call -- see
 	lzi_rounded_clear_of_doubt and lz_sine_cosine. So every answer is the
 	function's to the character.
@@ -14611,12 +14611,12 @@ long lz_hypertangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// A small answer is as wide as a quotient's -- see lzi_write_to_width...
 	answer.QuotientWidth();
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
 
@@ -14692,7 +14692,7 @@ long lz_hypercosecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	answer.QuotientWidth();
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value. csch is nought at either infinity -- a finite
+	//	test of the value. csch is zero at either infinity -- a finite
 	//	limit, which this engine's propagation cannot return, so a
 	//	not-a-number rather than an invented answer...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
@@ -14837,11 +14837,11 @@ long lz_hypersecant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// A small answer is as wide as a quotient's -- see lzi_write_to_width...
 	answer.QuotientWidth();
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
-	// sech is nought at either infinity. A finite limit, which this
+	// sech is zero at either infinity. A finite limit, which this
 	//	engine's propagation cannot return, so a not-a-number...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
@@ -14997,7 +14997,7 @@ long lz_log_b( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		writes its quotient out to the full places. Worked wider, a wide
 		quotient that lands exactly on a whole number comes back bare, so
 		log10(100) became "2" while log10(1000), rounded up from
-		2.999..., kept its noughts. Zero, and a flagged answer held as
+		2.999..., kept its zeros. Zero, and a flagged answer held as
 		zero, stay as they were.
 	*/
 
@@ -15078,7 +15078,7 @@ long lzi_set_log_newton_from( long lDigits )
 
 // For the tests: the most places past its stage of an iterate or operand
 //	in any stage but the last since the last read, this thread's, which the
-//	read sets back -- nought or less, and LONG_MIN for none...
+//	read sets back -- zero or less, and LONG_MIN for none...
 static thread_local long gLogNewtonOverrun = LONG_MIN;
 
 long lzi_log_newton_overrun()
@@ -15138,7 +15138,7 @@ static long lzi_log_newton( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		both** -- since 2026-10-17, the Newton audit. The operand went into
 		every stage at its full length, and the step is a small quotient,
 		which answers to the width's worth of significant digits and its
-		noughts as well, so the iterate came out half again as wide as its
+		zeros as well, so the iterate came out half again as wide as its
 		stage and the next exponential was handed all of it. x is narrowed
 		to the stage and two places, as the cube root narrows its operand,
 		and the iterate rounded to the stage; the last stage takes x whole
@@ -15296,13 +15296,13 @@ static void lzi_halve_at_width( CLZNumber* pValue )
 /*
 	sqrt( pValue ), positive, into pRoot to lRelPlaces places relative.
 	pSeed carries the reciprocal root between calls; lSeedGood is how many
-	places the caller knows the argument has moved by no more than, nought
+	places the caller knows the argument has moved by no more than, zero
 	for none.
 */
 
 // For the tests: the most places past its working width of any root
 //	answered since the last read, this thread's, which the read sets back --
-//	nought or less since each is rounded, and LONG_MIN for none...
+//	zero or less since each is rounded, and LONG_MIN for none...
 static thread_local long gRootCoreOverrun = LONG_MIN;
 
 long lzi_root_core_overrun()
@@ -15536,7 +15536,7 @@ static void lzi_log_power_by_agm( long lBase, long lPower, CLZNumber* pLog, long
 
 	// (pi/2) / AGM, never pi / (2 AGM): the AGM is about 1 / ln s, and a
 	//	product rounds to places, so 2 AGM lost as many significant ones as
-	//	the AGM has noughts after its point -- three at a thousand places,
+	//	the AGM has zeros after its point -- three at a thousand places,
 	//	times ln s, a thousand units...
 	glWorkingPrecision = lPlaces + l_slack;
 	pLog->SetBase( lBase, false );
@@ -15862,7 +15862,7 @@ static long lzi_log_scaled( CLZNumber* leftOperand, CLZNumber* targetNumber, lon
 	  every call takes the AGM. A first call is never slower than before.
 
 	**A floor set through the hook forces the width rule alone**, for the
-	tests and for measuring: nought takes the AGM everywhere, a huge one never.
+	tests and for measuring: zero takes the AGM everywhere, a huge one never.
 */
 
 static long gLogAgmFloor = kLogAgmFloorMeasured;
@@ -15973,7 +15973,7 @@ long lz_log_e( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	answer.ExactAndShort( lzi_exactly( leftOperand, 1 ) );
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
 
@@ -16269,7 +16269,7 @@ long lz_log_e( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		looks right. It is not: the multiplication rounds to the
 		working precision, and once the argument is smaller than that
 		precision can hold, multiplying it by e and rounding gives
-		nought. The loop then compares nought against a tenth for ever.
+		zero. The loop then compares zero against a tenth for ever.
 		The cliff sat one place past the working precision -- ln(1e-36)
 		answered, ln(1e-37) hung -- and lz_root_3 went through it, so
 		the cube root of anything that small hung too.
@@ -16410,7 +16410,7 @@ static long lzi_log_n_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZ
 		larger, and the answer's own size, which the width already
 		allows for, does not cover it. Until 2026-10-12 nothing did, and
 		HEAD was right there only by luck -- its estimate of ln n came out
-		nought, and the probe that took over widened by far too much. When
+		zero, and the probe that took over widened by far too much. When
 		the estimate became exact the luck ran out: 238 of 400 logarithms
 		to bases a hair from one were wrong, 19 of them right before.
 		Now none is. The quotient itself needs only the answer's width,
@@ -16638,8 +16638,8 @@ static long lzi_remainder_by( CLZNumber* leftOperand, CLZNumber* rightOperand, C
 		that day's review. A NaN on either side, or an infinite left, is a
 		NaN; a finite left beside an infinite right is the left itself, no
 		whole multiple of infinity fitting in it. Until then the division
-		below read a NaN or an infinite divisor as nought: remainder( 7,
-		NaN ) reported a division by nought, remainder( 7, infinity )
+		below read a NaN or an infinite divisor as zero: remainder( 7,
+		NaN ) reported a division by zero, remainder( 7, infinity )
 		answered infinity, and remainder( infinity, 7 ) infinity too.
 	*/
 	bool	b_leftNaN = leftOperand->FlagIsOn( kfQNaN );
@@ -16743,12 +16743,12 @@ long lz_modulo( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targ
 
 	**The one case the floor does not protect**: a power of the base as
 	the right operand, both operands under 32 digits. The digit loop
-	skips noughts in its right operand, so it does a single pass, and
+	skips zeros in its right operand, so it does a single pass, and
 	packing loses up to about a fifth. That is past the divider's "about
 	a tenth", and accepted: it is under half a per cent of the
 	multiplications the gates make, and the rest of the same band packs
 	1.2 to 10 times faster. Base two is noisier, half of a random binary
-	operand being noughts.
+	operand being zeros.
 
 	**There was a fourth tier, and packing left it nothing.** The split
 	kernel -- Karatsuba, three half-products in place of four, n^1.585 --
@@ -17836,7 +17836,7 @@ static void lzi_limbs_subtract( uint64_t* lpA, long lA, const uint64_t* lpB, lon
 }
 
 // lpInto from limb lAt upward, plus lpAdd, carried within lInto limbs.
-//	Anything of lpAdd past the end is nought, the product's true length
+//	Anything of lpAdd past the end is zero, the product's true length
 //	being shorter than the arrays that hold it...
 static void lzi_limbs_add_at( uint64_t* lpInto, long lInto, long lAt, const uint64_t* lpAdd, long lAdd,
 							  uint64_t lLimbBase )
@@ -18360,7 +18360,7 @@ long lz_normalize( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	**permutations, P(n, k) = n! / (n - k)!**, the ways of arranging k of
 	n things in order -- added 2026-10-19, on combinations' terms: whole
 	numbers only, a fraction or a negative refused as factorial refuses
-	it, and arranging more than there are is nought.
+	it, and arranging more than there are is zero.
 
 	**The k whole numbers that end at n, multiplied out as a balanced
 	tree** -- see lzi_range_product -- with nothing divided. There is no
@@ -18410,7 +18410,7 @@ long lz_permutations( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber
 		taken exactly. k may be as large as n here, and nothing keeps the
 		estimates of two near values in order where their digit counts
 		differ, each adding its own exponent: n - k + 1 worked from them
-		could fall far below nought, and lzi_ln_gamma_estimate counts up
+		could fall far below zero, and lzi_ln_gamma_estimate counts up
 		from there to ten by ones. Measured over 8,443 near pairs, 3,408
 		of them across a digit count, they never crossed; this does not
 		rest on it...
@@ -18484,7 +18484,7 @@ static long lzi_power_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZ
 	// The answer in the left operand's base -- see CLZAnswerBase...
 	CLZAnswerBase	answer( leftOperand, targetNumber );
 
-	// Flags, noughts and negative bases were settled by lz_power before
+	// Flags, zeros and negative bases were settled by lz_power before
 	//	this was called -- see lzi_power_edges...
 
 	/*
@@ -18556,7 +18556,7 @@ static long lzi_power_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZ
 
 long lz_power( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targetNumber )
 {
-	// x to a half is root_2's, for x past nought -- see lz_root_n. Twice
+	// x to a half is root_2's, for x past zero -- see lz_root_n. Twice
 	//	the exponent is one exactly: a half is finite in an even base only...
 	if ( leftOperand->IsPositive() && !(leftOperand->FlagIsOn( kfInfinity ) || leftOperand->FlagIsOn( kfQNaN )) &&
 		 !(rightOperand->FlagIsOn( kfInfinity ) || rightOperand->FlagIsOn( kfQNaN )) && ((rightOperand->m_lBase % 2) == 0) )
@@ -18603,7 +18603,7 @@ long lz_power( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targe
 	{
 		long	l_beyond = kNoError;
 
-		// Refused past the limit, nought below the width -- see
+		// Refused past the limit, zero below the width -- see
 		//	lzi_answer_size...
 		if ( lzi_answer_beyond( lzi_answer_size( d_y * d_ln, leftOperand->m_lBase ),
 								leftOperand, targetNumber, &l_beyond ) )
@@ -18625,7 +18625,7 @@ long lz_power( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targe
 	long	lResult = lzi_widened_by_answer( lzi_power_work, leftOperand, rightOperand, targetNumber, l_magnitude );
 
 	// A short answer is checked against the operands before it is called
-	//	exact, and spelled without its noughts if it is -- see
+	//	exact, and spelled without its zeros if it is -- see
 	//	lzi_write_to_width...
 	CLZNumber*	p_answer = (targetNumber != nullptr) ? targetNumber : leftOperand;
 
@@ -18690,7 +18690,7 @@ long lz_raise_e( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	//	CLZAnswerBase::Retake...
 	answer.Retake( lz_raise_e, kRetakeDoubtRaiseE );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -18708,7 +18708,7 @@ long lz_raise_e( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	if ( !(leftOperand->IsInteger()) )
 		return lzi_domain_failure( leftOperand, targetNumber, kfQNaN, kFailed );
 
-	// Refused past the limit, nought below the width, before anything is
+	// Refused past the limit, zero below the width, before anything is
 	//	worked out -- see lzi_answer_size...
 	double	d_exponent = 0.0;
 	long	l_beyond = kNoError;
@@ -19186,7 +19186,7 @@ long lz_raise_n( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* tar
 	{
 		long	l_beyond = kNoError;
 
-		// Refused past the limit, nought below the width -- see
+		// Refused past the limit, zero below the width -- see
 		//	lzi_answer_size...
 		if ( lzi_answer_beyond( lzi_answer_size( std::trunc( d_n ) * d_ln, leftOperand->m_lBase ),
 								leftOperand, targetNumber, &l_beyond ) )
@@ -19208,7 +19208,7 @@ long lz_raise_n( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* tar
 	long	lResult = lzi_widened_by_answer( lzi_raise_n, leftOperand, rightOperand, targetNumber, l_magnitude );
 
 	// A short answer is checked against the operands before it is called
-	//	exact, and spelled without its noughts if it is -- see
+	//	exact, and spelled without its zeros if it is -- see
 	//	lzi_write_to_width...
 	CLZNumber*	p_answer = (targetNumber != nullptr) ? targetNumber : leftOperand;
 
@@ -19252,7 +19252,7 @@ long lz_reciprocal( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		answer has, from those.
 
 		The rule for a quotient is applied again after. Until 2026-10-10
-		that trimmed a nought: the width was read off the quotient before
+		that trimmed a zero: the width was read off the quotient before
 		rounding, so a quotient a unit short of a power of the base rounded
 		up to it a place wider than the rule then asks. The division reads
 		the width again itself now, so this changes nothing, and is kept
@@ -19342,7 +19342,7 @@ long lz_remainder_near( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumb
 /*
 	Where a value's leading digit sits, as a power of the base: the
 	value is about base to this. Positive for anything at or above
-	one, negative below it. GetOrderOfMagnitude clamps at nought and
+	one, negative below it. GetOrderOfMagnitude clamps at zero and
 	so cannot say how far below one a value is, which is exactly what
 	the square root's starting estimate needs to know.
 */
@@ -19369,10 +19369,10 @@ static long lzi_leading_exponent( CLZNumber* value )
 
 	Rich's rule, 2026-09-25: **36 places for an answer of 0.1 or more**,
 	as everywhere else, **and 36 significant digits below it** -- the
-	working precision plus the noughts after the point. A small answer
+	working precision plus the zeros after the point. A small answer
 	keeps up to 36 significant digits and no answer carries an
 	unrounded tail. It is in the working precision's own base, the
-	noughts counted there too. A zero, an infinity and a not-a-number
+	zeros counted there too. A zero, an infinity and a not-a-number
 	are left alone.
 
 	The square root ends in a division as well and does not come here,
@@ -19380,7 +19380,7 @@ static long lzi_leading_exponent( CLZNumber* value )
 */
 
 // The places the rule above gives a non-zero answer: the working
-//	precision, and below a base-th its noughts as well...
+//	precision, and below a base-th its zeros as well...
 static long lzi_quotient_answer_places( CLZNumber* pAnswer )
 {
 	long	l_places = glWorkingPrecision;
@@ -19414,7 +19414,7 @@ static void lzi_round_quotient_answer( CLZNumber* pAnswer )
 		to 37 places where 0.1 takes 36 -- by every function ending here,
 		in every base, until 2026-10-10, though never in value: rounding
 		at the narrower width carries the same way, so reading the width
-		again only trims a nought. lz_reciprocal applied the rule a second
+		again only trims a zero. lz_reciprocal applied the rule a second
 		time for this from 2026-10-03, which this now does for everyone.
 	*/
 
@@ -19422,9 +19422,9 @@ static void lzi_round_quotient_answer( CLZNumber* pAnswer )
 }
 
 /*
-	**The trim takes noughts off; it does not round**, since 2026-10-15.
+	**The trim takes zeros off; it does not round**, since 2026-10-15.
 	An answer has places past the rule's only after a carry, when
-	everything past its leading digit is nought, so trimming and writing
+	everything past its leading digit is zero, so trimming and writing
 	back to the rule's places gives what rounding there gave -- without a
 	second rounding recorded over the first, whose tail is the one a
 	retake must read. See CLZAnswerBase::InDoubt.
@@ -19452,7 +19452,7 @@ static void lzi_trim_after_carry( CLZNumber* pAnswer )
 		pAnswer->PadRight( l_places - pAnswer->m_lRadix );
 }
 
-// One digit of one and noughts besides: a power of the base, either sign...
+// One digit of one and zeros besides: a power of the base, either sign...
 static bool lzi_is_power_of_base( CLZNumber* pValue )
 {
 	long	l_ones = 0;
@@ -19476,9 +19476,9 @@ static bool lzi_is_power_of_base( CLZNumber* pValue )
 	**A short answer is an exact one**, since 2026-10-01 -- Rich's call,
 	the decimal arithmetic standards' way. An answer written with fewer
 	places than its width ended there; one that did not end is written
-	out to its width, trailing noughts and all. Until then the spelling
+	out to its width, trailing zeros and all. Until then the spelling
 	followed the path the answer took: sin(1e-42) was 0 and arcsin(1e-42)
-	0.000...0, both rounded noughts, exp(1e-42) was 1, and a quotient a
+	0.000...0, both rounded zeros, exp(1e-42) was 1, and a quotient a
 	hair from 22.5 was 22.5.
 
 	CLZAnswerBase calls this as every function returns, unless the
@@ -19524,7 +19524,7 @@ static bool lzi_exactly( CLZNumber* pValue, long lValue )
 }
 
 
-// Fewer places than the working precision, trailing noughts aside: an
+// Fewer places than the working precision, trailing zeros aside: an
 //	answer that could be exact, and is worth asking...
 static bool lzi_short_of_width( CLZNumber* pAnswer )
 {
@@ -19540,7 +19540,7 @@ static bool lzi_short_of_width( CLZNumber* pAnswer )
 }
 
 
-// pBase to the whole lPower, nought or more, worked wide enough that
+// pBase to the whole lPower, zero or more, worked wide enough that
 //	nothing is rounded...
 static void lzi_exact_power( CLZNumber* pBase, long lPower, CLZNumber* pResult )
 {
@@ -19590,19 +19590,19 @@ static void lzi_exact_power( CLZNumber* pBase, long lPower, CLZNumber* pResult )
 	**The places of y^k, or of 1 / y^k, from y's own** -- since
 	2026-10-15, performance item 3 of that day's review: the check on a
 	short answer raised its operands exactly to as much as the 4096th
-	power, and raise_n( x, 4000 ) with an answer ending in a nought took
+	power, and raise_n( x, 4000 ) with an answer ending in a zero took
 	4.1 ms against 112 microseconds beside it. Unequal places rule the
 	power out without working it.
 
-	y = Y / b^t, Y with its own trailing noughts taken off, t shifted to
+	y = Y / b^t, Y with its own trailing zeros taken off, t shifted to
 	match. b is the product of l^e over its primes, and Y^k ends in the
-	least over them of floor( k v_l(Y) / e ) noughts, so y^k has k t less
+	least over them of floor( k v_l(Y) / e ) zeros, so y^k has k t less
 	that many places, or none. 1 / y^k is b^(kt) / Y^k, finite only when Y
 	is made of the base's primes -- and when it is, it has the most over
 	them of ceil( k v_l(Y) / e ) less k t places; when it is not, the
 	power is not exact anyway. v_l(Y) is read off Y's last digits, b^J
 	being a multiple of l^j once J e reaches j. Answers -1 when it cannot
-	say: a nought, or a valuation past what 64 bits hold.
+	say: a zero, or a valuation past what 64 bits hold.
 */
 
 // The exact powers worked out to check a short answer, for the tests --
@@ -19803,12 +19803,12 @@ static bool lzi_power_is_exactly( CLZNumber* pValue, CLZNumber* pBase, CLZNumber
 
 	Handed the divisor, or the argument that predicts it: the
 	hyperbolic sine is small only where its argument is, and is read
-	off that; the circular sine and cosine are small away from nought
+	off that; the circular sine and cosine are small away from zero
 	as well, so the circular functions read the value they computed.
 	Half of it is a small numerator's widening -- see lz_tangent.
 	The size is the leading digit's place, exactly and in the value's
 	own base, where the powers' widening has to estimate. Nothing for
-	a value of one or more, and nothing for nought, which the division
+	a value of one or more, and nothing for zero, which the division
 	then refuses as it always did.
 */
 
@@ -19829,21 +19829,21 @@ static long lzi_small_divisor_widening( CLZNumber* pValue )
 
 
 /*
-	**A sine or cosine that reads nought has not been seen, unless its
-	argument is nought.** No finite argument is a zero of either but
-	nought itself, the sine's; the value is only smaller than the width
+	**A sine or cosine that reads zero has not been seen, unless its
+	argument is zero.** No finite argument is a zero of either but
+	zero itself, the sine's; the value is only smaller than the width
 	it was taken at can show, and then there is no size to widen by.
 	Base ten's first take at forty places sees down to 1e-40, but base
 	two's forty binary places see only to about 1e-12, so there pi/2 to
-	twenty digits had a cosine of nought: tan and sec refused it as a
-	division by zero and cot answered nought, where its answer is
+	twenty digits had a cosine of zero: tan and sec refused it as a
+	division by zero and cot answered zero, where its answer is
 	1.3e-21.
 
 	Taken again the argument's own places wider -- about as near as a
 	value with that many places comes to a multiple of pi/2 -- doubling
 	until it shows, a few times at most. Answers the places it added;
 	the caller's widening then sizes the value as it would any other.
-	Nothing is paid unless the value reads nought.
+	Nothing is paid unless the value reads zero.
 
 	**Shows means stands clear of the width it was taken at**, by the
 	guard. Until 2026-09-26 it was also capped at 2*pi's 120 places,
@@ -19852,7 +19852,7 @@ static long lzi_small_divisor_widening( CLZNumber* pValue )
 	places had a cosine of 1e-131 and read 1e-121 at any width. Pi is
 	computed as wide as it is asked for now -- see
 	lzi_pi_family_in_base -- so the retakes alone bound the widening. A
-	value still unseen after them is left nought, and the division
+	value still unseen after them is left zero, and the division
 	refuses, as it always did.
 */
 
@@ -19953,7 +19953,7 @@ static void lzi_scale_by_base_power( CLZNumber* value, long power )
 	  Short is holding fewer digits than seven-eighths of the root's
 	  significant places: the core lost at every length to half the width
 	  and won from 67 to 85% of it, by base. **Held, not significant**: two
-	  written out with the width's noughts lost Heron its advantage -- the
+	  written out with the width's zeros lost Heron its advantage -- the
 	  core 1.05 to 1.15 times faster on it in bases three and six -- where
 	  a bare 2 kept it, so it is the digits the division is handed that
 	  count.
@@ -20039,11 +20039,11 @@ long lz_root_2( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// The answer in the left operand's base -- see CLZAnswerBase...
 	CLZAnswerBase	answer( leftOperand, targetNumber );
 
-	// Nought roots to nought exactly -- see lzi_write_to_width...
+	// Zero roots to zero exactly -- see lzi_write_to_width...
 	answer.Exact( lzi_exactly( leftOperand, 0 ) );
 
 	// An infinity is held as zero here, so this has to come before any
-	//	test of the value, which would read it as nought...
+	//	test of the value, which would read it as zero...
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
 		return kNoError;
 
@@ -20056,7 +20056,7 @@ long lz_root_2( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		Zero roots to zero, and has to be taken before the iteration
 		rather than through it. Newton divides by the running
 		estimate, which starts at zero for a zero argument, so the
-		loop performed a nought-over-nought sixty-four times and came
+		loop performed a zero-over-zero sixty-four times and came
 		out with the right answer carrying a not-a-number flag. That
 		was invisible while nothing propagated flags.
 	*/
@@ -20098,11 +20098,11 @@ long lz_root_2( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	/*
 		**A root under a place past the answer's width is a rounded
-		nought**, and is answered before anything is iterated. The root
+		zero**, and is answered before anything is iterated. The root
 		is under base^(l_half + 1), so from l_half + 1 <= -(W + 1) it is
 		under half a place at W, whatever the base. The guard writes the
-		nought out to its width. Until 2026-10-02 the iteration took
-		these, rounded its iterate to nought at the working width and
+		zero out to its width. Until 2026-10-02 the iteration took
+		these, rounded its iterate to zero at the working width and
 		divided by it on the next pass: the root of anything below
 		about 1e-83 answered 0 flagged infinite, and arcsin(1 - 1e-100),
 		which takes the root of 1 - x^2, answered 0 flagged
@@ -20249,7 +20249,7 @@ long lz_root_2( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		not an oversight: root_n, power and exp_n taken at a half answer
 		the same value at W places, and the rule keeps digits a division
 		has already made, which this iteration does not make for a
-		small answer unless it is widened by the answer's noughts.
+		small answer unless it is widened by the answer's zeros.
 	*/
 
 	glWorkingPrecision = l_savedPrecision;
@@ -20257,7 +20257,7 @@ long lz_root_2( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	x_current->Round();
 
 	// A short root is checked against the operand before it is called
-	//	exact, and spelled without its noughts if it is: the iterates
+	//	exact, and spelled without its zeros if it is: the iterates
 	//	pass through inexact values on the way to an exact one -- see
 	//	lzi_write_to_width...
 	if ( lzi_short_of_width( x_current ) && lzi_power_is_exactly( leftOperand, x_current, two ) )
@@ -20311,7 +20311,7 @@ long lzi_root_3_passes()
 
 	**Two things it needs that the root's own pass does not.** r lies
 	between 1/b and one, its cube as low as 1/b^3, so a product counting
-	places loses up to two of its digits to leading noughts:
+	places loses up to two of its digits to leading zeros:
 	kRoot3InverseGuard places more on every pass and on x r^2 cover that and
 	the rounding -- four, where two left 55 of 1,800 near ties wrong and
 	three 2 of 7,200. And every number in it is in the operand's base: a
@@ -20436,7 +20436,7 @@ long lz_root_3( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// The answer in the left operand's base -- see CLZAnswerBase...
 	CLZAnswerBase	answer( leftOperand, targetNumber );
 
-	// Nought roots to nought exactly -- see lzi_write_to_width...
+	// Zero roots to zero exactly -- see lzi_write_to_width...
 	answer.Exact( lzi_exactly( leftOperand, 0 ) );
 
 	// A small answer is as wide as a quotient's -- see lzi_write_to_width...
@@ -20451,11 +20451,11 @@ long lz_root_3( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 	/*
 		Zero roots to zero, and has to be taken before the iteration
-		rather than through it: the estimate would be nought and the
-		division by its square a nought over nought.
+		rather than through it: the estimate would be zero and the
+		division by its square a zero over zero.
 
 		It used to go the other way and through lz_log_e, which
-		refuses zero, so the cube root of nought came back correct but
+		refuses zero, so the cube root of zero came back correct but
 		carrying the not-a-number flag that refusal set.
 	*/
 
@@ -20541,7 +20541,7 @@ long lz_root_3( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 		Two things were wrong with going through the logarithm. It has
 		no answer for a negative, so the cube root of one -- which is
-		perfectly well defined, -8 rooting to -2 -- came back as nought
+		perfectly well defined, -8 rooting to -2 -- came back as zero
 		carrying a not-a-number flag, and with kNoError, because the
 		refusal was never looked at. And the round trip through two
 		series cost digits that an iteration does not: the cube root of
@@ -20759,10 +20759,10 @@ long lz_root_3( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		when the guard is too near the half to say** -- see
 		lzi_rounding_in_doubt and lzi_root_decide. The places are the
 		rule for a quotient's, as lzi_round_quotient_answer will take
-		them: W, and for an answer under a tenth its noughts as well.
+		them: W, and for an answer under a tenth its zeros as well.
 		The magnitude is the operand's again, scaled back. The guard
 		ends where the iteration's width does, out of the band: an
-		iterate that came out short, as an exact root does, has noughts
+		iterate that came out short, as an exact root does, has zeros
 		to there and is clear of the half. Read to its own last digit
 		instead, it had no guard at all, and 62 of 13,600 random cube
 		roots were decided for nothing.
@@ -20802,7 +20802,7 @@ long lz_root_3( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		lResult = lzi_first_failure( lResult, lz_negate( &x_current ) );
 
 	// A short root is checked against the operand before it is called
-	//	exact, and spelled without its noughts if it is -- see
+	//	exact, and spelled without its zeros if it is -- see
 	//	lzi_write_to_width...
 	if ( lzi_short_of_width( &x_current ) && lzi_power_is_exactly( leftOperand, &x_current, &three ) )
 	{
@@ -20865,10 +20865,10 @@ static long lzi_root_n_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 
 	/*
 		The nth root of an infinity is infinite for a positive n and
-		nought for a negative one. Two answers, and an infinity here
+		zero for a negative one. Two answers, and an infinity here
 		carries no sign to choose between them, so a not-a-number --
 		and before any test of the value, which would read the
-		infinity as nought.
+		infinity as zero.
 	*/
 
 	if ( lzi_propagate_unary( leftOperand, targetNumber, kUnaryNeedsTheSign ) )
@@ -20881,7 +20881,7 @@ static long lzi_root_n_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 		the logarithm, a division and the exponential, every return
 		code dropped and kNoError returned whatever happened. A
 		negative operand went into lz_log_e, which refuses it, and the
-		refusal's nought came back out as the answer -- so the cube
+		refusal's zero came back out as the answer -- so the cube
 		root of -8 was 0, reported as success, while lz_root_3 beside
 		it gave -2. That was the same fault lz_root_3 had been fixed
 		for, still living here because nothing tested it.
@@ -20894,16 +20894,16 @@ static long lzi_root_n_work( CLZNumber* leftOperand, CLZNumber* rightOperand, CL
 	order.Assign( rightOperand );
 	order.CheckForZero();
 
-	// There is no root of order nought...
+	// There is no root of order zero...
 	if ( order.IsZero() )
 		return lzi_domain_failure( leftOperand, targetNumber, kfQNaN, kFailed );
 
 	leftOperand->CheckForZero();
 
 	/*
-		Nought roots to nought for a positive order, and has to be
+		Zero roots to zero for a positive order, and has to be
 		taken before lz_log_e, which refuses it. For a negative order
-		it is one over nought, an infinity that cannot be written.
+		it is one over zero, an infinity that cannot be written.
 	*/
 
 	if ( leftOperand->IsZero() )
@@ -21062,7 +21062,7 @@ long lz_root_n( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* targ
 	{
 		long	l_beyond = kNoError;
 
-		// Refused past the limit, nought below the width -- see
+		// Refused past the limit, zero below the width -- see
 		//	lzi_answer_size. A tiny index is a huge power. A negative has
 		//	no real root but of an odd whole order, and that refusal comes
 		//	first...
@@ -21177,7 +21177,7 @@ long lz_secant( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	//	-- see lzi_angle_unit_here...
 	AngleUnit	e_unit = lzi_angle_unit_here();
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -21451,7 +21451,7 @@ long lz_sine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	else
 		answer.DecideTies( lzi_sine_unit_decide );
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -21516,9 +21516,9 @@ long lz_sine( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 /*
 	**A sine or cosine the mathematics makes exact**: n / d, with d one or
-	two. Nought, plus or minus one and plus or minus a half are the only
+	two. Zero, plus or minus one and plus or minus a half are the only
 	rational sines and cosines of a rational part of a turn (Niven's
-	theorem), and in radians only an angle of nought has one.
+	theorem), and in radians only an angle of zero has one.
 */
 struct SLZExactPart
 {
@@ -21549,7 +21549,7 @@ struct SLZExactPart
 	theta or cos theta by its quadrant.
 
 	**Exact parts come back marked, their value meaningless**: an angle of
-	nought answers 0 and 1, and in a unit theta of nought does, and a
+	zero answers 0 and 1, and in a unit theta of zero does, and a
 	twelfth of a turn a sine of one half, which does not end in an odd
 	base. bExactAllowed false works every part out instead, for a caller
 	whose angle stands in for one given in another base -- see lzc_polar.
@@ -21655,7 +21655,7 @@ static long lzi_sine_cosine_work( CLZNumber* pAngle, AngleUnit eUnit, bool bExac
 	}
 	else
 	{
-		// Theta's noughts again, and the factor's three at most -- see
+		// Theta's zeros again, and the factor's three at most -- see
 		//	lzi_circular_in_unit...
 		long	l_lead = lzi_leading_exponent( &theta );
 		long	l_small = ((l_lead < 0) ? -l_lead : 0) + 3;
@@ -21935,7 +21935,7 @@ long lz_tangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	// A small answer is as wide as a quotient's -- see lzi_write_to_width...
 	answer.QuotientWidth();
 
-	// Exact at nought and nowhere else, asked before anything is done to
+	// Exact at zero and nowhere else, asked before anything is done to
 	//	the operand -- see lzi_write_to_width...
 	answer.ExactAndShort( lzi_exactly( leftOperand, 0 ) );
 
@@ -21975,7 +21975,7 @@ long lz_tangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 		  the multiples of pi, which Rich's rule gives 36 significant
 		  digits -- see lzi_round_quotient_answer. A numerator about
 		  base^-k worked to W places carries W - k of them, so it wants
-		  its size once. Near nought the argument says how small, before
+		  its size once. Near zero the argument says how small, before
 		  the sine is taken, as in lz_cosecant.
 
 		Each is taken again wider only when its size would spend more
@@ -22103,7 +22103,7 @@ long lz_tangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 	for the real ones carries over whole: the four plain operations round
 	in the target part's own mode and digit, and the square and the
 	modulus answer as functions do, the same whatever the target's
-	settings. With both imaginary parts nought, every answer here is the
+	settings. With both imaginary parts zero, every answer here is the
 	real operation's, character for character.
 
 	**A value's two parts are in one base**, the value's own: a digit
@@ -22114,14 +22114,14 @@ long lz_tangent( CLZNumber* leftOperand, CLZNumber* targetNumber )
 
 /*
 	**An infinity anywhere is the point at infinity.** This engine holds
-	an infinity as nought with a flag, unsigned, so a complex one has no
+	an infinity as zero with a flag, unsigned, so a complex one has no
 	direction either: a value with an infinite part, and no not-a-number,
 	is the one point at infinity, and comes back with both parts
 	infinite. The rules are lzi_propagate_flags', lifted: a not-a-number
 	anywhere begets one; infinity plus or minus infinity is a
-	not-a-number, as are infinity times nought and infinity over
+	not-a-number, as are infinity times zero and infinity over
 	infinity; anything else involving one is infinite, but for something
-	finite over infinity, which is nought.
+	finite over infinity, which is zero.
 */
 
 const long	kComplexAdd = 0;
@@ -22144,8 +22144,8 @@ static bool lzi_complex_is_zero( CLZComplex* pValue )
 	return pValue->m_real.IsZero() && pValue->m_imag.IsZero();
 }
 
-// Both parts of the answer nought in lBase, flagged as lFlag says -- none
-//	for a plain nought -- and carrying kfDiv0 if the trouble began there...
+// Both parts of the answer zero in lBase, flagged as lFlag says -- none
+//	for a plain zero -- and carrying kfDiv0 if the trouble began there...
 static void lzi_complex_flagged( CLZComplex* pTarget, long lBase, unsigned long lFlag, bool bFromDivideByZero )
 {
 	for ( CLZNumber* p_part : { &pTarget->m_real, &pTarget->m_imag } )
@@ -22205,7 +22205,7 @@ static bool lzi_complex_propagate( CLZComplex* pLeft, CLZComplex* pRight, CLZCom
 		l_resultFlag = ((lOperation == kComplexMultiply) && lzi_complex_is_zero( pRight )) ? kfQNaN : kfInfinity;
 
 	else if ( lOperation == kComplexDivide )
-		l_resultFlag = 0;				// something finite over infinity is nought
+		l_resultFlag = 0;				// something finite over infinity is zero
 
 	else
 		l_resultFlag = ((lOperation == kComplexMultiply) && lzi_complex_is_zero( pLeft )) ? kfQNaN : kfInfinity;
@@ -22398,7 +22398,7 @@ long lzc_abs( CLZComplex* leftOperand, CLZNumber* targetNumber )
 	leftOperand->m_real.CheckForZero();
 	leftOperand->m_imag.CheckForZero();
 
-	// One part nought, and the modulus is the other's, exactly...
+	// One part zero, and the modulus is the other's, exactly...
 	if ( leftOperand->m_imag.IsZero() )
 		return lz_abs( &leftOperand->m_real, targetNumber );
 
@@ -22422,7 +22422,7 @@ long lzc_abs( CLZComplex* leftOperand, CLZNumber* targetNumber )
 	**The argument, the angle of the point the value names** -- stage 2a,
 	2026-10-22: lz_arctangent2 of the imaginary part over the real one,
 	which already answers everything this has to -- the quadrant, the
-	axes by the +0 convention, nought for nought, and a not-a-number for
+	axes by the +0 convention, zero for zero, and a not-a-number for
 	a not-a-number or an infinity, the point at infinity having no
 	direction. So this does nothing of its own but refuse what the layer
 	refuses: a missing target, the answer being real, and a value whose
@@ -22456,7 +22456,7 @@ long lzc_arg( CLZComplex* leftOperand, CLZNumber* targetNumber )
 /*
 	**An exact value times n / d, correctly rounded at lPlaces places**,
 	half to the even kept digit -- lzc_polar's exact parts, r, -r and
-	r / 2, n being nought or plus or minus one. In whole numbers, as
+	r / 2, n being zero or plus or minus one. In whole numbers, as
 	lzi_part_of_turn rounds a part of a turn, since a half does not end in
 	an odd base: the value is V / b^k, V whole and k its places, so the
 	answer times b^P is V n b^(P - k) / d, or V n over d b^(k - P), and
@@ -22671,15 +22671,15 @@ static bool lzi_polar_decide( CLZNumber* pResult, CLZNumber* pR, CLZNumber* pThe
 	lzi_take_again_wider takes a function's answer.
 
 	**Exact where the mathematics is**: at a whole number of quarter turns
-	the parts are r, -r and an exact nought, and at a twelfth one part is
+	the parts are r, -r and an exact zero, and at a twelfth one part is
 	r / 2 -- rounded in whole numbers where it does not end, by
 	lzi_ratio_at_places. So in degrees 1 |/ 180 is -1 + 0i exactly, where
 	Elzed's doubles give an imaginary part of 1.2e-16. Short where the part
 	ends, as every exact answer is.
 
 	**A negative modulus is taken as it is**, as Elzed's r |/ theta takes
-	it: the point -r cos theta + i -r sin theta. Nought at any finite angle
-	is nought, exactly. **The answer is in r's base**; an angle in another
+	it: the point -r cos theta + i -r sin theta. Zero at any finite angle
+	is zero, exactly. **The answer is in r's base**; an angle in another
 	is brought into it as power brings its exponent -- see
 	lzi_into_base_keeping -- with its exact parts read from the angle as
 	given, since a twelfth of a turn in grads ends in base three and not in
@@ -22968,10 +22968,10 @@ static void lzi_complex_part_rounded( FnPart fnPart, long lBase, long lGuard, CL
 	  rational's logarithm is irrational but at one.
 	- **The imaginary part is lz_arctangent2( b, a )**, called as the
 	  host's with radians held, so taken again and decided as that function
-	  is -- an exact, short nought on the positive real axis.
+	  is -- an exact, short zero on the positive real axis.
 	- **On an axis the real part is a real logarithm's**: ln |a| beside
-	  nought or pi, ln |b| beside +-pi/2. On the positive real axis the
-	  answer is lz_log_e's to the character, with an exact nought beside it.
+	  zero or pi, ln |b| beside +-pi/2. On the positive real axis the
+	  answer is lz_log_e's to the character, with an exact zero beside it.
 
 	ln 0 is refused as lz_log_e( 0 ) is, kUndefinedResult, the answer the
 	point at infinity. A not-a-number, or the point at infinity, which has
@@ -23099,11 +23099,11 @@ long lzc_log_e( CLZComplex* leftOperand, CLZComplex* targetNumber )
 	half.
 
 	- **On the real axis, lz_exp_e's answer to the character**, with an
-	  exact nought beside it; **on the imaginary axis, cos y and sin y as
+	  exact zero beside it; **on the imaginary axis, cos y and sin y as
 	  lz_sine_cosine answers them**, in radians.
 	- **e^x past the answer limit is refused as lz_exp_e refuses it**,
 	  kTooLarge, the answer the point at infinity; under the width, both
-	  parts are noughts rounded there.
+	  parts are zeros rounded there.
 
 	A not-a-number, or the point at infinity, answers a not-a-number.
 */
@@ -23160,7 +23160,7 @@ long lzc_exp_e( CLZComplex* leftOperand, CLZComplex* targetNumber )
 		return lz_sine_cosine( &y, &p_target->m_imag, &p_target->m_real );
 	}
 
-	// ...refused past the limit, nought under the width -- see
+	// ...refused past the limit, zero under the width -- see
 	//	lzi_answer_size...
 	double	d_exponent = 0.0;
 
@@ -23265,7 +23265,7 @@ static long lzi_root_part_side( bool bOther, CLZNumber* pA, CLZNumber* pB, CLZNu
 		lz_subtract( &h2_squared, &twice_a, &rational );
 		rational.CheckForZero();
 
-		// 2m is over nought, b being nought nowhere here...
+		// 2m is over zero, b being zero nowhere here...
 		if ( rational.IsZero() || rational.IsNegative() )
 			return 1;
 
@@ -23287,7 +23287,7 @@ static long lzi_root_part_side( bool bOther, CLZNumber* pA, CLZNumber* pB, CLZNu
 		lz_subtract( &twice_bb, &a_h2, &rational );
 		rational.CheckForZero();
 
-		// m H2^2 is over nought...
+		// m H2^2 is over zero...
 		if ( rational.IsZero() || rational.IsNegative() )
 			return -1;
 
@@ -23373,8 +23373,8 @@ static void lzi_root_part_decide( bool bOther, CLZNumber* pValue, CLZNumber* pA,
 /*
 	**Whether a part of a square root, as rounded, is the root exactly** --
 	squared back with no root taken: t is exact when m = 2t^2 - A is not
-	below nought and m^2 is S, and |b| / 2t when B^2 - 2A o^2 is not below
-	nought and its square is 4 o^4 S, o the part.
+	below zero and m^2 is S, and |b| / 2t when B^2 - 2A o^2 is not below
+	zero and its square is 4 o^4 S, o the part.
 */
 static bool lzi_root_part_exact( bool bOther, CLZNumber* pPart, CLZNumber* pA, CLZNumber* pB, CLZNumber* pS )
 {
@@ -23432,13 +23432,13 @@ static bool lzi_root_part_exact( bool bOther, CLZNumber* pPart, CLZNumber* pA, C
 
 /*
 	**The principal square root of a complex value** -- stage 4,
-	2026-10-22: the root whose real part is not below nought, the cut on
+	2026-10-22: the root whose real part is not below zero, the cut on
 	the negative real axis taken from the +0 side, so sqrt(-4) is 0 + 2i
 	exactly. Each part correctly rounded, half-even, in
 	places, and exact where the mathematics is: sqrt(3 + 4i) is 2 + i.
 
 	**From |z| without cancelling**: with m = |z| and t = sqrt((|a| + m) /
-	2), the root is t + i b / 2t for a at or above nought and |b| / 2t + i
+	2), the root is t + i b / 2t for a at or above zero and |b| / 2t + i
 	sign(b) t below -- |a| + m adds two magnitudes, and b / 2t divides by
 	the larger part. Worked under kComplexGuardDigits and the places a
 	small t would lose.
@@ -23449,7 +23449,7 @@ static bool lzi_root_part_exact( bool bOther, CLZNumber* pPart, CLZNumber* pA, C
 	back** before it is spelled short -- see lzi_root_part_exact.
 
 	**On the real axis each part is lz_root_2's**: sqrt a beside an exact
-	nought, or an exact nought beside sqrt -a. The point at infinity roots
+	zero, or an exact zero beside sqrt -a. The point at infinity roots
 	to itself; a not-a-number answers a not-a-number.
 */
 
@@ -23550,8 +23550,8 @@ long lzc_root_2( CLZComplex* leftOperand, CLZComplex* targetNumber )
 			return l_result;
 		};
 
-		// A small z's modulus, sqrt S, has half of S's noughts, and is a
-		//	nought at the width without them -- |b| / 2t then divides by
+		// A small z's modulus, sqrt S, has half of S's zeros, and is a
+		//	zero at the width without them -- |b| / 2t then divides by
 		//	one. The census found it: sqrt( -2.6e-36 i ) at a place in base
 		//	thirteen answered an infinite imaginary part...
 		long	l_lead = lzi_leading_exponent( &S );
@@ -23622,7 +23622,7 @@ enum ELZTrigFactor { TF_none = 0, TF_s, TF_c, TF_sh, TF_ch, TF_t, TF_u, TF_count
 	and the answer by up to its root -- b^1.5, two places in every base.
 	Measured: without them the worst quotient error at the guard is 1.4e-4
 	of a unit, seven times inside kRetakeDoubt; they had been there by
-	accident until 2026-10-22, a denominator of 0.98 read as one nought
+	accident until 2026-10-22, a denominator of 0.98 read as one zero
 	and the whole run taken again six places wider.
 */
 const long	kTrigQuotientPlaces = 2;
@@ -23687,7 +23687,7 @@ static const SLZTrigAxis	sl_trigOnImaginaryAxis[ 12 ] =
 };
 
 /*
-	**Each part near nought as a polynomial over a denominator, and a bound
+	**Each part near zero as a polynomial over a denominator, and a bound
 	on the rest** -- for the ties a small z makes by construction. There
 	sin z is z + z^3/6 ..., cot z is 1/z - z/3 ..., cos z is 1 - z^2/2 ...,
 	so a part is a component of z, or of 1/z, or one, or the product xy,
@@ -23828,8 +23828,8 @@ static long lzi_complex_trig_values( CLZNumber* pAlpha, AngleUnit eUnit, CLZNumb
 	return lResult;
 }
 
-// Whether a part is exactly nought -- a sine or cosine in it exactly
-//	nought, which only a quarter turn in a unit gives...
+// Whether a part is exactly zero -- a sine or cosine in it exactly
+//	zero, which only a quarter turn in a unit gives...
 static bool lzi_trig_part_nought( const SLZTrigPart& part, const SLZTrigValues& values )
 {
 	for ( ELZTrigFactor e_factor : part.m_eFactors )
@@ -23859,7 +23859,7 @@ static bool lzi_trig_part_has( const SLZTrigPart& part, ELZTrigFactor eFactor )
 	part of sin z or cos z in a unit, e cosh beta with e an exact sine or
 	cosine, one or a half. bOver false is the bound it lies under, for a
 	power's e M with M under one -- see lzi_complex_power_general. cosh beta is over one wherever beta is not
-	nought, so the part's magnitude is over |e|, and where |e| is at or
+	zero, so the part's magnitude is over |e|, and where |e| is at or
 	over the half in doubt the magnitude rounds up. **It is the tie a unit
 	makes by construction**: sin(30 + iy) degrees is (1 + y^2 pi^2 /
 	64800 ...) / 2, a half in an odd base and at no places in any, short of
@@ -23942,7 +23942,7 @@ static bool lzi_complex_trig_decide( CLZNumber* pResult, const SLZExactPart& exa
 	|R| at most (d^2 + b^2)^2 / 8 + 0.44 |d| b^2 + 0.15 |d|^3 while |d| and
 	|b| are at most a hundredth -- Taylor's remainder for cos d cosh b - 1,
 	the cross term d^2 b^2 / 4 among it, and for sin d cosh b - d. So where
-	c d + s (b^2 - d^2) / 2, worked wide enough, lies further from nought
+	c d + s (b^2 - d^2) / 2, worked wide enough, lies further from zero
 	than that bound, its sign is the part's side of the half; where it does
 	not, the two leading terms nearly cancel, and it declines.
 */
@@ -23999,7 +23999,7 @@ static bool lzi_complex_trig_half_decide( CLZNumber* pResult, long lFunction, CL
 	}
 
 	// Wide enough to hold the smaller of d and b^2 to thirty places of its
-	//	own: twice the larger lead's noughts, and forty...
+	//	own: twice the larger lead's zeros, and forty...
 	long	l_lead_d = lzi_leading_exponent( &twelve_dx );
 	long	l_lead_b = lzi_leading_exponent( &y_part );
 	long	l_noughts = 0;
@@ -24357,15 +24357,15 @@ static bool lzi_complex_trig_near_decide( CLZNumber* pResult, const SLZTrigNearN
 
 	- **On the real axis, the real function's answer to the character** --
 	  its rule for a small quotient included, Rich's call -- beside an exact
-	  nought; a pole there is the point at infinity, with the real
+	  zero; a pole there is the point at infinity, with the real
 	  function's code. **On the imaginary axis in radians**, the real
 	  function of the other family, times i, -i or one, beside an exact
-	  nought -- see sl_trigOnImaginaryAxis.
+	  zero -- see sl_trigOnImaginaryAxis.
 	- **Off the axes both parts in places**, from lzi_complex_trig_values
 	  by sl_trigFunctions, worked under kComplexGuardDigits: wider by cosh's
 	  whole digits for sin, cos, sinh and cosh, and near a pole by twice
-	  the denominator's noughts, and taken again wider in doubt. **A part
-	  is exactly nought** where its sine or cosine is, which only a quarter
+	  the denominator's zeros, and taken again wider in doubt. **A part
+	  is exactly zero** where its sine or cosine is, which only a quarter
 	  turn in a unit gives: cos(90 + iy) degrees is exactly -i sinh(y pi /
 	  180). sin, cos, sinh and cosh past the answer limit are refused,
 	  kTooLarge, the point at infinity, and so is a quotient's near a pole.
@@ -24509,7 +24509,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 		SLZExactPart	exact[ 2 ];				// sine, cosine
 
 		// Both parts at lWidth places, cosh's digits and a small
-		//	denominator's noughts on top...
+		//	denominator's zeros on top...
 		auto	fnParts = [ & ]( long lWidth, CLZNumber* pReal, CLZNumber* pImag, CLZNumber* pDenominator ) -> long
 		{
 			long	l_was = glWorkingPrecision;
@@ -24606,7 +24606,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 		/*
 			**Near a pole the denominator is small**, and both parts worked at
 			the width lose what the quotient magnifies: the work is taken
-			again as wide as twice its noughts and four, and wider until it is
+			again as wide as twice its zeros and four, and wider until it is
 			seen at all. A denominator past twice the answer limit is a quotient past
 			the limit -- |tan z| is about one over its square root -- and is
 			refused, as the real function's is.
@@ -24628,7 +24628,7 @@ static long lzi_complex_trig( long lFunction, CLZComplex* leftOperand, CLZComple
 				l_need = (l_pole == 0) ? (glWorkingPrecision + l_guard) : (2 * l_pole);
 			else
 			{
-				// ...its noughts after the point, which a lead of -1 has none
+				// ...its zeros after the point, which a lead of -1 has none
 				//	of -- see kTrigQuotientPlaces...
 				long	l_noughts = -lzi_leading_exponent( &denominator ) - 1;
 
@@ -24795,7 +24795,7 @@ static void lzi_as_whole_ratio( CLZNumber* pValue, long lBase, CLZNumber* pN, CL
 /*
 	**An exact quotient rounded at lPlaces, half-even by its magnitude's
 	kept digit** -- pNumerator / pDenominator, both exact, in one base, the
-	denominator not nought. Answers whether nothing was left over, the
+	denominator not zero. Answers whether nothing was left over, the
 	answer then exact and short. As lzi_ratio_at_places, for a quotient of
 	two numbers rather than a number times a small fraction.
 */
@@ -24912,7 +24912,7 @@ static void lzi_complex_times( CLZNumber* pR, CLZNumber* pM, CLZNumber* pC, CLZN
 	pM->TrimTrailing();
 }
 
-// (a + bi)^n exactly, n nought or more: binary powering, every product
+// (a + bi)^n exactly, n zero or more: binary powering, every product
 //	exact...
 static void lzi_complex_exact_power( CLZNumber* pA, CLZNumber* pB, long lPower, CLZNumber* pReal, CLZNumber* pImag )
 {
@@ -25003,7 +25003,7 @@ static long lzi_complex_whole_power( CLZNumber* pA, CLZNumber* pB, long lPower, 
 						  static_cast<double>( kMostExactPowerPlaces );
 
 	// Past the exact road, the general one, which keeps a part that is
-	//	exactly nought by its phase -- (1.0001i)^-563625's real part is, its
+	//	exactly zero by its phase -- (1.0001i)^-563625's real part is, its
 	//	imaginary part under the width...
 	if ( !b_exactRoad )
 	{
@@ -25019,7 +25019,7 @@ static long lzi_complex_whole_power( CLZNumber* pA, CLZNumber* pB, long lPower, 
 
 	// Refused past the limit, from |z|^n's size -- see lzi_answer_size --
 	//	and worked exactly below the width, which keeps a part that is
-	//	exactly nought, as (bi)^-4's imaginary part is...
+	//	exactly zero, as (bi)^-4's imaginary part is...
 	double	d_lnNorm = 0.0;
 
 	if ( lzi_ln_estimate( &norm, &d_lnNorm ) &&
@@ -25076,7 +25076,7 @@ static long lzi_complex_whole_power( CLZNumber* pA, CLZNumber* pB, long lPower, 
 	tests keep their form there with Z taken as 2^q Z; the negative's
 	carry the powers of two.
 
-	**A residue of nought is the root itself**: the part is exactly the
+	**A residue of zero is the root itself**: the part is exactly the
 	half, and goes to the even kept digit. That is the tie a rational root
 	makes -- (0.5 + 1.5i)^3 rooted at no places, or a half in base three --
 	and the near tie beside it, a residue as small as one likes, is the
@@ -25401,8 +25401,8 @@ static bool lzi_cosine_squared( long lDegrees, long* plN, long* plD )
 	- **On an axis with a real exponent, or at a unit on an axis, the
 	  phase is exact in degrees** where it is whole -- E times 0, 180 or
 	  plus or minus 90 -- and its sine and cosine come back marked exact
-	  where they are, as a unit's do: a sine or cosine of nought is an exact
-	  nought, and a part of rational square is proved rational -- so
+	  where they are, as a unit's do: a sine or cosine of zero is an exact
+	  zero, and a part of rational square is proved rational -- so
 	  (-8)^(1/3) is 2 (1/2 + i sqrt(3)/2), its real part exactly 1, and
 	  (-4)^(1/2) is exactly 2i.
 	- **A rational exponent's rational answer is proved** by raising it
@@ -25413,7 +25413,7 @@ static bool lzi_cosine_squared( long lDegrees, long* plN, long* plD )
 	  side of e, M being |z|^E and its side of one known -- see
 	  lzi_complex_trig_decide.
 
-	z is not nought and neither is E; the edges are the callers'.
+	z is not zero and neither is E; the edges are the callers'.
 */
 
 static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex* pW, bool bReciprocal, CLZComplex* pTarget )
@@ -25548,7 +25548,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 		exact sine or cosine e, the part is e^u e plus a change under
 		|theta d^2 / c|, and wherever |d| < |e c| / 4 and 7 |d| <= c^2 --
 		e^u then under 1.65 -- that is outweighed, and the part lies on u's
-		side of e: over |e| for u past nought, under it below. A tie a hair from a half by construction, past any
+		side of e: over |e| for u past zero, under it below. A tie a hair from a half by construction, past any
 		retake; decided as the unit's half is -- see lzi_complex_trig_decide.
 	*/
 	SLZExactPart	unit_root[ 2 ];				// cosine, sine
@@ -25683,8 +25683,8 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 		return kTooLarge;
 	}
 
-	// ...nought below the width, a part whose sine or cosine is exactly
-	//	nought an exact one: the phase whole degrees, a cosine of nought at
+	// ...zero below the width, a part whose sine or cosine is exactly
+	//	zero an exact one: the phase whole degrees, a cosine of zero at
 	//	90 more than a multiple of 180 and a sine at a multiple...
 	if ( e_size == AS_nought )
 	{
@@ -25950,7 +25950,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 			(2/9)i to -1/2 is 3/2 - 3/2 i, a half at every width in base
 			three, and twice it is 10 - 10i. The work doubled and rounded to
 			the places 2r could have -- |p| times z's over q and two, the
-			reciprocal of |z|^2|p| besides for p below nought, or all the
+			reciprocal of |z|^2|p| besides for p below zero, or all the
 			work has where that cannot be told -- and raised back: (2r)^q
 			against 2^q z^p, or (2r)^q z^|p| against 2^q. Where it holds each
 			part is exact, half of a part of 2r, rounded so: short where it
@@ -26112,7 +26112,7 @@ static long lzi_complex_power_general( CLZNumber* pA, CLZNumber* pB, CLZComplex*
 						twice.TrimTrailing();
 						glWorkingPrecision = l_was;
 
-						// (2c)^2q d^q [|z|^2|p| for p below nought] against
+						// (2c)^2q d^q [|z|^2|p| for p below zero] against
 						//	2^2q n^q [|z|^2p otherwise]...
 						CLZNumber	left;
 						CLZNumber	right;
@@ -26205,7 +26205,7 @@ static bool lzi_complex_power_refused( CLZComplex* pLeft, CLZComplex* pRight, CL
 	return true;
 }
 
-// A real answer into the real part, an exact nought beside it; refused as
+// A real answer into the real part, an exact zero beside it; refused as
 //	infinite, the point at infinity with the real function's code...
 static long lzi_complex_real_answer( long lResult, CLZNumber* pOperand, CLZComplex* pTarget )
 {
@@ -26231,7 +26231,7 @@ static long lzi_complex_real_answer( long lResult, CLZNumber* pOperand, CLZCompl
 	return lzi_first_failure( lResult, lzi_answer_as_function( &nought, pOperand, &pTarget->m_imag, false, true, true ) );
 }
 
-// One, exactly, an exact nought beside it...
+// One, exactly, an exact zero beside it...
 static long lzi_complex_one( CLZNumber* pOperand, CLZComplex* pTarget )
 {
 	CLZNumber	one;
@@ -26247,9 +26247,9 @@ static long lzi_complex_one( CLZNumber* pOperand, CLZComplex* pTarget )
 	return lzi_first_failure( lResult, lzi_answer_as_function( &nought, pOperand, &pTarget->m_imag, false, true, true ) );
 }
 
-// Nought to a complex power E: nought where Re E is past nought, the point
-//	at infinity where it is below -- one over nought -- and a not-a-number
-//	where it is nought and E is not, which has no limit...
+// Zero to a complex power E: zero where Re E is past zero, the point
+//	at infinity where it is below -- one over zero -- and a not-a-number
+//	where it is zero and E is not, which has no limit...
 static long lzi_complex_nought_to( CLZNumber* pReal, CLZNumber* pOperand, CLZComplex* pTarget )
 {
 	long	l_base = pOperand->m_lBase;
@@ -26284,12 +26284,12 @@ static long lzi_complex_nought_to( CLZNumber* pReal, CLZNumber* pOperand, CLZCom
 	**z^w, the principal value e^(w ln z)** -- stage 5b, 2026-10-22, w complex,
 	Rich's call. Each part correctly rounded, half-even, in places, and
 	exact where the mathematics is. On the real axis, a base not below
-	nought or a whole exponent, the real power's answer to the character,
-	an exact nought beside it; a negative base to any other real power the
+	zero or a whole exponent, the real power's answer to the character,
+	an exact zero beside it; a negative base to any other real power the
 	principal value, as Elzed's ^ answers it. A whole w is worked exactly --
-	see lzi_complex_whole_power. Nought to w is nought where Re w is past
-	nought, the point at infinity where it is below, and refused where it
-	is nought; anything to nought is one.
+	see lzi_complex_whole_power. Zero to w is zero where Re w is past
+	zero, the point at infinity where it is below, and refused where it
+	is zero; anything to zero is one.
 */
 
 long lzc_power( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex* targetNumber )
@@ -26317,7 +26317,7 @@ long lzc_power( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex* t
 	w.m_real.CheckForZero();
 	w.m_imag.CheckForZero();
 
-	// Anything to nought is one...
+	// Anything to zero is one...
 	if ( w.m_real.IsZero() && w.m_imag.IsZero() )
 		return lzi_complex_one( &a, p_target );
 
@@ -26350,7 +26350,7 @@ long lzc_power( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex* t
 	**z^n for a whole n**, as lz_raise_n takes one -- stage 5b. Worked
 	exactly, each part rounded once, short where exact; a fraction refused,
 	kFailed, as the real one refuses it. On the real axis the real
-	function's answer to the character, an exact nought beside it.
+	function's answer to the character, an exact zero beside it.
 */
 
 long lzc_raise_n( CLZComplex* leftOperand, CLZNumber* rightOperand, CLZComplex* targetNumber )
@@ -26415,11 +26415,11 @@ long lzc_raise_n( CLZComplex* leftOperand, CLZNumber* rightOperand, CLZComplex* 
 
 /*
 	**The principal root of complex order w, z^(1/w)** -- stage 5b. On the
-	real axis with a real order, a value not below nought or an odd whole
+	real axis with a real order, a value not below zero or an odd whole
 	order, the real root's answer to the character -- the cube root of -8
 	is -2, Rich's call, as Elzed's root answers -- and the principal value
 	otherwise, so the square root of -4 is exactly 2i. An order whose
-	reciprocal is whole is a whole power, worked exactly. Order nought is
+	reciprocal is whole is a whole power, worked exactly. Order zero is
 	refused, kFailed, as the real root refuses it.
 */
 
@@ -26582,7 +26582,7 @@ long lzc_exp_b( CLZComplex* leftOperand, CLZComplex* targetNumber )
 /*
 	**z^q against n^p, exactly** -- whether p/q is the logarithm of z to the
 	base n, both parts compared: z^q n^-p against one where p is below
-	nought. The branch is the caller's: an answer that rounds to p/q lies
+	zero. The branch is the caller's: an answer that rounds to p/q lies
 	within its error of the principal one, and another branch lies 2 pi / |q
 	ln n| away.
 */
@@ -26614,24 +26614,24 @@ static bool lzi_complex_power_is_exactly( CLZNumber* pZr, CLZNumber* pZi, CLZNum
 	correctly rounded, half-even, in places. bBaseOfValue is log_b's, n
 	the base the value is written in and the real axis lz_log_b's.
 
-	- **On the real axis, n and z both past nought, the real function's
-	  answer to the character**, an exact nought beside it.
-	- **A real base past nought**: the real part is half the logarithm of
+	- **On the real axis, n and z both past zero, the real function's
+	  answer to the character**, an exact zero beside it.
+	- **A real base past zero**: the real part is half the logarithm of
 	  |z|^2 to n -- the real lz_log_n to the base n^2, so it is exact where
 	  that is and its ties are decided as that decides them -- and on an
 	  axis the real logarithm of |z|, lz_log_b's for log_b, its spelling
 	  included. The imaginary part is arg z / ln n, which is no fraction:
-	  nought on the positive real axis, transcendental elsewhere.
+	  zero on the positive real axis, transcendental elsewhere.
 	- **Any other base**: ln z times the conjugate of ln n over |ln n|^2,
-	  wider by the quotient's whole digits and by |ln n|^2's noughts for a
+	  wider by the quotient's whole digits and by |ln n|^2's zeros for a
 	  base near one. An answer short of the width is raised back -- z^q
 	  against n^p -- before it is spelled short: log_i(-1) is exactly 2.
-	  For |n| one a part is exactly nought where ln z makes it so -- the
-	  real for z past nought on the real axis, the imaginary for |z| one
+	  For |n| one a part is exactly zero where ln z makes it so -- the
+	  real for z past zero on the real axis, the imaginary for |z| one
 	  -- and spelled short: log_i 9 is 0 - 1.398...i.
 
-	Nought is refused as ln 0 is, kUndefinedResult, the point at infinity,
-	and so is base nought; base one is one over nought, kDivideByZero.
+	Zero is refused as ln 0 is, kUndefinedResult, the point at infinity,
+	and so is base zero; base one is one over zero, kDivideByZero.
 */
 
 static long lzi_complex_log( CLZComplex* pBase, CLZComplex* pValue, bool bBaseOfValue, CLZComplex* pTarget )
@@ -26677,7 +26677,7 @@ static long lzi_complex_log( CLZComplex* pBase, CLZComplex* pValue, bool bBaseOf
 		return lzi_complex_real_answer( lResult, &zr, pTarget );
 	}
 
-	// Nought, base nought and base one...
+	// Zero, base zero and base one...
 	if ( zr.IsZero() && zi.IsZero() )
 	{
 		lzi_complex_flagged( pTarget, l_base, kfInfinity, false );
@@ -26883,11 +26883,11 @@ static long lzi_complex_log( CLZComplex* pBase, CLZComplex* pValue, bool bBaseOf
 
 			wide.Assign( &parts[ 0 ] );
 
-			// A part exactly nought where ln z and ln n make it so: |n| one
-			//	puts ln n on the imaginary axis, so the real part is nought
-			//	where z is past nought on the real axis, ln z real, and the
-			//	imaginary part is nought where |z| is one too, ln z
-			//	imaginary -- log_i 9 is 0 - 1.398...i, the nought short...
+			// A part exactly zero where ln z and ln n make it so: |n| one
+			//	puts ln n on the imaginary axis, so the real part is zero
+			//	where z is past zero on the real axis, ln z real, and the
+			//	imaginary part is zero where |z| is one too, ln z
+			//	imaginary -- log_i 9 is 0 - 1.398...i, the zero short...
 			CLZNumber	one;
 
 			one.SetBase( l_base, false );
@@ -26919,10 +26919,10 @@ static long lzi_complex_log( CLZComplex* pBase, CLZComplex* pValue, bool bBaseOf
 
 			/*
 				**A real answer p/q, proved**: where the imaginary part rounds
-				to nought, the work tried against each q to 64 -- p the
+				to zero, the work tried against each q to 64 -- p the
 				nearest whole number to q times it, a candidate only where q
 				times it lies that near -- and z^q against n^p. Where it holds
-				the imaginary part is exactly nought and the real part p/q,
+				the imaginary part is exactly zero and the real part p/q,
 				rounded exactly: short where it ends, a half to the even kept
 				digit, and in an odd base a half that never ends --
 				log_{rho^2}(rho) is one half at every width there.
@@ -27047,16 +27047,16 @@ const long	kInverseHyperbolic = 4;
 	**The principal square root of an exact a + ib, to lWidth places** -- two
 	for each part of an inverse on the general road, rounded by nothing
 	after: m = |z|, t = sqrt((|a| + m)/2), and the root t + i b/2t for a at
-	or above nought, |b|/2t + i sign(b) t below, as lzc_root_2 works it, so
+	or above zero, |b|/2t + i sign(b) t below, as lzc_root_2 works it, so
 	nothing cancels. A root of a small value keeps only half its places, so
-	the caller widens lWidth by half its noughts. On the negative real axis
+	the caller widens lWidth by half its zeros. On the negative real axis
 	the +0 side: sqrt(-4) is 2i.
 
-	**Its own work is wider again by half the noughts of |z|.** The root
+	**Its own work is wider again by half the zeros of |z|.** The root
 	of a value k places down is k/2 down, so lWidth places of it ask for
 	lWidth + k/2 of the modulus and of (|a| + m)/2 -- without them,
 	arccsch(b^-28 + i) in base fourteen took the root of (x^2, -x) with
-	its modulus rounded to nought, and divided by the root that made.
+	its modulus rounded to zero, and divided by the root that made.
 */
 static void lzi_complex_root_at( CLZNumber* pA, CLZNumber* pB, long lWidth, CLZNumber* pReal, CLZNumber* pImag )
 {
@@ -27438,7 +27438,7 @@ struct SLZInversePart
 };
 
 // The sign of (sqrt A +- sqrt B) - (rhs sign) sqrt C, A, B and C exact and
-//	not below nought, by squaring: nought only where they are equal...
+//	not below zero, by squaring: zero only where they are equal...
 static long lzi_root_pair_sign( CLZNumber* pA, CLZNumber* pB, bool bPlus, CLZNumber* pC, long lRhsSign )
 {
 	CLZNumber	A;
@@ -27461,7 +27461,7 @@ static long lzi_root_pair_sign( CLZNumber* pA, CLZNumber* pB, bool bPlus, CLZNum
 	if ( pC->IsZero() )
 		lRhsSign = 0;
 
-	// Opposite signs, or one side nought, settle it at once...
+	// Opposite signs, or one side zero, settle it at once...
 	if ( (l_left >= 0) && (lRhsSign <= 0) )
 		return ((l_left == 0) && (lRhsSign == 0)) ? 0 : 1;
 
@@ -27501,7 +27501,7 @@ static long lzi_root_pair_sign( CLZNumber* pA, CLZNumber* pB, bool bPlus, CLZNum
 
 	if ( bPlus )
 	{
-		// D + 2 sqrt(AB): positive where D is not below nought...
+		// D + 2 sqrt(AB): positive where D is not below zero...
 		if ( !D.IsNegative() )
 			l_magnitude = (D.IsZero() && AB.IsZero()) ? 0 : 1;
 		else
@@ -27513,7 +27513,7 @@ static long lzi_root_pair_sign( CLZNumber* pA, CLZNumber* pB, bool bPlus, CLZNum
 	}
 	else
 	{
-		// D - 2 sqrt(AB): negative where D is not above nought...
+		// D - 2 sqrt(AB): negative where D is not above zero...
 		if ( !D.IsPositive() )
 			l_magnitude = (D.IsZero() && AB.IsZero()) ? 0 : -1;
 		else
@@ -27527,7 +27527,7 @@ static long lzi_root_pair_sign( CLZNumber* pA, CLZNumber* pB, bool bPlus, CLZNum
 	return b_negative ? -l_magnitude : l_magnitude;
 }
 
-// x^n exactly, n nought or more...
+// x^n exactly, n zero or more...
 static void lzi_whole_power( CLZNumber* pX, long lPower, CLZNumber* pResult )
 {
 	CLZNumber	result;
@@ -27552,7 +27552,7 @@ static void lzi_whole_power( CLZNumber* pX, long lPower, CLZNumber* pResult )
 	one before -- q^2 at most (N+1)(N+2)/2 for cosh, which the caller
 	assures by N above 1.5 |q|, and q at most (N+1)/2 for exp, by N at
 	least 2|q|. exp takes every power, N = lTerms, and wants q past
-	nought. The answers are whole numbers over pDen.
+	zero. The answers are whole numbers over pDen.
 */
 static void lzi_series_interval( long lKind, CLZNumber* pQn, CLZNumber* pQd, long lTerms,
 								 CLZNumber* pLower, CLZNumber* pUpper, CLZNumber* pDen )
@@ -27624,7 +27624,7 @@ static void lzi_series_interval( long lKind, CLZNumber* pQn, CLZNumber* pQd, lon
 /*
 	**A part of the eight in doubt, decided exactly** -- in radians, where a
 	part can lie a hair from a rational: arcsin z is z and a little near
-	nought, arccsc z 1/z and a little far out, arcsinh's imaginary part y/x
+	zero, arccsc z 1/z and a little far out, arcsinh's imaginary part y/x
 	and a little along the real axis, and a leading term on a half puts the
 	part nearer it than any retake reaches. Measured before this, 186 of
 	1,021 such were rounded the wrong way.
@@ -27633,7 +27633,7 @@ static void lzi_series_interval( long lKind, CLZNumber* pQn, CLZNumber* pQd, lon
 	F(gamma) is above h / sigma, and since F is monotone that is gamma
 	against sin, cos or cosh of h / sigma -- a rational interval from the
 	series, as narrow as its terms make it -- compared exactly, by
-	lzi_root_pair_sign. A rational h other than nought has a
+	lzi_root_pair_sign. A rational h other than zero has a
 	transcendental sine, cosine and cosh, so gamma never equals one, and
 	more terms always separate them; the budget lMostPlaces is the limit.
 	Near the end of asin's or acos's range the interval's function stops
@@ -27714,7 +27714,7 @@ static bool lzi_inverse_decide( CLZNumber* pResult, long lPlaces, long lMostPlac
 		}
 		break;
 
-	default:	// acosh, increasing, at or above nought
+	default:	// acosh, increasing, at or above zero
 		if ( d_q <= 0.0 )
 			l_versus = 1;
 		break;
@@ -27824,9 +27824,9 @@ static bool lzi_inverse_decide( CLZNumber* pResult, long lPlaces, long lMostPlac
 	form at iz turned back, arccsch at i/z, (|z|^2 -+ i conj z). Off the
 	axes no root's argument lies on its cut, and none of these cancels.
 
-	**Widened by half the noughts of the smallest root's argument**, which
+	**Widened by half the zeros of the smallest root's argument**, which
 	a root of it loses, and **by half those of D**, whose division magnifies
-	what is left -- a reciprocal near nought. Each part taken again wider
+	what is left -- a reciprocal near zero. Each part taken again wider
 	in doubt.
 
 	**In a unit the circular four write both parts in it**, and a real part
@@ -27936,7 +27936,7 @@ static long lzi_complex_inverse_general( long lFunction, CLZNumber* pX, CLZNumbe
 		break;
 	}
 
-	// The widening, from doubles: half the noughts of the smaller root's
+	// The widening, from doubles: half the zeros of the smaller root's
 	//	argument and of D...
 	auto	Noughts = [ & ]( double dValue ) -> long
 	{
@@ -28275,9 +28275,9 @@ static long lzi_complex_inverse_general( long lFunction, CLZNumber* pX, CLZNumbe
 	each part correctly rounded, half-even, in places; on a cut, the
 	operand's +0 side, as std::complex answers and Elzed does today; on the
 	real axis inside its domain each is its real function's answer to the
-	character, an exact nought beside it. The circular four write the
+	character, an exact zero beside it. The circular four write the
 	whole complex angle in the host's unit, the hyperbolic four in radians.
-	Nought is a pole of the four reciprocals, the point at infinity,
+	Zero is a pole of the four reciprocals, the point at infinity,
 	kUndefinedResult, as lz_archypersecant( 0 ) answers. A not-a-number, or
 	the point at infinity, answers a not-a-number.
 */
@@ -28392,7 +28392,7 @@ struct SLZLogInversePart
 /*
 	**A part of the four in doubt, decided exactly** -- in radians, where a
 	part can lie a hair from a rational past any retake: arctan z is z and
-	a little near nought, arccot z is 1/z and a little far out, and along
+	a little near zero, arccot z is 1/z and a little far out, and along
 	an axis a small part is its leading term, whose derivative is rational
 	at every rational point -- arctanh(x + i eps) has the imaginary part
 	eps/(1 - x^2) and a little.
@@ -28609,7 +28609,7 @@ static bool lzi_log_inverse_decide( CLZNumber* pResult, long lPlaces, long lMost
 
 	So where the half in doubt is k/16 of a turn exactly, the part lies on
 	the side of it that theta, the angle of (Y, X), lies of k 45 degrees --
-	the sign of Y cos 45k - X sin 45k, the cosine and sine nought or +-1,
+	the sign of Y cos 45k - X sin 45k, the cosine and sine zero or +-1,
 	or both +-1 times sqrt(2)/2, which does not move the sign: exact. A
 	half that is not such a value lies at least 1/32 of a unit from one,
 	which the retake reaches, so it is left to it.
@@ -28878,7 +28878,7 @@ static long lzi_complex_log_inverse_on_axis( long lFunction, CLZNumber* pX, CLZN
 	**In a unit the circular two write both parts in it**, and the angle
 	part is exact where the angle's direction is a multiple of 45
 	degrees, the only rational tangents of a rational part of a turn being
-	nought, one and infinity: at |z| = 1 it is a quarter turn's half, 45
+	zero, one and infinity: at |z| = 1 it is a quarter turn's half, 45
 	degrees, and where 2|x| = |1 - |z|^2| it is 22.5 or 67.5. The
 	logarithm part is never exact: ln of a rational other than one,
 	over pi, is transcendental.
@@ -29102,7 +29102,7 @@ static long lzi_complex_log_inverse_general( long lFunction, CLZNumber* pX, CLZN
 	values, each part correctly rounded, half-even, in places; on a cut,
 	the operand's +0 side, as std::complex answers and Elzed does today; on
 	the real axis inside its domain each is its real function's answer to
-	the character, an exact nought beside it. The circular two write the
+	the character, an exact zero beside it. The circular two write the
 	whole complex angle in the host's unit, the hyperbolic two in radians.
 	arctanh and arccoth of +-1, and arctan and arccot of +-i, are poles,
 	kUndefinedResult, the point at infinity. A not-a-number, or the point
@@ -29232,10 +29232,10 @@ long lzc_divide( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex* 
 	right.Imag()->CheckForZero();
 
 	/*
-		**Over nought, both parts are lz_divide's answer for one over
-		nought** -- the point at infinity, flagged as a division by
-		nought -- or for nought over nought, a not-a-number, where the
-		dividend is nought too. Asked before anything is written: in
+		**Over zero, both parts are lz_divide's answer for one over
+		zero** -- the point at infinity, flagged as a division by
+		zero -- or for zero over zero, a not-a-number, where the
+		dividend is zero too. Asked before anything is written: in
 		place the target is the dividend...
 	*/
 	if ( right.Real()->IsZero() && right.Imag()->IsZero() )

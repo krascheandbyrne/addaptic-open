@@ -47,11 +47,11 @@
 	                   this kind of fault
 	  pole             a refusal, and the right answer. **Empty since
 	                   2026-09-25.** It held coth and csch at +-1e-40,
-	                   a division by a sinh rounded to nought; an
+	                   a division by a sinh rounded to zero; an
 	                   answer under 0.1 that is a quotient now keeps 36
 	                   significant digits, and the two work wider by
 	                   twice their answer's size, so they answer 1e40,
-	                   correctly rounded. Their only pole is nought,
+	                   correctly rounded. Their only pole is zero,
 	                   pinned in AddapticTests with the answers at
 	                   +-1e-45
 
@@ -381,7 +381,7 @@ static int LeadingZeros( const char* szValue )
 		iZeros++;
 	}
 
-	// An integer part that is not itself nought means no zeros are
+	// An integer part that is not itself zero means no zeros are
 	//	being spent at all: 1.0004 starts at its first place...
 	for ( const char* q = szValue; q < pPoint; ++q )
 		if ( (*q >= '1') && (*q <= '9') )
@@ -489,9 +489,9 @@ int main( int argc, char* argv[] )
 				A refusal can be the right answer. A reciprocal of a
 				function that vanishes with its argument -- the
 				cotangent, cosecant and their hyperbolic pair -- meets
-				a divisor of nought once the argument is small enough
+				a divisor of zero once the argument is small enough
 				that the sine underneath rounds away: sin(1e-40) is
-				nought at 36 places, correctly, and so cot(1e-40) is a
+				zero at 36 places, correctly, and so cot(1e-40) is a
 				division by zero and says so. Recorded as the expected
 				outcome, so that answering a plausible number there
 				later is the regression it would be.
@@ -627,7 +627,7 @@ int main( int argc, char* argv[] )
 		if ( bRefused )
 		{
 			// A refusal is right where the divisor underneath has
-			//	rounded to nought, and wrong everywhere else...
+			//	rounded to zero, and wrong everywhere else...
 			if ( pExpected->kind == kSweepPole )
 			{
 				lPassed++;

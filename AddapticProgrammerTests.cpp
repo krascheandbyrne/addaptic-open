@@ -142,7 +142,7 @@ static void TestWorkedExamples()
 		Check( "32767 x 2", Answer( l, &r, f ), "32766 C=1 G=1" );
 	}
 
-	// -3 + 3 in one's complement on four bits is negative nought...
+	// -3 + 3 in one's complement on four bits is negative zero...
 	{
 		In			y( "1100" ), x( "0011" );
 		CLZNumber	r;
@@ -351,7 +351,7 @@ static void TestOpenCases()
 		Check( "RLC n + 2", Answer( l, &r, f ), "ERR 1 C=1 G=0" );
 	}
 
-	// Left-justifying nought...
+	// Left-justifying zero...
 	{
 		In			x( "0" );
 		CLZNumber	shifts;
@@ -361,7 +361,7 @@ static void TestOpenCases()
 		Check( "LJ 0", std::to_string( l ) + " " + Text( &r ) + " " + Text( &shifts ), "0 0 0" );
 	}
 
-	// A count of nought changes nothing, the carry included...
+	// A count of zero changes nothing, the carry included...
 	{
 		In			x( "1001" );
 		LZPFlags	f = { true, false };
@@ -371,7 +371,7 @@ static void TestOpenCases()
 		Check( "shift left by 0", Answer( l, &r, f ), "1001 C=1 G=0" );
 	}
 
-	// Dividing by negative nought...
+	// Dividing by negative zero...
 	{
 		In			y( "0110" ), x( "1111" );
 		LZPFlags	f = { false, false };

@@ -313,7 +313,7 @@ def make_case(rng, fn, n, mode):
 	args = [operand(rng, n, mode) for _ in range(ARITY[fn])]
 	if fn in COUNTED:
 		args.append(count_for(rng, fn, n))
-	# Divisors of nought and of minus one, and double words that do and
+	# Divisors of zero and of minus one, and double words that do and
 	#	do not divide into a word...
 	if fn in ("div", "rem") and rng.random() < 0.15:
 		args[1] = rng.choice([0, mask_of(n), mask_of(n) if mode == "2" else 1])

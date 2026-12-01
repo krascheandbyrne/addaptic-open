@@ -24,7 +24,7 @@
 	  known values     answers worked out once, independently, in Python's
 	                   decimal and fractions -- every value below came from
 	                   there, not from the engine
-	  exact answers    a rate of nought makes most answers exact, and an
+	  exact answers    a rate of zero makes most answers exact, and an
 	                   exact answer is written short
 	  ties             an answer exactly on a half, reached through a
 	                   division that does not end, which every width only
@@ -324,7 +324,7 @@ static void TestTies()
 
 	/*
 		-12.345 exactly at 20 percent, whose discount 5/6 does not end: flows
-		of 12 and 28.8 are worth 10 and 20 at time nought...
+		of 12 and 28.8 are worth 10 and 20 at time zero...
 	*/
 	Flows		flows( { "-42.345", "12", "28.8" } );
 	const char*	npv[] = { "-12.35", "-12.34", "-12.34", "-12.35" };
@@ -457,7 +457,7 @@ static void TestIdentities()
 
 	Check( "rate from its own payment", Tvm( "rate", 10, PT_end, "360", "200000", pmt.c_str(), "0" ), "0.5000000000" );
 
-	// The present value at the rate of return is nought, to within the rate's places...
+	// The present value at the rate of return is zero, to within the rate's places...
 	Flows		flows( { "-1000", "300", "400", "500" }, { 1, 1, 2 } );
 	std::string	irr = Irr( 40, flows );
 	std::string	npv = Npv( 20, irr.c_str(), flows );

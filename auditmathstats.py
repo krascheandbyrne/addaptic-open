@@ -101,7 +101,7 @@ def read(text, base):
 # ---------------------------------------------------------------
 
 def round_parts(F, tail, neg, base, mode):
-	"""F the whole part of |v| b^R; tail -1 nought, 0 below a half, 1 a
+	"""F the whole part of |v| b^R; tail -1 zero, 0 below a half, 1 a
 	half, 2 above. Answers the rounded magnitude in units of the place."""
 	inexact = tail != -1
 	if mode == 0:						# down
@@ -404,7 +404,7 @@ def prob_value(fn, x, prec):
 
 
 def prob_reference(fn, x, base, R, mode):
-	# At nought the answers are exact...
+	# At zero the answers are exact...
 	if x == 0 and fn != "phi":
 		exact = {"erf": Fraction(0), "erfc": Fraction(1), "Phi": Fraction(1, 2), "Q": Fraction(1, 2)}[fn]
 		return [round_fraction(exact, base, R, mode)]

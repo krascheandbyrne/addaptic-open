@@ -35,7 +35,7 @@ namespace
 
 typedef std::vector<uint32_t>	Limbs;
 
-// A whole number with a sign: a value, as the modes read patterns. Nought
+// A whole number with a sign: a value, as the modes read patterns. Zero
 //	is never negative...
 struct Whole
 {
@@ -278,7 +278,7 @@ Limbs lzp_shift_down( const Limbs& a, long lBits )
 }
 
 /*
-	**Long division**, a by b, b not nought: the quotient and remainder.
+	**Long division**, a by b, b not zero: the quotient and remainder.
 	Knuth's Algorithm D (The Art of Computer Programming, vol. 2, 4.3.1),
 	with the divisor normalised so its top limb has its top bit set, which
 	makes each trial quotient digit at most two too large.
@@ -475,7 +475,7 @@ Whole lzp_negated( const Whole& a )
 	return lzp_whole( a.magnitude, !a.negative );
 }
 
-// Truncated division: the quotient toward nought, the remainder with the
+// Truncated division: the quotient toward zero, the remainder with the
 //	dividend's sign...
 void lzp_divide_whole( const Whole& a, const Whole& b, Whole& q, Whole& r )
 {
@@ -491,8 +491,8 @@ bool lzp_signed( LZPWord word )
 	return word.complement != CM_unsigned;
 }
 
-// The value a pattern stands for; one's complement's negative nought is
-//	nought, and said so...
+// The value a pattern stands for; one's complement's negative zero is
+//	zero, and said so...
 Whole lzp_decode( const Limbs& pattern, LZPWord word, bool* negativeZero = nullptr )
 {
 	if ( negativeZero != nullptr )
@@ -580,7 +580,7 @@ bool lzp_unusable( CLZNumber* p )
 	return (p == nullptr) || p->IsInfinity() || p->FlagIsOn( kfQNaN ) || p->FlagIsOn( kfSNaN );
 }
 
-// Bits a digit holds in a base that is a power of two, or nought...
+// Bits a digit holds in a base that is a power of two, or zero...
 long lzp_digit_bits( long lBase )
 {
 	switch ( lBase )
@@ -636,8 +636,8 @@ long lzp_read( CLZNumber* p, Whole& value )
 	return kNoError;
 }
 
-// A pattern of the word: whole, not negative (a negative nought is
-//	nought), and no wider than the word...
+// A pattern of the word: whole, not negative (a negative zero is
+//	zero), and no wider than the word...
 long lzp_read_pattern( CLZNumber* p, LZPWord word, Limbs& pattern )
 {
 	Whole	value;
@@ -708,7 +708,7 @@ void lzp_write_count( long lCount, long lBase, CLZNumber* targetNumber )
 	targetNumber->Assign( lCount );
 }
 
-// No answer: the target nought and flagged, as the engine leaves one...
+// No answer: the target zero and flagged, as the engine leaves one...
 long lzp_refuse( CLZNumber* targetNumber, long lCode )
 {
 	if ( (targetNumber != nullptr) && !targetNumber->IsConstant() && (lCode != kTargetIsConstant) )

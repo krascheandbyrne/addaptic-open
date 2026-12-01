@@ -18,7 +18,7 @@ the engine can be given:
   fv       from the present value, when 1 + i is a ratio of the base's primes,
            so that dividing by (1 + i)^n ends as well
   rate     the future value from a chosen rate (base ten, where a percent ends)
-  npv      the flow at time nought, at such a rate
+  npv      the flow at time zero, at such a rate
   accrued  the coupon, with settlement half way through the period
 
 **Exact references.** Those answers, and the annuity's and the NPV's in the
@@ -201,7 +201,7 @@ def growth(i, n):
 
 
 def annuity(i, n):
-    """((1 + i)^n - 1) / i, exactly: n at a rate of nought."""
+    """((1 + i)^n - 1) / i, exactly: n at a rate of zero."""
     return Fraction(n) if i == 0 else (growth(i, n) - 1) / i
 
 
@@ -310,7 +310,7 @@ def near_npv(rng):
 
 def near_npv_open(rng):
     """NPV on a boundary at a rate whose discount does not end: each flow c (1 + i)^t, worth
-    exactly c at time nought, so the value ends while every term of its sum does not."""
+    exactly c at time zero, so the value ends while every term of its sum does not."""
     base = rng.choice(BASES)
     mode = rng.choice(MODES)
     places = rng.choice([0, 1, 2, 4, 8])
@@ -414,7 +414,7 @@ def random_exact(rng):
         d = 1 / one_plus_i
         flows, t, total = [], 1, Fraction(0)
         for _ in range(rng.randint(1, 4)):
-            cf = terminating(rng, base, 3, 2, 1) or Fraction(1)   # all noughts have every rate
+            cf = terminating(rng, base, 3, 2, 1) or Fraction(1)   # all zeros have every rate
             count = rng.randint(1, 5)
             flows.append((cf, count))
             for _ in range(count):

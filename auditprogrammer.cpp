@@ -29,7 +29,7 @@
 		maskl|maskr <count>
 
 	The answer is OK, the result or results as the engine writes them in
-	the base (value adds 1 or 0 for a negative nought, tb gives 1 or 0),
+	the base (value adds 1 or 0 for a negative zero, tb gives 1 or 0),
 	then the flags coming out; or ERR and the code.
 */
 

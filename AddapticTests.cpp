@@ -1301,7 +1301,7 @@ static void TestPackedDivision()
 		**An exact half on the guard digit.** The remainder is what the
 		sticky digit is made of, and the packed path answers it rather
 		than leaving it in the dividend for a scan. Reported as not
-		nought when it is, an exact quotient whose guard digit is exactly
+		zero when it is, an exact quotient whose guard digit is exactly
 		half rounds away from even -- and only then, since half to even
 		takes an odd digit up anyway, which is why nothing else here
 		noticed a remainder always reported as left over. Found by
@@ -1392,7 +1392,7 @@ static void TestPackedDivision()
 
 	/*
 		**What lzi_divide_op never asks.** It pads the dividend past the
-		divisor before dividing, and never divides by nought, so neither
+		divisor before dividing, and never divides by zero, so neither
 		of these answers is reached through it -- only by calling the
 		kernel directly.
 	*/
@@ -1756,7 +1756,7 @@ static void TestPackedMultiply()
 		these are squares of all the largest digit at those lengths, and
 		the answer is known without multiplying:
 		(b^n - 1)^2 is n - 1 of the largest digit, then b - 2, then n - 1
-		noughts, then a 1. The transform checks them too, and the digit
+		zeros, then a 1. The transform checks them too, and the digit
 		loop is left out: at 3,600 digits it would cost the whole suite
 		again.
 	*/
@@ -1940,7 +1940,7 @@ static void TestRounding()
 		2026-09-30 a quotient's width is set by its value, so a long
 		dividend no longer widens it: the digits are computed to the
 		dividend's places and rounded once at the width. The first is a
-		quotient whose digit past the width is a nought; it trimmed to
+		quotient whose digit past the width is a zero; it trimmed to
 		0.4 until 2026-10-01, and since a short quotient is an exact one
 		it keeps its seven places, 1.2 / 3 being the one that is 0.4.
 		Each expected string was computed in Python's decimal.
@@ -2046,7 +2046,7 @@ static void TestRounding()
 		**Since 2026-09-26 the reciprocal is exact**, and writes what
 		long division writes, character for character: the digits one
 		place past the precision and a sticky digit, rounded by the same
-		code. Bases two and eight here used to lose a trailing nought
+		code. Bases two and eight here used to lose a trailing zero
 		long division keeps -- the same value, spelt shorter. So each
 		answer is now compared with long division's as well.
 	*/
@@ -2651,8 +2651,8 @@ static void TestTranscendentals()
 
 		Through the logarithm it had no answer for a negative -- the
 		logarithm refuses one, and the refusal was discarded, so
-		cbrt(-8) came back as nought with kNoError and a stray
-		not-a-number flag. Nought itself came back flagged for the same
+		cbrt(-8) came back as zero with kNoError and a stray
+		not-a-number flag. Zero itself came back flagged for the same
 		reason. And the round trip through two series cost digits an
 		iteration does not: 27 rooted to 2.999999999999999999999999999
 		999999651.
@@ -2686,7 +2686,7 @@ static void TestTranscendentals()
 	lz_root_3( &a, &result );
 	CheckExact( "cbrt(-27)", &result, "-3" );
 
-	// ...and nought, which must come back clean...
+	// ...and zero, which must come back clean...
 	Set( a, "0" ); result.Clear();
 	lz_root_3( &a, &result );
 	CheckExact( "cbrt(0)", &result, "0" );
@@ -2942,7 +2942,7 @@ static void TestTranscendentals()
 		Far below the band, where the reduction used to give up
 		entirely. Multiplying a small argument up by e rounds it to
 		nothing once it is smaller than the working precision holds,
-		and the loop then compared nought against a tenth for ever:
+		and the loop then compared zero against a tenth for ever:
 		ln(1e-36) answered, ln(1e-37) hung, and lz_root_3 hung with it
 		for any argument that small. Below the band it now inverts
 		instead -- ln(x) = -ln(1/x) -- and lets the reduction that was
@@ -3045,7 +3045,7 @@ static void TestTranscendentals()
 		that is not periodic -- and then raised e to it with
 		lz_raise_e, which takes an integer exponent and then dropped
 		any fraction. So they were right for whole-numbered arguments
-		below 2*pi and nowhere else: sinh(.5) answered nought,
+		below 2*pi and nowhere else: sinh(.5) answered zero,
 		sinh(1.1) answered sinh(1), sinh(10) answered sinh(3). The
 		suite tested them at 1, which is one of the seven values that
 		worked.
@@ -3162,7 +3162,7 @@ static void TestTranscendentals()
 	lz_arctangent( &a, &result );
 	CheckDigits( "arctan(1000000)", &result, kRefAtanMillion, 37 );
 
-	// arctan(0) is a clean nought...
+	// arctan(0) is a clean zero...
 	Set( a, "0" ); result.Clear();
 	lz_arctangent( &a, &result );
 	CheckExact( "arctan(0)", &result, "0" );
@@ -3171,7 +3171,7 @@ static void TestTranscendentals()
 		The arccosine, which is pi/2 less the arcsine and nothing
 		cleverer. Its accuracy falls away as x approaches 1 and that is
 		the representation rather than the algorithm: the answer goes
-		to nought, precision counts places after the radix mark, and a
+		to zero, precision counts places after the radix mark, and a
 		small answer therefore has few significant digits whatever
 		produced it. The half-angle form usually recommended against
 		the cancellation was built and scored, and is never better
@@ -3314,7 +3314,7 @@ static void TestTranscendentals()
 	CheckExact( "arctanh(0)", &result, "0" );
 
 	// The ends do not answer either, though they answer differently
-	//	from the outside: at exactly one the quotient divides by nought
+	//	from the outside: at exactly one the quotient divides by zero
 	//	and the limit is an infinity, which is kUndefinedResult with
 	//	kfInfinity rather than a flat refusal. Pinned in detail among
 	//	the failures that report; this only holds the line that the
@@ -3648,7 +3648,7 @@ static void TestReciprocalTrig()
 	CheckDigits( "csch(-1)", &result, kRefCschMinusOne, 36 );
 
 	/*
-		The arccotangent, arctan(1/x) and pi/2 at nought: range (-pi/2,
+		The arccotangent, arctan(1/x) and pi/2 at zero: range (-pi/2,
 		pi/2], odd, as Elzed answers -- Rich's call, 2026-10-23. Until
 		then it was pi/2 - arctan(x), the continuous convention, range
 		(0, pi), and the two differ only on the negatives.
@@ -3772,7 +3772,7 @@ static void TestReciprocalTrig()
 	Set( a, ".00001" ); result.Clear(); lz_archypersecant( &a, &result );
 	CheckDigits( "arcsech(.00001)", &result, kRefAsechHundredThousandth, 38 );
 
-	// The top of the domain, where the answer is nought exactly...
+	// The top of the domain, where the answer is zero exactly...
 	Set( a, "1" );   result.Clear(); lz_archypersecant( &a, &result );
 	CheckExact( "arcsech(1)", &result, "0" );
 
@@ -3866,7 +3866,7 @@ static void TestReciprocalTrig()
 	lz_subtract( &x, &y, &result );
 	CheckDigits( "coth(1)^2 - csch(1)^2", &result, "1", 36 );
 
-	// arctan(x) + arccot(x) = pi/2 for x past nought...
+	// arctan(x) + arccot(x) = pi/2 for x past zero...
 	Set( a, "2" );
 	x.Clear(); y.Clear(); result.Clear();
 	lz_arctangent( &a, &x );
@@ -3963,7 +3963,7 @@ static void TestReciprocalTrig()
 		{ "arcsech(-1)", "-1", lz_archypersecant,    kFailed,          kfQNaN },
 		{ "arcsech(2)",  "2",  lz_archypersecant,    kFailed,          kfQNaN },
 
-		// The hyperbolic arccosecant, defined everywhere but nought...
+		// The hyperbolic arccosecant, defined everywhere but zero...
 		{ "arccsch(0)",  "0",  lz_archypercosecant,  kUndefinedResult, kfInfinity },
 	};
 
@@ -3986,8 +3986,8 @@ static void TestReciprocalTrig()
 	/*
 		An infinity or a not-a-number going in comes out as a
 		not-a-number from all twelve. Six of them have a finite limit
-		at an infinity -- sech and csch are nought there, arcsec is
-		pi/2, arccsc and both inverse hyperbolic reciprocals are nought
+		at an infinity -- sech and csch are zero there, arcsec is
+		pi/2, arccsc and both inverse hyperbolic reciprocals are zero
 		-- but this engine's unary propagation offers only carry the
 		infinity or refuse, and a finite limit is neither. They refuse
 		rather than invent a number for an argument that has none.
@@ -4607,7 +4607,7 @@ static void TestNumberBases()
 		This is what carried the fault furthest, because the engine
 		builds its own constants that way: lz_log_e does Assign( 2L ),
 		so the logarithm of a base-two value hung before the text was
-		validated and answered nought after it. Nothing tested a
+		validated and answered zero after it. Nothing tested a
 		transcendental outside base ten, so nothing noticed.
 	*/
 
@@ -4641,7 +4641,7 @@ static void TestNumberBases()
 		CLZNumber a;
 		a.SetBase( 2, true );
 		CheckTrue( "base 2 holds Assign( 2.0 )", a.Assign( 2.0 ) == kNoError, "" );
-		// the conversion trims the fractional noughts "%f" wrote...
+		// the conversion trims the fractional zeros "%f" wrote...
 		CheckRendering( "base 2 holds Assign( 2.0 )", &a, "10" );
 	}
 
@@ -5185,7 +5185,7 @@ static void TestQuietFailures()
 		/*
 			The factorial here is the product loop, defined on the
 			non-negative integers. Everything else used to spin
-			forever counting away from a nought it would never reach:
+			forever counting away from a zero it would never reach:
 			-3 counted down past it, 2.5 stepped over it.
 		*/
 		{ "(-3)! has no answer",    "-3",   nullptr, '!', kFailed, kfQNaN },
@@ -5195,7 +5195,7 @@ static void TestQuietFailures()
 		/*
 			lz_root_n had no guards at all and dropped every return
 			code: a negative went into lz_log_e, which refuses it, and
-			the refusal's nought came back out as the answer. The cube
+			the refusal's zero came back out as the answer. The cube
 			root of -8 was 0 reported as success.
 		*/
 		{ "even root of a negative", "-8", "2",   'N', kFailed, kfQNaN },
@@ -5259,7 +5259,7 @@ static void TestQuietFailures()
 	/*
 		An odd root of a negative is real and has to come back, which
 		is the other half of the lz_root_n fix. lz_root_3 always got
-		these right; lz_root_n answered nought for every one of them.
+		these right; lz_root_n answered zero for every one of them.
 	*/
 
 	Banner( "Odd roots of negatives" );
@@ -5284,7 +5284,7 @@ static void TestQuietFailures()
 		CheckDigits( szLabel, &result, theOdd.szExpect, 35 );
 	}
 
-	// Nought still roots to nought for a positive order...
+	// Zero still roots to zero for a positive order...
 	{
 		CLZNumber a, n, result;
 		Set( a, "0" ); Set( n, "3" );
@@ -5392,7 +5392,7 @@ static void TestQuietFailures()
 
 	/*
 		Base prefixes, the other half of Elzed's entry convention. The
-		leading character is always a nought and the identifier always
+		leading character is always a zero and the identifier always
 		lower case; a prefix takes the value's base with it, so after
 		Assign("0x15") the number is a base-sixteen one holding
 		fifteen sixteen.
@@ -5461,7 +5461,7 @@ static void TestQuietFailures()
 		The identifier is lower case, and that is what keeps a prefix
 		apart from an exponent: a lower-case x at the front is
 		hexadecimal, an upper-case one anywhere is an exponent mark.
-		"0X15" is nought times ten to the fifteenth, which is nought.
+		"0X15" is zero times ten to the fifteenth, which is zero.
 	*/
 
 	{
@@ -5621,10 +5621,10 @@ static void TestQuietFailures()
 	}
 
 	/*
-		Nought written with more than one digit used to render as the
+		Zero written with more than one digit used to render as the
 		empty string -- every digit suppressed as a leading zero and
 		nothing left. Only reachable through text, which is why it
-		lasted; expanding 0e10 into eleven noughts is what found it.
+		lasted; expanding 0e10 into eleven zeros is what found it.
 	*/
 
 	/*
@@ -5780,7 +5780,7 @@ static void TestFlagPropagation()
 		infinity would lead to different answers. They do not for the
 		hyperbolic sine and cosine or the cube root, which are
 		infinite either way. They do for the exponential -- e to the
-		minus infinity is nought, not infinity -- and for the
+		minus infinity is zero, not infinity -- and for the
 		hyperbolic tangent, which is plus or minus one, and those give
 		a not-a-number instead of choosing.
 	*/
@@ -5924,10 +5924,10 @@ static void TestFlagPropagation()
 		Raising to a power keeps more than the rest, because the
 		exponent's sign is readable even when the infinity's is not:
 		an infinity to a positive power is infinite whichever sign it
-		had, to a negative power is nought, and to the nought power is
+		had, to a negative power is zero, and to the zero power is
 		one. An infinite exponent is the other way about and has no
 		answer -- two to the plus infinity is infinite and to the
-		minus infinity is nought.
+		minus infinity is zero.
 
 		Quantizing has none of that. It sets one value's exponent from
 		another's, and neither an infinity nor a NaN has one.
@@ -6006,7 +6006,7 @@ static void TestFlagPropagation()
 		The engine divides by zero itself as a matter of course, and
 		before anything propagated that went unnoticed. lz_root_2
 		divides by its running estimate, which starts at zero for a
-		zero argument, so the square root of nought came back correct
+		zero argument, so the square root of zero came back correct
 		and flagged not-a-number. Ordinary answers must stay clean.
 	*/
 
@@ -6239,7 +6239,7 @@ static void TestRaising()
 //	their own way and agreed at none of them until 2026-09-26: a
 //	negative base to a fraction was a flagged not-a-number reporting
 //	success, a refusal, or a truncated exponent -- (-8)^0.5 was 1 from
-//	lz_raise_n; nought to a negative power was infinite reporting
+//	lz_raise_n; zero to a negative power was infinite reporting
 //	success, or refused; and lz_exp_n refused every negative and zero
 //	base, (-8)^3 and 0^2 among them. lz_raise_e and lz_raise_n dropped
 //	a fraction and reported success, so 2^2.5 was 4 and e^2.5 was e^2.
@@ -6416,7 +6416,7 @@ static void TestPowerEdges()
 									(::strcmp( szExponent, "inf" ) == 0) || (::strcmp( szExponent, "nan" ) == 0);
 				bool	b_whole = b_carried || y.IsInteger();
 
-				// A flagged answer is a flagged nought, and lz_compare rightly
+				// A flagged answer is a flagged zero, and lz_compare rightly
 				//	calls it unordered, so values are compared only unflagged...
 				auto Same = [&]( int i, int j ) -> bool
 				{
@@ -6554,7 +6554,7 @@ static void TestRendering()
 
 	/*
 		A value with nothing above the radix mark still shows the
-		nought in front of it. Every digit up there was suppressed as a
+		zero in front of it. Every digit up there was suppressed as a
 		leading zero, which is right for the ones further up and wrong
 		for the one against the mark.
 
@@ -6635,7 +6635,7 @@ static void TestDisplay()
 		//	shown is not what is held...
 		{ "2.3456",    2, "2.35",         "2.35E0",     "2.35E0"    },
 
-		// A value with no integer part gets the nought in front of the
+		// A value with no integer part gets the zero in front of the
 		//	mark that GetStringRep leaves off...
 		{ "0.5",       2, "0.50",         "5.00E-1",    "500E-3"    },
 		{ "-0.5",      2, "-0.50",        "-5.00E-1",   "-500E-3"   },
@@ -6644,7 +6644,7 @@ static void TestDisplay()
 		{ "1",         4, "1.0000",       "1.0000E0",   "1.0000E0"  },
 		{ "12345",     2, "12345.00",     "1.23E4",     "12.3E3"    },
 
-		// Nought, which has no leading digit to measure from...
+		// Zero, which has no leading digit to measure from...
 		{ "0",         2, "0.00",         "0.00E0",     "0.00E0"    },
 		{ "0",         0, "0",            "0E0",        "0E0"       },
 
@@ -6705,7 +6705,7 @@ static void TestDisplay()
 		figures where the grouping allows and more where it does not:
 		one significant digit of 123456 still has to fill three places
 		in front of the mark before the exponent can be a multiple of
-		three. The figures beyond the first are noughts, and say so.
+		three. The figures beyond the first are zeros, and say so.
 	*/
 
 	Banner( "The engineering group" );
@@ -6920,7 +6920,7 @@ static void TestGamma()
 		normalises to 24 and passes -- a mutation disabling the
 		shortcut altogether was caught by nothing until these became
 		CheckRendering. The same normalising blindness hid the
-		multi-digit nought for as long as it existed.
+		multi-digit zero for as long as it existed.
 
 		gamma(20) is in the list because it is where the series stops
 		being merely untidy and starts being wrong: it ends ...004
@@ -6946,7 +6946,7 @@ static void TestGamma()
 	}
 
 	/*
-		The poles, at nought and every negative whole number. Not the
+		The poles, at zero and every negative whole number. Not the
 		usual "outside the domain": gamma runs to plus infinity on one
 		side of each and minus infinity on the other, so there is no
 		answer at all, not even an infinity with a sign.
@@ -6995,7 +6995,7 @@ static void TestGamma()
 
 	/*
 		The logarithm on its own, which is what a caller wants for an
-		argument whose gamma would be enormous. Refused at nought and
+		argument whose gamma would be enormous. Refused at zero and
 		below rather than answering ln|Gamma|: gamma alternates sign
 		there, so a real logarithm of it does not exist, and the
 		absolute value is a different function.
@@ -7303,8 +7303,8 @@ static void TestMeans()
 		to guard -- the obvious test for each trap tests nothing.
 
 		The geometric mean of 1e-21 and 4e-21 is 2e-21. Multiplied
-		directly the product is 4e-42, nought at 36 places, and the
-		mean came back nought.
+		directly the product is 4e-42, zero at 36 places, and the
+		mean came back zero.
 
 		The harmonic mean of 1e40 and 3e40 looks like the same trap and
 		is not: division answers wider than it is asked, so no
@@ -7431,8 +7431,8 @@ static void TestMeans()
 	/*
 		The domain. A negative is refused by the geometric and harmonic
 		means -- even a list of identical negatives, which the identical
-		values shortcut would otherwise have answered -- and a nought
-		makes either of them nought.
+		values shortcut would otherwise have answered -- and a zero
+		makes either of them zero.
 	*/
 
 	{
@@ -7468,9 +7468,9 @@ static void TestMeans()
 		CheckRendering( "hmean with a nought", &result, "0" );
 
 		/*
-			**Nought, and cleanly.** Without its own branch the harmonic
-			mean still answers nought -- one over nought is infinite, and
-			n over an infinite sum is nought -- but it gets there by a
+			**Zero, and cleanly.** Without its own branch the harmonic
+			mean still answers zero -- one over zero is infinite, and
+			n over an infinite sum is zero -- but it gets there by a
 			division by zero, and comes back with kDivideByZero and the
 			flag set. The rendering alone could not tell the two apart,
 			and a mutation removing the branch passed until this check
@@ -7484,7 +7484,7 @@ static void TestMeans()
 
 	/*
 		An infinity or a not-a-number makes each of them a not-a-number:
-		the engine holds an infinity as nought with a flag, often with
+		the engine holds an infinity as zero with a flag, often with
 		no sign, and all three need one.
 	*/
 
@@ -7593,8 +7593,8 @@ static void TestAgm()
 		{ "agm(2, 1)", "2", "1", "1.456791031046906869186432383265081975" },
 
 		/*
-			**The first product underflowed.** 1e-40 * 1 is nought at 36
-			places, so the geometric mean stayed nought and the answer
+			**The first product underflowed.** 1e-40 * 1 is zero at 36
+			places, so the geometric mean stayed zero and the answer
 			was the arithmetic mean halved sixteen times: 3.05e-5 for
 			0.0168. The next three are the same trap at other sizes.
 		*/
@@ -7688,9 +7688,9 @@ static void TestAgm()
 
 	/*
 		Exact answers. The AGM of identical values is that value, and a
-		nought anywhere makes it nought -- which it did not: agm(0, 5)
+		zero anywhere makes it zero -- which it did not: agm(0, 5)
 		answered 5 / 2^15, the arithmetic mean halving on a geometric
-		one stuck at nought until the sixteen cycles ran out.
+		one stuck at zero until the sixteen cycles ran out.
 	*/
 
 	{
@@ -7713,7 +7713,7 @@ static void TestAgm()
 	/*
 		**A negative is refused**, as MPFR refuses it -- including two
 		identical negatives, which the identical values shortcut would
-		otherwise have answered. It used to answer nought with a
+		otherwise have answered. It used to answer zero with a
 		not-a-number flag and kNoError: the square root failed, and
 		nothing passed its code on.
 	*/
@@ -7932,7 +7932,7 @@ static void TestWorkInOperandBase()
 	/*
 		lz_raise_e takes a whole exponent and refuses a fraction, and
 		every argument above is one. It was measured here at their
-		truncations -- nought, one, three, twelve and minus three --
+		truncations -- zero, one, three, twelve and minus three --
 		until it began refusing on 2026-09-26, and its four rows then
 		went on passing with nothing measured, both sides refusing
 		alike. So it has whole arguments of its own, one for each, and
@@ -8173,8 +8173,8 @@ static void TestWorkInOperandBase()
 		/*
 			Base two sees only forty binary places at the first take, so
 			near pi/2 and pi to twenty digits its cosine and sine read
-			nought: tan, sec and csc refused, and tan and cot answered
-			nought, until lzi_widen_until_seen. Base two alone caught
+			zero: tan, sec and csc refused, and tan and cot answered
+			zero, until lzi_widen_until_seen. Base two alone caught
 			that.
 		*/
 		const long	quotientBases[] = { 16, 12, 7, 2 };
@@ -8440,7 +8440,7 @@ static void TestAnswerWidth()
 
 	/*
 		Every one-operand function, in bases ten and sixteen: the places
-		an answer is written with may not pass the rule, the noughts
+		an answer is written with may not pass the rule, the zeros
 		after the point counted in the answer's own base. It needs no
 		reference. The eight quotient functions broke it 133 times on
 		these arguments before; no other function ever did.
@@ -8544,7 +8544,7 @@ static void TestAnswerWidth()
 		And the values, correctly rounded under the rule. References are
 		Python's Decimal at 250 digits, rounded half-even at 36 places,
 		or at 36 significant digits below 0.1. The last is csch where
-		sinh by itself has run out of places and is nought; csch works
+		sinh by itself has run out of places and is zero; csch works
 		wider by its answer's size, and answers.
 	*/
 
@@ -8572,7 +8572,7 @@ static void TestAnswerWidth()
 		csch and coth work wider by twice their answer's size below one,
 		so the sine they divide by never runs out of places, however
 		small the argument -- see lzi_small_divisor_widening. Their only
-		pole is nought itself, pinned with the other reciprocal poles.
+		pole is zero itself, pinned with the other reciprocal poles.
 		These refused as divisions by zero until 2026-09-25; the answers
 		are Python's, correctly rounded at 36 places.
 	*/
@@ -8599,10 +8599,10 @@ static void TestAnswerWidth()
 
 	/*
 		The circular pair, the same way, and near pi as well as near
-		nought: the circular sine is small near every multiple of pi, so
+		zero: the circular sine is small near every multiple of pi, so
 		the cosecant and cotangent read how small off the sine itself
 		and take it again wider -- see lz_cosecant. The rows near pi
-		fail with that second sine taken out; the rows near nought
+		fail with that second sine taken out; the rows near zero
 		failed without the argument's widening until 2026-09-26, when
 		lzi_widen_until_seen came to cover them and the widening became
 		speed alone. cot(3.1415926535897932), whose sine is 4e-17, was
@@ -8646,7 +8646,7 @@ static void TestAnswerWidth()
 		as 16 digits right. See lz_tangent. Every one of these was wrong
 		before. gensweep's Decimal at 260 digits, rounded half-even
 		under the rule; tan(1e-40) is compared by value, the engine
-		writing it without its trailing noughts.
+		writing it without its trailing zeros.
 	*/
 
 	{
@@ -8684,7 +8684,7 @@ static void TestAnswerWidth()
 
 		/*
 			pi/2 to 49 places is 4.7e-50 short of pi/2, and its cosine
-			read nought at forty places, so tan refused it as a pole
+			read zero at forty places, so tan refused it as a pole
 			until 2026-09-26 -- and TestQuietFailures pinned that. Its
 			cosine is seen now. It carried what 2*pi's 120 places left
 			for it, 71 digits of the 86 a correct 36th place wants, until
@@ -8700,7 +8700,7 @@ static void TestAnswerWidth()
 }
 
 /////////////////////////////////////////////////////////////////
-//	Every refusal answers. A function that refuses writes a nought
+//	Every refusal answers. A function that refuses writes a zero
 //	flagged not-a-number or infinite into its target -- in place, into
 //	its operand -- so a caller that ignores the code still cannot take
 //	the refusal for an answer. lz_arcsine alone returned kFailed and
@@ -8905,7 +8905,7 @@ static void TestRoundingModes()
 		through its sticky digit -- so each answer is the exact value
 		rounded that way. The expectations are Python's Decimal on the
 		exact fraction, at the width the engine answers to. 11/16 and
-		13/16 at one place leave an exact half, the sticky digit nought,
+		13/16 at one place leave an exact half, the sticky digit zero,
 		for the half modes to break.
 	*/
 
@@ -9052,7 +9052,7 @@ static void TestRoundingModes()
 
 	/*
 		**Every kind of operation leaves its target's settings as it found
-		them**: the four plain ones, a division by nought, a function
+		them**: the four plain ones, a division by zero, a function
 		and one refusing, the compound operations and the three means,
 		and a not-a-number carried through division and multiplication.
 		Each used to hand back its temporary's half-even and digit.
@@ -9489,7 +9489,7 @@ static void TestTargetAtTheUnits()
 /////////////////////////////////////////////////////////////////
 //	A short answer is an exact one. Since 2026-10-01 an answer written
 //	with fewer places than its width ended there, and one that did not
-//	end is written out to its width, trailing noughts and all. Until
+//	end is written out to its width, trailing zeros and all. Until
 //	then the spelling followed the path the answer took: sin(1e-42) was
 //	0 and arcsin(1e-42) 0.000...0, exp(1e-42) was 1, and a quotient a
 //	hair from 22.5 was 22.5. See lzi_write_to_width.
@@ -9504,7 +9504,7 @@ static void TestShortMeansExact()
 
 	// The places an answer is written with, and its width: the precision,
 	//	or for a small answer of a function ending in a quotient the
-	//	precision plus its noughts...
+	//	precision plus its zeros...
 	auto Places = []( CLZNumber& theAnswer ) -> long
 	{
 		return theAnswer.m_lRadix;
@@ -9770,7 +9770,7 @@ static void TestShortMeansExact()
 /////////////////////////////////////////////////////////////////
 //	A root under the working width. Until 2026-10-02 the square root of
 //	anything below about 1e-83 answered 0 flagged infinite and divided by
-//	zero, with no error: its iterate rounded to nought at the working
+//	zero, with no error: its iterate rounded to zero at the working
 //	width, and the next pass divided by it. arcsin and arccos near one,
 //	which take the root of 1 - x^2, answered 0 flagged not-a-number --
 //	arcsin(1 - 1e-100) in place of pi/2 -- and arccosh near one carried
@@ -9783,7 +9783,7 @@ static void TestRootUnderTheWidth()
 
 	typedef long (*Unary)( CLZNumber*, CLZNumber* );
 
-	// No infinity, no not-a-number, no division by nought: what a string
+	// No infinity, no not-a-number, no division by zero: what a string
 	//	comparison cannot see, and the whole of the fault for half these...
 	auto Clean = []( CLZNumber& theAnswer ) -> bool
 	{
@@ -9792,7 +9792,7 @@ static void TestRootUnderTheWidth()
 
 	/*
 		Each value from Python, correctly rounded at 36 places, and each
-		required unflagged. The square roots are rounded noughts, written
+		required unflagged. The square roots are rounded zeros, written
 		out, from the last that worked (1e-83) on; pi/2 and pi are what
 		arcsin and arccos answer a hair inside one either way, in base
 		ten and base seven.
@@ -9835,7 +9835,7 @@ static void TestRootUnderTheWidth()
 	}
 
 	/*
-		**Every root under half a place is a clean nought**, needing no
+		**Every root under half a place is a clean zero**, needing no
 		reference: b^-k for k from 75 to 400 in bases 2, 7, 10 and 16,
 		where the root is b^-k/2, under half of the 36th place.
 	*/
@@ -10009,7 +10009,7 @@ static void TestRootsDecided()
 	const char*		kDigitChars = "0123456789ABCDEF";
 	unsigned long long	l_seed = 20261002;
 
-	// A digit from a fixed generator, nought allowed or not...
+	// A digit from a fixed generator, zero allowed or not...
 	auto Digit = [ & ]( long lBase, bool bNought ) -> char
 	{
 		l_seed = (l_seed * 6364136223846793005ULL) + 1442695040888963407ULL;
@@ -10036,9 +10036,9 @@ static void TestRootsDecided()
 	/*
 		A kept value y with its places: the places the root rounds at,
 		which for the square root are W after the point however small
-		the answer, and for the cube root W after its leading noughts,
+		the answer, and for the cube root W after its leading zeros,
 		by the rule for a quotient. iMag is the integer digits past the
-		first, or less than nought for that many noughts after the point.
+		first, or less than zero for that many zeros after the point.
 	*/
 
 	auto Kept = [ & ]( long lBase, int iPower, long lPlaces, int iMag, long* plRound ) -> std::string
@@ -10081,9 +10081,9 @@ static void TestRootsDecided()
 		it. An odd base has no finite half, so its half is the middle
 		digit twenty-four times over, short of it by far less than the
 		unit. Answers a dozen digits long, a few digits, and a dozen
-		noughts after the point: the cube root decides against its
+		zeros after the point: the cube root decides against its
 		operand scaled back from the band, at places that grow with the
-		noughts.
+		zeros.
 	*/
 
 	for ( int iPower = 2; iPower <= 3; iPower++ )
@@ -10565,7 +10565,7 @@ static const SReciprocalPin kReciprocalNearHalf[] = {
 };
 
 // Small answers, a tenth to a hundred-millionth, rounded at 36 places plus
-// their noughts and built by inverting a target a hair past a half there.
+// their zeros and built by inverting a target a hair past a half there.
 // 8 HEAD's engine got wrong.
 static const SReciprocalPin kReciprocalSmall[] = {
 	{ 10, 36, "27436.535579999694143103187710080350554866",
@@ -11021,7 +11021,7 @@ static const SQuotientPin kQuotientNearPole[] = {
 };
 
 // Small answers a hair from a half, a hundredth to a ten-thousandth of the
-// base, rounded at 36 places plus their noughts: 24 HEAD's engine got wrong.
+// base, rounded at 36 places plus their zeros: 24 HEAD's engine got wrong.
 static const SQuotientPin kQuotientSmall[] = {
 	{ "tangent", 10, "-0.056362335588513673947232591797095358",
 	  "-0.0564220938425938189810791116390067392" },
@@ -12779,7 +12779,7 @@ static void TestLogInItsBase()
 	/*
 		And the spelling it always had. Worked wider, a quotient landing
 		exactly on a whole number came back bare -- "2" for log10(100),
-		beside log10(1000)'s full noughts.
+		beside log10(1000)'s full zeros.
 	*/
 
 	struct { const char* szArgument; const char* szSpelling; } spellings[] =
@@ -13560,7 +13560,7 @@ static void TestLogFarFromOne()
 	/*
 		Arguments the division route would take seconds over, against
 		references scored in Python's Decimal and correctly rounded: a
-		ten-thousand-digit number and a five-thousand-nought fraction at
+		ten-thousand-digit number and a five-thousand-zero fraction at
 		the default, a hex one at 250 places, where ln 16 is computed and
 		the mantissa goes to Newton, and bases seven and twelve.
 	*/
@@ -13650,7 +13650,7 @@ static void TestLogBaseWide()
 }
 
 /////////////////////////////////////////////////////////////////
-//	Gamma below nought. The reflection widened for nothing its answer
+//	Gamma below zero. The reflection widened for nothing its answer
 //	needed.
 /////////////////////////////////////////////////////////////////
 
@@ -13661,12 +13661,12 @@ static void TestGammaBelowNought()
 	/*
 		pi / ( sin(pi z) Gamma(1 - z) ), worked at the guard's width
 		whatever the answer's size, however small the sine, however
-		large z. Near nought and near every pole all three bite: 64 of
+		large z. Near zero and near every pole all three bite: 64 of
 		179 arguments missed at the default in base ten, gamma(-2e-20) by
 		2e30 units where gamma(2e-20) was right, and 105 of 400 random
 		ones. Each row missed on the old engine, from a unit to 2e31, and
 		each is this engine's answer scored against Python's Decimal and
-		correctly rounded: near nought and near poles, at 36, 60 and 100
+		correctly rounded: near zero and near poles, at 36, 60 and 100
 		places, in bases two, three, seven, ten, twelve and sixteen.
 		gamma(-0.00001) was the audit's last case short of its size.
 	*/
@@ -13723,7 +13723,7 @@ static void TestGammaBelowNought()
 
 /*
 	**An answer too large to hold is refused, and one too small to show
-	is nought, before any of it is worked out**. Every case at the
+	is zero, before any of it is worked out**. Every case at the
 	default limit below hung
 	until 2026-10-11, so each is also a test that it returns at all.
 
@@ -13780,9 +13780,9 @@ static const SLimitCase	kLimitCases[] =
 	// Past what a double holds, so sized as infinite...
 	{ "exp_e", "1E400", nullptr, kLimitRefusedLarge, nullptr },
 	{ "power", "1.2345", "-1E400", kLimitSpelled, "ZERO" },
-	// 5.45E-37, which rounds up to the last place: nought takes a margin...
+	// 5.45E-37, which rounds up to the last place: zero takes a margin...
 	{ "exp_e", "-83.5", nullptr, kLimitSpelled, "0.000000000000000000000000000000000001" },
-	// Near a pole, sin(pi x) is small and the answer is not nought: the
+	// Near a pole, sin(pi x) is small and the answer is not zero: the
 	//	bound has to allow for it...
 	{ "gamma", "-35.0000000001", nullptr, kLimitSpelled, "0.000000000000000000000000000000967759" },
 };
@@ -13894,7 +13894,7 @@ static void TestAnswerLimit()
 
 	// The lowered limit first, so that a check taken out fails before the
 	//	cases at the default can hang. The setter answers the previous
-	//	limit, and nought puts back the default...
+	//	limit, and zero puts back the default...
 	long	l_was = lzu_set_answer_limit( 1000 );
 	size_t	n_boundary = sizeof( kLimitBoundary ) / sizeof( kLimitBoundary[ 0 ] );
 	long	l_wrong = LimitCheck( kLimitBoundary, n_boundary, &s_first );
@@ -13927,7 +13927,7 @@ static void TestAnswerLimit()
 }
 
 /*
-	**combinations on the whole numbers, k at most n, nought past n** --
+	**combinations on the whole numbers, k at most n, zero past n** --
 	Rich's call, 2026-10-11. It used to divide three factorials and check
 	none of them, so k past n, a fraction or a negative came back a
 	not-a-number reported as success, and a large n either never answered
@@ -14090,7 +14090,7 @@ static void TestCombinationsWhole()
 
 /*
 	**permutations on combinations' terms** -- 2026-10-19: whole numbers,
-	k at most n, nought past n, a fraction or a negative refused. Every
+	k at most n, zero past n, a fraction or a negative refused. Every
 	reference comes from Python's math.perm, checked a second way as
 	n!/(n - k)!. P(n, n) is set against factorial, and P(n, k) against
 	C(n, k) k! across combinations' two paths -- C(9151, 100) and
@@ -14101,8 +14101,8 @@ static void TestCombinationsWhole()
 	3999.97 places: under a limit of 4,000 it must answer, and Stirling's
 	leading terms alone, reading ln Gamma(1) as -0.08, refused it.
 
-	P(5, 1E19) and P(12, 1E30) are nought at once. Without the test for k
-	past n the product would pass through nought and answer it anyway --
+	P(5, 1E19) and P(12, 1E30) are zero at once. Without the test for k
+	past n the product would pass through zero and answer it anyway --
 	so no smaller k can tell -- but only after counting the estimate's
 	shift up from about -1E19 by ones, which never ends.
 */
@@ -14301,7 +14301,7 @@ static void TestPermutationsWhole()
 	a CLZComplex and lzc_ functions; and stage 1 the operations correctly
 	rounded from exact intermediates. Every reference is generated with
 	Python's Fraction, the census's own rounding and spelling, never
-	typed. With both imaginary parts nought every answer must be the real
+	typed. With both imaginary parts zero every answer must be the real
 	operation's to the character, flags included, in five bases and four
 	modes; the four plain operations round each part in its own mode, and
 	the square and the modulus as functions, whatever the modes.
@@ -14447,7 +14447,7 @@ static void TestComplexExact()
 		CheckTrue( "(3+4i)/(1+2i), (1+i)/(1-i), |3+4i|, |1.5+2.25i|, |-7.5i|", b_ok, b_ok ? "" : "an answer not as Fraction gives it" );
 	}
 
-	// With both imaginary parts nought, the real operation's answer to the
+	// With both imaginary parts zero, the real operation's answer to the
 	//	character, its flags and base included, in five bases and four modes...
 	{
 		typedef long (*RealBinary)( CLZNumber*, CLZNumber*, CLZNumber* );
@@ -14946,7 +14946,7 @@ static void TestArcTangent2()
 
 	glWorkingPrecision = 36;
 
-	// The origin and the positive real axis answer an exact, short nought,
+	// The origin and the positive real axis answer an exact, short zero,
 	//	as lz_arctangent( 0 ) does...
 	{
 		CLZNumber	y;
@@ -15000,7 +15000,7 @@ static void TestArcTangent2()
 	}
 
 	// A not-a-number or an infinity in either answers a not-a-number, the
-	//	division by nought travelling with it; a missing operand is refused...
+	//	division by zero travelling with it; a missing operand is refused...
 	{
 		CLZNumber	y;
 		CLZNumber	x;
@@ -15079,7 +15079,7 @@ static void TestArcTangent2()
 
 		nought.Assign( 0L );
 
-		// ...nought for nought...
+		// ...zero for zero...
 		SetComplex( z, 7, "0", "0" );
 		CLZNumber	zeroArg;
 
@@ -15860,7 +15860,7 @@ static void TestSineCosinePairs()
 				   (l_wrong == 0) && (l_handedOn > 0), szDetail );
 	}
 
-	// A not-a-number, an infinity, nought, and either target the operand...
+	// A not-a-number, an infinity, zero, and either target the operand...
 	{
 		long	l_wrong = 0;
 
@@ -16189,7 +16189,7 @@ static void TestPolar()
 	glWorkingPrecision = 36;
 
 	// A not-a-number in either, an infinite angle, an infinite modulus, and
-	//	nought...
+	//	zero...
 	{
 		CLZNumber	r;
 		CLZNumber	angle;
@@ -16515,7 +16515,7 @@ static void TestComplexLogExpRoot()
 	}
 
 	// On the real axis each answers as the real function, to the character,
-	//	an exact nought beside; on the imaginary axis the exponential is
+	//	an exact zero beside; on the imaginary axis the exponential is
 	//	lz_sine_cosine's, in radians though degrees are set...
 	{
 		std::uint64_t	u_state = 2210;
@@ -16544,20 +16544,20 @@ static void TestComplexLogExpRoot()
 			magnitude.Assign( &v );
 			magnitude.m_lSign = kPositive;
 
-			// ln |a| beside nought or pi...
+			// ln |a| beside zero or pi...
 			z.m_real.Assign( &magnitude );
 			z.m_imag.Assign( &nought );
 			long	l_got = lzc_log_e( &z, &t );
 			long	l_want = lz_log_e( &magnitude, &want );
 			l_wrong += (SameInEveryRespect( &t.m_real, l_got, &want, l_want ) && SpelledAs( &t.m_imag, "0" )) ? 0 : 1;
 
-			// e^x beside nought...
+			// e^x beside zero...
 			z.m_real.Assign( &v );
 			l_got = lzc_exp_e( &z, &t );
 			l_want = lz_exp_e( &v, &want );
 			l_wrong += (SameInEveryRespect( &t.m_real, l_got, &want, l_want ) && SpelledAs( &t.m_imag, "0" )) ? 0 : 1;
 
-			// sqrt a beside nought, or nought beside sqrt -a...
+			// sqrt a beside zero, or zero beside sqrt -a...
 			l_got = lzc_root_2( &z, &t );
 			l_want = lz_root_2( &magnitude, &want );
 			l_wrong += (SameInEveryRespect( v.IsNegative() ? &t.m_imag : &t.m_real, l_got, &want, l_want ) &&
@@ -16610,7 +16610,7 @@ static void TestComplexLogExpRoot()
 		CheckTrue( "radians whatever the unit", l_wrong == 0, szDetail );
 	}
 
-	// Nought, a not-a-number, the point at infinity, too large and too small,
+	// Zero, a not-a-number, the point at infinity, too large and too small,
 	//	and two bases in one value...
 	{
 		CLZComplex	z;
@@ -17046,7 +17046,7 @@ static void TestComplexTrig()
 	}
 
 	// On the real axis each is the real function's to the character, in the
-	//	host's unit for the circular six, an exact nought beside; on the
+	//	host's unit for the circular six, an exact zero beside; on the
 	//	imaginary axis in radians one of the other family's. A real function
 	//	refused as infinite -- sinh past the limit, a pole -- is the point at
 	//	infinity, with its code...
@@ -17258,11 +17258,11 @@ static void TestComplexTrig()
 	principal value, the axis products by the build without the
 	two-irrationals proof, the logs by the build that never proves one
 	exact, the steered by the build without a retake, the log host by the
-	build whose real logarithm is not the host's call, the noughts by the
-	build that never finds a part exactly nought below the width, the large
+	build whose real logarithm is not the host's call, the zeros by the
+	build that never finds a part exactly zero below the width, the large
 	and the large exponent by the builds that do not widen for the answer's
-	magnitude and for the exponent's, and the log noughts by the build that
-	never finds a logarithm's part nought by structure -- log_i 9's real
+	magnitude and for the exponent's, and the log zeros by the build that
+	never finds a logarithm's part zero by structure -- log_i 9's real
 	part, say, which this test found spelled to the width.
 */
 
@@ -17620,9 +17620,9 @@ static void TestComplexPowers()
 	}
 
 	// On the real axis each is the real function's answer to the character,
-	//	an exact nought beside it -- a base not below nought or a whole
-	//	exponent for the power, a value not below nought or an odd order for
-	//	the root, a base and a value past nought for the logarithms. A real
+	//	an exact zero beside it -- a base not below zero or a whole
+	//	exponent for the power, a value not below zero or an odd order for
+	//	the root, a base and a value past zero for the logarithms. A real
 	//	function refused as infinite is the point at infinity, with its
 	//	code...
 	auto	SameOnTheAxis = []( CLZComplex* pGot, long lGot, CLZNumber* pWant, long lWant ) -> bool
@@ -17792,7 +17792,7 @@ static void TestComplexPowers()
 		CheckTrue( "powers and logarithms in radians", l_wrong == 0, szDetail );
 	}
 
-	// Nought to a power, anything to nought, and the refusals...
+	// Zero to a power, anything to zero, and the refusals...
 	{
 		CLZComplex	z;
 		CLZComplex	w;
@@ -17830,7 +17830,7 @@ static void TestComplexPowers()
 		SetComplex( n, 10, "1", "0" );
 		b_ok = b_ok && (lzc_log_n( &n, &z, &t ) == kDivideByZero) && Both( t, kfInfinity ) && Both( t, kfDiv0 );
 
-		// ...base one whatever z, past nought or of modulus one too, where
+		// ...base one whatever z, past zero or of modulus one too, where
 		//	the real logarithm beneath would answer otherwise...
 		for ( const char* sz_real : { "2", "-1", "0.6" } )
 		{
@@ -18309,14 +18309,14 @@ static void TestComplexInverses()
 		CheckTrue( s_label.c_str(), (l_cases > 0) && (l_wrong == 0), szDetail );
 	}
 
-	// On an axis each part is a real function's, an exact nought, or -- a
+	// On an axis each part is a real function's, an exact zero, or -- a
 	//	circular inverse's other part, in a unit -- its radians in the unit,
 	//	which the axis units pins hold. Inside the real domain that is the
 	//	real function's answer to the character, in the host's unit for the
 	//	circular four; outside, as arcsin 2 is pi/2 + i acosh 2, arcsech 2
 	//	-i arcsec 2, the +0 side of each cut. A real function refused as
-	//	infinite -- arcsech and arccsch of nought -- is the point at
-	//	infinity, with its code; arcsec and arccsc of nought are a pole...
+	//	infinite -- arcsech and arccsch of zero -- is the point at
+	//	infinity, with its code; arcsec and arccsc of zero are a pole...
 	enum { kHost, kScaled, kNought, kPole };
 	enum { kArgV, kArgMagnitude, kArgSign, kArgZero, kArgMinusOne };
 
@@ -18397,7 +18397,7 @@ static void TestComplexInverses()
 
 			v.SetBase( l_base, false );
 
-			// ...nought and one of each sign, then values either side of one...
+			// ...zero and one of each sign, then values either side of one...
 			if ( i < 3 )
 				v.Assign( (i == 0) ? 0L : ((i == 1) ? 1L : -1L) );
 			else
@@ -18647,7 +18647,7 @@ static void TestComplexInverses()
 	leave its half unsigned; the near rational by the builds without the
 	tie decider, with its angle verdict reversed and with its angle against
 	h rather than 2h; the near segment by the builds whose logarithm treats
-	every h as past nought, compares against 2h and leaves the half
+	every h as past zero, compares against 2h and leaves the half
 	unsigned; the steered by the builds without a retake and with the angle
 	box's wrong sine end; and the steered log by the builds that bound the
 	exponential's series from N above |q| and do not double its remainder.
@@ -18905,13 +18905,13 @@ static void TestComplexLogInverses()
 		CheckTrue( s_label.c_str(), (l_cases > 0) && (l_wrong == 0), szDetail );
 	}
 
-	// On an axis each part is a real function's, an exact nought, or -- a
+	// On an axis each part is a real function's, an exact zero, or -- a
 	//	circular inverse's other part, in a unit -- its radians in the unit,
 	//	which the axis pins hold. Inside the real domain that is the real
 	//	function's answer to the character, in the host's unit for the
 	//	circular two; outside, the +0 side of each cut: arctanh 2 is arccoth 2
 	//	+ (pi/2)i, arctan 2i a quarter turn + (arccoth 2)i, the quarter turn
-	//	taken here as the real arccot of nought. A real function refused as
+	//	taken here as the real arccot of zero. A real function refused as
 	//	infinite -- arctanh and arccoth of one -- is the point at infinity,
 	//	with its code; arctan and arccot of i are a pole...
 	enum { kHost, kScaled, kNought, kPole };
@@ -18979,7 +18979,7 @@ static void TestComplexLogInverses()
 
 			v.SetBase( l_base, false );
 
-			// ...nought and one of each sign, then values either side of one...
+			// ...zero and one of each sign, then values either side of one...
 			if ( i < 3 )
 				v.Assign( (i == 0) ? 0L : ((i == 1) ? 1L : -1L) );
 			else
@@ -19149,7 +19149,7 @@ static void TestComplexLogInverses()
 
 	// The poles, the point at infinity and kUndefinedResult as
 	//	lz_archypertangent( 1 ) answers -- and arccoth 0, the cut's -(pi/2)i
-	//	from either side, an exact nought beside it...
+	//	from either side, an exact zero beside it...
 	{
 		CLZComplex	z;
 		CLZComplex	t;
@@ -19524,7 +19524,7 @@ static void TestWholePowers()
 		**From an empty constant cache.** Since 2026-10-13 a computed ln(base)
 		serves any narrower width, rounded, so once anything earlier in the
 		run had worked it wider than these, exp_b took no logarithm with a
-		fraction or without, and the whole power's nought could not have
+		fraction or without, and the whole power's zero could not have
 		failed. Taken down and set up again, as the threads gate does
 		between its phases, the widths below are new to the cache...
 	*/
@@ -19673,8 +19673,8 @@ static void TestWholePowers()
 	/*
 		Near one, a power's size is its exponent times a logarithm that
 		the estimate took from sixteen digits, mostly cancellation -- and
-		sixteen bits in base two. HEAD answered the first nought, the
-		second wrong from its 30th digit, the third nought, refused the
+		sixteen bits in base two. HEAD answered the first zero, the
+		second wrong from its 30th digit, the third zero, refused the
 		fourth as too large, and never answered the fifth, sizing it at
 		67,000 places. Each the operand as written, in its base, scored
 		in Python's Decimal. The one that hung goes last...
@@ -19756,7 +19756,7 @@ static void TestWholePowers()
 		A logarithm to a base near one divides by a small logarithm, and
 		has to be worked wider by the places one over it has. HEAD got
 		219 of 400 such wrong; the first, in base three, it got right by
-		luck, its estimate of ln n coming out nought and the probe after
+		luck, its estimate of ln n coming out zero and the probe after
 		it widening by far too much, and an exact estimate lost it. Base
 		on the left, as lz_log_n takes it; each scored in Python's
 		Decimal...
@@ -19927,7 +19927,7 @@ static void TestExpBySplitting()
 
 	// From Python's Decimal, rounded half-even by the kept digit, none
 	//	within b^-6 of a half. Every width is past the 48 digits the table
-	//	path serves, so forcing the floor to nought does take the kernel...
+	//	path serves, so forcing the floor to zero does take the kernel...
 	struct { long m_lBase; long m_lPlaces; const char* m_szArg; const char* m_szExpect; } kPins[] =
 	{
 		{ 2, 240, "0.1011",
@@ -20096,7 +20096,7 @@ static void TestExpBySplitting()
 		the floor, at the floor itself. The floor stands against the width
 		the series works at, which is the caller's and lz_exp_e's guard
 		above it, so the caller's floor already reaches it. Base two's floor
-		is nought, which means wherever the table path stops, so the width
+		is zero, which means wherever the table path stops, so the width
 		at the floor is never under 60 digits, nor the one below it under
 		twenty places...
 	*/
@@ -22060,7 +22060,7 @@ static void TestCarryKeepsDoubt()
 
 	/*
 		**The trim after a carry was a second rounding until 2026-10-15**,
-		recorded over the first with a tail of nought, so a retake never
+		recorded over the first with a tail of zero, so a retake never
 		saw the doubt: a tangent 1e-12 of a unit under the half below 0.01
 		answered 0.01. And a retaken answer decided up to a power of the
 		base was written a place too wide. The table was generated: answers
@@ -22410,12 +22410,12 @@ static void TestAbsOfNought()
 	Banner( "abs of nought, and of a constant" );
 
 	/*
-		**lz_abs made every answer positive until 2026-10-15**, a nought
-		included, and a nought's sign is kZero: Compare reads the sign
-		first, so abs(0) ranked above nought by lz_compare, Compare, lz_max
-		and lz_min, however the nought was made. Noughts made five ways in
+		**lz_abs made every answer positive until 2026-10-15**, a zero
+		included, and a zero's sign is kZero: Compare reads the sign
+		first, so abs(0) ranked above zero by lz_compare, Compare, lz_max
+		and lz_min, however the zero was made. Zeros made five ways in
 		every base, abs taken into a target and in place, each compared with
-		nought five ways -- see lz_abs.
+		zero five ways -- see lz_abs.
 	*/
 
 	long	l_cases = 0;
@@ -22490,7 +22490,7 @@ static void TestSmallSinhKeepsItsDigits()
 	Banner( "sinh and tanh of a small argument keep their digits" );
 
 	/*
-		**sinh's e^x - e^-x cancelled away an argument's noughts until
+		**sinh's e^x - e^-x cancelled away an argument's zeros until
 		2026-10-15**, and the rule for a quotient writes a small answer to
 		W significant digits, so the last ones -- with the argument below
 		the width, all of them -- were the subtraction's floor:
@@ -22722,7 +22722,7 @@ static void TestPrefixAtTheFront()
 		the same in every base, as Elzed reads it. So "0b1" given to a
 		base-sixteen number is one in base two; the digits are written with
 		an upper-case letter, which is how the engine writes them, or
-		without the leading nought.
+		without the leading zero.
 	*/
 
 	struct { long lBase; const char* szText; long lBecomes; const char* szSpelled; } cases[] =
@@ -22751,10 +22751,10 @@ static void TestFlagsCarriedThroughDivision()
 	/*
 		**exp_b, divide_integer and the division to a precision propagated
 		nothing until 2026-10-15**, and the remainders read a NaN or an
-		infinite divisor as nought; a division by nought in place reported
-		nought over nought -- see lzi_propagate_flags and lzi_remainder_by.
+		infinite divisor as zero; a division by zero in place reported
+		zero over zero -- see lzi_propagate_flags and lzi_remainder_by.
 		Each kind of operand is made the way a host meets it: a NaN from
-		malformed text, an infinity from one over nought.
+		malformed text, an infinity from one over zero.
 	*/
 
 	auto	nan = []( CLZNumber& x ) { x.Assign( "junk" ); };
@@ -22887,7 +22887,7 @@ static void TestRoundLeftOfThePoint()
 		CheckRendering( szLabel, &x, theCase.szExpected );
 	}
 
-	// ...and arccos and arcsec of one are an exact nought, spelled so...
+	// ...and arccos and arcsec of one are an exact zero, spelled so...
 	CLZNumber	one;
 	CLZNumber	r;
 
@@ -22986,7 +22986,7 @@ static void TestExactnessByPlacesFirst()
 	/*
 		**A short answer was checked by raising its operands exactly to as
 		much as the 4096th power until 2026-10-15** -- raise_n( x, 4000 )
-		with an answer ending in a nought took 4.1 ms against 112
+		with an answer ending in a zero took 4.1 ms against 112
 		microseconds beside it. Unequal places rule it out unworked now --
 		see lzi_places_of_power. Counted: an answer whose places differ
 		works no power out, and an exact one still does, and is short.
@@ -22999,7 +22999,7 @@ static void TestExactnessByPlacesFirst()
 	long		l_short = 0;
 	long		l_tried = 0;
 
-	// raise_n( 1.ddd, 4000 ) for x whose answer ends in a nought at 36 places...
+	// raise_n( 1.ddd, 4000 ) for x whose answer ends in a zero at 36 places...
 	for ( long long i = 1000000000000000LL; (i < 1000000000000400LL) && (l_short < 4); i++ )
 	{
 		char	szX[ 40 ];
@@ -23356,7 +23356,7 @@ static void TestWideDividendCut()
 		**And the tail a rounding records is the whole dividend's**, for a
 		function deciding whether its answer was in doubt -- which is why
 		the cut keeps kRecordedTailDigits places past the answer. In base
-		two the quotient's places past the 37th are a one, then noughts
+		two the quotient's places past the 37th are a one, then zeros
 		well past the 24 a tail reads, then a one: 0.5 exactly, which a
 		place fewer kept would read as 0.5 and the sticky digit's 2^-24.
 	*/
@@ -23525,7 +23525,7 @@ static void TestReciprocalBySignificantDigits()
 		performance item 7 of the review of 2026-10-15; see
 		lzi_reciprocal_floors. It counted the quotient's places, so 1 over
 		a 9,000-digit whole number at 9,000 places, 18,001 places of which
-		8,999 noughts, went the long way while 1 over the same digits as a
+		8,999 zeros, went the long way while 1 over the same digits as a
 		fraction took the reciprocal -- the same work. And a long divisor
 		over a short quotient, where the reciprocal wins by half again and
 		more, never took it at all. And the other way: 1 over a 12,000-digit
@@ -23609,7 +23609,7 @@ static void TestSinCosBySplitting()
 		Pinned against references worked in Decimal far past the width,
 		rounded half-even: short arguments and ones as
 		long as the width, a whole part, a negative, a hair from pi/2 in
-		hex where the cosine is all noughts but its last digits. Then
+		hex where the cosine is all zeros but its last digits. Then
 		against lz_sine and lz_cosine, still on their series, at 300 places
 		in four bases.
 	*/
@@ -23706,7 +23706,7 @@ static void TestSinCosWired()
 		place of the series** -- since 2026-10-16, stage 2 of performance
 		item 1 of the review of 2026-10-15; see lzi_trig_series and
 		lzi_sincos_split_floor. Under the caller's guard and none of its own,
-		so it is checked inside them: with the floor forced to nought, the six
+		so it is checked inside them: with the floor forced to zero, the six
 		circular functions answer as the series does in six bases -- short
 		arguments and ones as long as the width, past pi/2, tiny, large
 		enough for the reduction by 2 pi, either sign -- and an infinity or a
@@ -23865,7 +23865,7 @@ static void TestSinCosWired()
 	}
 
 	// ...and a tiny argument, which the old road took its sine a place per
-	//	nought wider for, as the series' answer...
+	//	zero wider for, as the series' answer...
 	for ( const char* szX : { "0.000000000000000000000000000000000000000000000000000000000001234567",
 							  "0.0000000000001234567" } )
 	{
@@ -23935,7 +23935,7 @@ static void TestArcSineByNewton()
 		by Newton on the sine/cosine kernel** -- since 2026-10-16, stage 3 of
 		performance item 1 of the review of 2026-10-15; see
 		lzi_angle_by_newton. Every inverse circular function comes down to
-		lz_arcsine, so with the floor forced to nought all six answer as the
+		lz_arcsine, so with the floor forced to zero all six answer as the
 		halvings and the series do, in six bases: short arguments and long,
 		tiny, a half, a hair from one, one itself, either sign, and past one
 		for the arctangent, its cotangent and the two reciprocals. Outside
@@ -24088,9 +24088,9 @@ static void TestBaseConversionByProducts()
 		8(g) of the review of 2026-10-15; see CLZNumber::BaseConvertByProducts.
 		It has to write the loops' answer to the digit, so first pins worked
 		exactly, taken by products with the floor at
-		nought: ties of both parities into an even base and an odd one, just
+		zero: ties of both parities into an even base and an odd one, just
 		under and just over the half from odd bases, a carry into the whole
-		part, a whole number, a negative, noughts after the point, a fraction
+		part, a whole number, a negative, zeros after the point, a fraction
 		that ends, and one wide in both parts. Then the products against the
 		loops on every pair of bases, the digit array itself compared; then
 		the measured floor.
@@ -24343,7 +24343,7 @@ static void TestCubeRootByReciprocal()
 		**Past each base's floor the cube root multiplies where it divided**
 		-- since 2026-10-17; see lzi_root_3_inverse_pass. First three near
 		ties, a cube root a few units of the guard place from a half, taken
-		by the reciprocal with the floor at nought and pinned against the
+		by the reciprocal with the floor at zero and pinned against the
 		answers the root's own road gives, which a census of 7,200 such
 		scored exactly; with two guard places, where four are kept, one of
 		them goes wrong. Then the two roads on full-width operands in odd
@@ -24579,7 +24579,7 @@ static void TestLogNewtonAtItsWidths()
 		**Each stage but the last at its own width** -- until 2026-10-17
 		the operand went into every stage at its full length, and the step,
 		a small quotient answering to the width's significant digits and
-		its noughts, was added in unrounded, so the iterate came out half
+		its zeros, was added in unrounded, so the iterate came out half
 		again as wide as its stage. Read by lzi_log_newton_overrun, with
 		Newton forced and the AGM held off: one digit, which only the
 		iterate can overrun; an operand three widths long; and one under

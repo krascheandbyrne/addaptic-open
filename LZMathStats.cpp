@@ -27,7 +27,7 @@
 	common denominator, matrices eliminated without fractions (Bareiss) --
 	and each answer is one fraction p / q of whole numbers, or its square
 	root. That is rounded once: the whole part of |p / q| b^R taken
-	exactly, with where the rest lies against a half -- nought, below,
+	exactly, with where the rest lies against a half -- zero, below,
 	exactly on it, above -- decided from the remainder, and for a square
 	root from an integer square root and a comparison of squares. Then a
 	value with the same whole part and a tail on the same side is handed to
@@ -321,7 +321,7 @@ Limbs lzs_shr( const Limbs& a, long bits )
 	return r;
 }
 
-// Knuth's Algorithm D: q and r with a = q v + r, 0 <= r < v. v not nought...
+// Knuth's Algorithm D: q and r with a = q v + r, 0 <= r < v. v not zero...
 void lzs_divmod( const Limbs& a, const Limbs& v, Limbs& q, Limbs& r )
 {
 	if ( lzs_cmp( a, v ) < 0 )
@@ -497,7 +497,7 @@ Limbs lzs_pow_limbs( const Limbs& b, long k )
 	return r;
 }
 
-// Signed: a magnitude and a sign, nought never negative...
+// Signed: a magnitude and a sign, zero never negative...
 struct Int
 {
 	Limbs	m;
@@ -587,7 +587,7 @@ bool lzs_unusable( CLZNumber* p )
 
 /*
 	**A number exactly**: n / base^k, with k as small as it can be -- the
-	noughts that end the fraction dropped.
+	zeros that end the fraction dropped.
 */
 
 struct Exact
@@ -607,7 +607,7 @@ long lzs_read( CLZNumber* p, Exact& e )
 	long	l_radix = std::min( p->m_lRadix, l_length );
 	long	l_low = 0;
 
-	// Noughts that end the fraction count for nothing...
+	// Zeros that end the fraction count for nothing...
 	while ( (l_low < l_radix) && (p->m_lpDigits[ l_low ] == 0) )
 		l_low++;
 
@@ -716,7 +716,7 @@ long lzs_read_list( CLZNumber** values, long count, std::vector<Int>& numerators
 
 /*
 	**Where an answer lies against the places**: F the whole part of
-	|answer| b^R, and the rest against a half -- nought, below, exactly a
+	|answer| b^R, and the rest against a half -- zero, below, exactly a
 	half, above.
 */
 
@@ -838,7 +838,7 @@ long lzs_check_target( CLZNumber* targetNumber )
 	return kNoError;
 }
 
-// No answer: the target nought and flagged, as the engine leaves one...
+// No answer: the target zero and flagged, as the engine leaves one...
 long lzs_refuse( CLZNumber* targetNumber, long lCode )
 {
 	if ( (targetNumber != nullptr) && !targetNumber->IsConstant() )
@@ -852,7 +852,7 @@ long lzs_refuse( CLZNumber* targetNumber, long lCode )
 
 /*
 	**The answer written**: the whole part, and a tail that lies where the
-	answer's does -- a nought then a one, below a half; the half itself,
+	answer's does -- a zero then a one, below a half; the half itself,
 	which in an odd base is its middle digit repeated, written four times
 	for RoundMiddleRepeating to take for all; the digit past the half then
 	a one, above -- rounded in the target's own mode. One with no tail is
@@ -2551,8 +2551,8 @@ long lzs_normal_tail( CLZNumber* x, CLZNumber* targetNumber, bool bUpper )
 }
 
 /*
-	**Q(t) = 1 - Phi(t) against q**, for t = Tp / Tq above nought: the sign
-	of Q(t) - q, or nought when K bits cannot tell.
+	**Q(t) = 1 - Phi(t) against q**, for t = Tp / Tq above zero: the sign
+	of Q(t) - q, or zero when K bits cannot tell.
 */
 
 int lzs_upper_against( const Limbs& Tp, const Limbs& Tq, const Limbs& P, const Limbs& Qd, long K )
@@ -2665,7 +2665,7 @@ long lzs_erfc( CLZNumber* x, CLZNumber* targetNumber )
 	if ( e.n.m.empty() )
 		return lzs_write_exact( lzs_small( 1 ), Limbs( 1, 1 ), l_base, targetNumber );
 
-	// A sliver above nought, or two less a sliver...
+	// A sliver above zero, or two less a sliver...
 	if ( lzs_tail_negligible( lzs_mul( e.n.m, e.n.m ), lzs_mul( Uq, Uq ), l_base, targetNumber ) )
 		return e.n.neg ? lzs_write_near( 2, true, false, l_base, targetNumber )
 					   : lzs_write_near( 0, false, false, l_base, targetNumber );
@@ -3442,9 +3442,9 @@ Int lzs_to_fixed( const Exact& e, long K )
 
 
 /*
-	**The integral.** tanh-sinh quadrature, level by level: level nought
+	**The integral.** tanh-sinh quadrature, level by level: level zero
 	takes t at whole steps, each later one the odd multiples of the halved
-	step, out from nought until the node is within a place of the working
+	step, out from zero until the node is within a place of the working
 	width of the end. The sum is kept in fixed point at K bits, f's values
 	read exactly into it. Levels go on until two agree to places places,
 	at least three of them, and no more than kMaxLevels.
@@ -3480,7 +3480,7 @@ long lzn_integrate( LZNFunction f, void* context, CLZNumber* lower, CLZNumber* u
 	long				l_base = lower->m_lBase;
 	long				l_places = glWorkingPrecision;
 
-	// a and b over one denominator; equal, nought; reversed, negated...
+	// a and b over one denominator; equal, zero; reversed, negated...
 	std::vector<Exact>	ends = { ea, eb };
 	std::vector<Int>	N;
 	Limbs				D;
@@ -3578,7 +3578,7 @@ long lzn_integrate( LZNFunction f, void* context, CLZNumber* lower, CLZNumber* u
 
 	for ( l_level = 0; (l_code == kNoError) && (l_level <= kMaxLevels); l_level++ )
 	{
-		// t = j / 2^level, j from 1, odd past level nought...
+		// t = j / 2^level, j from 1, odd past level zero...
 		long	l_step = (l_level == 0) ? 1 : 2;
 
 		for ( uint64_t j = 1; ; j += static_cast<uint64_t>( l_step ) )

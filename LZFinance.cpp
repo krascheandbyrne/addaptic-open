@@ -111,7 +111,7 @@ void lzf_whole( CLZNumber& value, long lValue, long lBase )
 }
 
 // A unit in the lPlaces-th place of lBase: 0.00...1, or at no places or
-//	fewer, 1 and that many noughts before the point...
+//	fewer, 1 and that many zeros before the point...
 void lzf_unit( CLZNumber& value, long lPlaces, long lBase )
 {
 	std::string	s_text;
@@ -144,7 +144,7 @@ void lzf_in_base( CLZNumber& value, CLZNumber* pFrom, long lBase )
 		value.SetBase( lBase );
 }
 
-// No answer: the target nought and flagged, as the engine's functions leave
+// No answer: the target zero and flagged, as the engine's functions leave
 //	one, and the code returned...
 long lzf_refuse( CLZNumber* targetNumber, long lCode )
 {
@@ -231,7 +231,7 @@ bool lzf_settled( CLZNumber* pNow, CLZNumber* pBefore, long lPlaces, long lGuard
 /*
 	**What an evaluation reports**: its answer, worked out at the working
 	precision it is given, and whether that answer is known exact -- an
-	evaluation can know it only of exact arithmetic, as at a rate of nought.
+	evaluation can know it only of exact arithmetic, as at a rate of zero.
 	An answer that merely happens to end short is not taken for exact: a
 	tiny rate's (1 - v) / i can lose the difference to cancellation at a
 	narrow width and come out a round number there.
@@ -289,7 +289,7 @@ void lzf_twice_boundary( CLZNumber* pNear, long lPlaces, bool bHalves, long lBas
 	side, which every half mode rounds to; for a directed mode a value a
 	place further in, strictly between the boundary and the next place;
 	on the boundary, the boundary itself. A half that the answer lies on
-	is the place nearer nought, in size, and half a place more: in an even
+	is the place nearer zero, in size, and half a place more: in an even
 	base the digit of half and an end, in an odd one the middle digit
 	repeated, of which a few are written and RoundMiddleRepeating takes
 	for all -- see *pMiddle.
@@ -323,13 +323,13 @@ void lzf_rounds_as( CLZNumber* pLow, int iSide, long lPlaces, bool bHalves, long
 		return;
 	}
 
-	// The place nearer nought, in size, and the half's digits after it...
+	// The place nearer zero, in size, and the half's digits after it...
 	CLZNumber	inner, digit, step, half, grown;
 	CLZNumber	lowSign;
 
 	lowSign.Assign( pLow );
 
-	// Below nought when the place below it is: the place above is then nought or below...
+	// Below zero when the place below it is: the place above is then zero or below...
 	bool		b_negative = (lzf_sign_of( &lowSign ) < 0);
 	long		l_count = ((lBase % 2) == 0) ? 1 : 4;
 
@@ -709,7 +709,7 @@ long lzf_exact_power( CLZNumber* pX, long lCount, long lBase, CLZNumber* pResult
 
 		pv Q r + pmt (100 + r S) (Q - D) + fv D r
 
-	so its sign is that one's times the rate's -- and at a rate of nought,
+	so its sign is that one's times the rate's -- and at a rate of zero,
 	pv + pmt n + fv's.
 */
 
@@ -860,7 +860,7 @@ long lzf_npv_cleared( CLZNumber* rate, CLZNumber** flows, long* counts, long gro
 	at the working precision it is given. The rate of an annuity, the
 	internal rate of return and a bond's yield are each where such a
 	function -- the annuity's equation, the net present value, the price
-	less its price -- is nought.
+	less its price -- is zero.
 */
 
 typedef std::function<long( CLZNumber* pX, CLZNumber* pValue )>	LZFinanceFunction;
@@ -888,10 +888,10 @@ const long	kRootSamples = 8;
 /*
 	**The sign of f at x, settled**: f worked at widths doubling from the
 	answer's places plus a guard, until two agree in sign and the later
-	lies further from nought than twice their difference and a slack --
+	lies further from zero than twice their difference and a slack --
 	as lzf_settled has it for an answer. One not settled at the cap is
 	decided by exact, where that is given and can; otherwise one that stays
-	within reach of nought there is nought: x is a root, exactly or past
+	within reach of zero there is zero: x is a root, exactly or past
 	any width the cap reaches.
 */
 
@@ -960,12 +960,12 @@ long lzf_settled_sign( const LZFinanceFunction& f, CLZNumber* pX, long lPlaces, 
 }
 
 /*
-	**The sign of f at a point, a nought not taken on trust**: worked at the
-	working precision, and where that gives nought, settled across widths.
+	**The sign of f at a point, a zero not taken on trust**: worked at the
+	working precision, and where that gives zero, settled across widths.
 	A width counted in places can lose a small value altogether -- the
 	annuity's equation with payments at the start of each period goes to
-	nought with 1 + i, so near -100 percent it is smaller than the width --
-	and a nought that is only that is no root.
+	zero with 1 + i, so near -100 percent it is smaller than the width --
+	and a zero that is only that is no root.
 */
 
 long lzf_sign_at( const LZFinanceFunction& f, CLZNumber* pX, CLZNumber* pValue, long lPlaces, int* pSign )
@@ -1002,7 +1002,7 @@ void lzf_token( CLZNumber& value, int iSign, long lBase )
 	having its value halved, so neither end sticks -- with a bisection
 	every fourth step besides, which guarantees progress whatever f's
 	shape. It stops when the bracket is no wider than the tolerance or f
-	is nought at a point, leaving the estimate in pRoot. At the working
+	is zero at a point, leaving the estimate in pRoot. At the working
 	precision the caller sets.
 */
 
@@ -1107,8 +1107,8 @@ long lzf_narrow( const LZFinanceFunction& f, CLZNumber& a, CLZNumber& b, CLZNumb
 		/*
 			Each end keeps its sign throughout, so c takes the place of the end
 			whose sign it shares. Not read from that end's value: the Illinois
-			halving wears a value kept long enough down to nought, at a width
-			counted in places, and a nought there once put c in place of the
+			halving wears a value kept long enough down to zero, at a width
+			counted in places, and a zero there once put c in place of the
 			wrong end -- the bracket then no longer held the root. A value
 			worn away is a token of its sign again...
 		*/
@@ -1346,7 +1346,7 @@ long lzf_bracket( const LZFinanceFunction& f, CLZNumber* pGuess, CLZNumber* pFlo
 	to it -- half a unit either side for the half modes, the unit above
 	it for the directed ones. When f's settled signs at the stretch's ends
 	differ, the root is inside it and rounds to what anything inside does;
-	when one is nought, that end is the root, exactly or past the cap's
+	when one is zero, that end is the root, exactly or past the cap's
 	reach, and is rounded as it stands. Otherwise the estimate was not
 	near enough, and the next round narrows further. At the cap the
 	estimate is rounded as it stands.
@@ -1543,7 +1543,7 @@ long lzf_check_flows( CLZNumber** flows, long* counts, long groups )
 	**The net present value at a rate**, at the working precision, in
 	lBase: Horner's scheme over the discount d = 1 / (1 + rate/100), from
 	the last flow to the first -- one multiplication and one addition a
-	period. At a rate of nought it is the flows' sum, worked wide enough to
+	period. At a rate of zero it is the flows' sum, worked wide enough to
 	be exact, and pExact says so.
 */
 
@@ -1819,7 +1819,7 @@ long lzf_tvm_pv( CLZNumber* n, CLZNumber* rate, CLZNumber* pmt, CLZNumber* fv,
 			discount over the term: the same as dividing by (1 + i)^n, without
 			the division. A negative rate over a long term makes (1 + i)^n
 			smaller than the working width can hold -- 0.83^259 is about
-			10^-21 -- and a quotient by its nought would fail; v, then, is
+			10^-21 -- and a quotient by its zero would fail; v, then, is
 			merely large, which a width counted in places holds exactly...
 		*/
 		CLZNumber	back, discount, lost, annuity, flow, paid, kept, sum;
@@ -2062,7 +2062,7 @@ long lzf_tvm_rate( CLZNumber* n, CLZNumber* pv, CLZNumber* pmt, CLZNumber* fv,
 
 	lzf_whole( floor, -100, l_base );
 
-	// The annuity's equation at a rate, which the answer makes nought...
+	// The annuity's equation at a rate, which the answer makes zero...
 	LZFinanceFunction	equation = [&]( CLZNumber* pRate, CLZNumber* pValue ) -> long
 	{
 		CLZAnnuity	a;
@@ -2342,7 +2342,7 @@ long lzf_bond_yield( CLZNumber* price, CLZNumber* coupon, CLZNumber* redemption,
 	lzf_whole( floor, -100 * frequency, l_base );
 	lzf_in_base( guess, coupon, l_base );
 
-	// The price at a yield, less the price given: nought at the answer, and
+	// The price at a yield, less the price given: zero at the answer, and
 	//	falling as the yield rises, so the root is unique...
 	LZFinanceFunction	excess = [&]( CLZNumber* pYield, CLZNumber* pValue ) -> long
 	{

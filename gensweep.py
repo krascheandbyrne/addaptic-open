@@ -129,7 +129,7 @@ def csc( x ):    return Decimal(1) / sin( x )
 def coth( x ):   return cosh( x ) / sinh( x )
 def sech( x ):   return Decimal(1) / cosh( x )
 def csch( x ):   return Decimal(1) / sinh( x )
-# arccot is arctan(1/x), pi/2 at nought -- range (-pi/2, pi/2], odd -- since
+# arccot is arctan(1/x), pi/2 at zero -- range (-pi/2, pi/2], odd -- since
 # 2026-10-23, Rich's call, as Elzed answers; it was pi/2 - arctan(x) before.
 def acot( x ):   return PI / 2 - atan( x ) if x >= 0 else -( PI / 2 - atan( -x ) )
 def asec( x ):   return acos( Decimal(1) / x )
@@ -246,7 +246,7 @@ GAMMA_LADDER = [ "1e-40", "1e-30", "1e-20", "1e-12", "1e-8", "0.00001",
                  "-1.5", "-2.5", "-3.5", "-3.7", "-5.5", "-10.5",
                  "-20.5", "-30.5" ]
 
-# Its logarithm keeps the same ladder above nought -- gamma alternates
+# Its logarithm keeps the same ladder above zero -- gamma alternates
 # sign below, so a real logarithm of it does not exist and lz_log_gamma
 # refuses rather than answering ln|Gamma| -- and then carries on past
 # fifty, which gamma cannot. **It stopped at 50.5 until 2026-10-10**, and

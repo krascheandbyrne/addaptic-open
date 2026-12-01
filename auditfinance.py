@@ -73,7 +73,7 @@ def reference(fn, timing, n=None, rate=None, pv=None, pmt=None, fv=None):
 
 
 def equation(r, timing, n, pv, pmt, fv):
-    """The annuity's equation at rate r percent, which the rate makes nought."""
+    """The annuity's equation at rate r percent, which the rate makes zero."""
     s = 1 if timing == "begin" else 0
     i = r / 100
     if i == 0:
@@ -83,7 +83,7 @@ def equation(r, timing, n, pv, pmt, fv):
 
 
 def npv(r, flows):
-    """flows: (value, count) pairs, the first at time nought."""
+    """flows: (value, count) pairs, the first at time zero."""
     d = 1 / (1 + r / 100)
     total, t = Decimal(0), 0
     for j, (value, count) in enumerate(flows):

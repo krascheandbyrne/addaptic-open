@@ -187,7 +187,7 @@ int main(int /* argc */, char* /* argv */[])
 
 	Trailing white space is dropped, a carriage return with it: a script
 	saved on Windows ends every line in one when it is piped in here, and
-	the engine reads "2\r", like "2 ", as malformed -- nought, flagged --
+	the engine reads "2\r", like "2 ", as malformed -- zero, flagged --
 	which the bench would show as a plain 0.
 */
 
