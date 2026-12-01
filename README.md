@@ -98,7 +98,7 @@ theoretic transform from 130,870. Everything else is bootstrapped from those:
   `lz_arccosine`, `lz_arctangent`, `lz_arccotangent`, `lz_arcsecant`,
   `lz_arccosecant`, all through the arcsine (a 23-coefficient series with the
   angle halved first, and at wide widths Newton on the sine and cosine) —
-  `lz_arccotangent` is arctan(1/x), π/2 at nought, so its range is (−π/2,
+  `lz_arccotangent` is arctan(1/x), π/2 at zero, so its range is (−π/2,
   π/2] and arccot(−1) is −π/4, as Elzed answers; and
   `lz_arctangent2`, the angle of the point (x, y) — y first, as C's `atan2`
   takes them — in (−π, π], 0 at the origin. **All fourteen read or write
@@ -117,11 +117,11 @@ theoretic transform from 130,870. Everything else is bootstrapped from those:
   cosh together from one exponential, each exactly what its own function
   answers
 - **Gamma** — `lz_gamma` and `lz_log_gamma`: a whole number exactly, as a
-  factorial; anything else above nought from Stirling's series after a shift;
-  below nought by reflection; the poles refused
+  factorial; anything else above zero from Stirling's series after a shift;
+  below zero by reflection; the poles refused
 - **Combinatorics** — `lz_factorial`, `lz_combinations`, `lz_permutations`,
   all on the whole numbers and exact; choosing or arranging more than there
-  are is nought
+  are is zero
 - **Means** — `lz_amean`, `lz_gmean`, `lz_hmean` (arithmetic, geometric and
   harmonic means of a list of any length), and `lz_agm` (the
   arithmetic-geometric mean of two values that are not negative)
@@ -205,13 +205,13 @@ guessing.
 
 An answer too large to hold is refused rather than worked out. Each function
 sizes its answer before it starts, and one whose order of magnitude would pass
-100,000 places — the whole places of a large answer, or the noughts after the
+100,000 places — the whole places of a large answer, or the zeros after the
 point of a small quotient, which keeps its significant digits — zeroes the
 result and returns `kTooLarge`, flagged `kfInfinity` if it was too large. So
 `exp(1E24)`, `factorial(1E6)` and `2^(1E9)` are refused at once, where they
-used to run until memory gave out. An answer that rounds to nought at the
-working precision is nought at once — `exp(-1E24)` — and `tanh` and `coth` far
-from nought are ±1 without working out e^x. `lzu_set_answer_limit()` changes
+used to run until memory gave out. An answer that rounds to zero at the
+working precision is zero at once — `exp(-1E24)` — and `tanh` and `coth` far
+from zero are ±1 without working out e^x. `lzu_set_answer_limit()` changes
 the limit for the whole process; set it before starting threads.
 
 ### Threads
@@ -271,7 +271,7 @@ lzf_amortize( &rate, &pv, &pmt, 1, 12, PT_end, &cent, &interest, &principal, &ba
 
 Every answer is correctly rounded at the working precision, in the target's
 own base and rounding mode, and one known exact — most of them, at a rate of
-nought — is written short. The rate, the rate of return and the yield have no
+zero — is written short. The rate, the rate of return and the yield have no
 closed form: each is found, then certified by the equation's change of sign
 across the values that round to the answer. Where the flows change sign more
 than once there may be several rates, and the one nearest a guess is
@@ -293,7 +293,7 @@ leave open, are [`docs/programmer-api.md`](docs/programmer-api.md).
 
 - **A word is a bit pattern** of 1 to 32,768 bits, read unsigned or in one's
   or two's complement. Every operand and answer is the pattern itself, a whole
-  number from 0 to 2ⁿ − 1, so one's complement keeps its negative nought and a
+  number from 0 to 2ⁿ − 1, so one's complement keeps its negative zero and a
   change of mode re-reads the same bits. `lzp_value` reads a pattern as the
   value it stands for, and `lzp_pattern` makes one from a value.
 - **Arithmetic** — `lzp_add`, `lzp_subtract`, `lzp_multiply`, `lzp_divide`,
@@ -334,7 +334,7 @@ for the root of a negative value, `kTooLarge` for a double-word quotient that
 does not fit a word, `kFailed` for an operand that is no pattern of the word.
 
 What is not arithmetic stays with the host: a calculator's stack, registers
-and display, and any narrower limits of its own, such as a word size of nought
+and display, and any narrower limits of its own, such as a word size of zero
 meaning 64.
 
 ## Math and statistics: `LZMathStats`
@@ -541,7 +541,7 @@ Three things make it so:
 A precision counts places after the point, so a small answer — `arcsin(.05)`
 among them — has fewer significant digits than one starting at the first
 place. A quotient is the exception: below a tenth — a base-th, in another
-base — it keeps the precision as significant digits, the noughts after the
+base — it keeps the precision as significant digits, the zeros after the
 point added.
 
 Every constant table in `LZMath.h` carries 50 significant digits, and past

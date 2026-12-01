@@ -29,7 +29,7 @@ registers, display and modes of a calculator, as for finance.
 
   Patterns rather than values, because a programmer's calculator keeps
   patterns, and three behaviours need them:
-  - one's complement has a negative nought, all ones, which arithmetic
+  - one's complement has a negative zero, all ones, which arithmetic
     makes and a value cannot hold;
   - changing the complement mode re-reads the same bits;
   - hexadecimal, octal and binary show the bits themselves.
@@ -39,7 +39,7 @@ registers, display and modes of a calculator, as for finance.
 enum Complement : int
 {
 	CM_unsigned = 0,	// 0 to 2^n - 1
-	CM_ones,		// -(2^(n-1) - 1) to 2^(n-1) - 1; all ones is negative nought
+	CM_ones,		// -(2^(n-1) - 1) to 2^(n-1) - 1; all ones is negative zero
 	CM_twos			// -2^(n-1) to 2^(n-1) - 1
 };
 
@@ -75,7 +75,7 @@ struct LZPFlags
   depend on the base, and a pattern may be held in base 7 as well as 16.
 - **Errors** are reported as elsewhere: the target zeroed, the code
   returned, and the flags left as they were. The refusals are:
-  - `kDivideByZero`: a divisor of nought.
+  - `kDivideByZero`: a divisor of zero.
   - `kUndefinedResult`: the square root of a negative value.
   - `kTooLarge`: a double-word quotient that doesn't fit one word.
   - `kFailed`: a word outside 1 to `kMaxWordBits` bits, an operand that
@@ -102,9 +102,9 @@ long	lzp_value	( CLZNumber* pattern, LZPWord word, CLZNumber* targetNumber,
   choice.
 - **`lzp_value`** gives the value: the pattern itself unsigned, less 2^n in
   two's complement when the top bit is set, less 2^n − 1 in one's. A
-  negative nought gives nought, and `*negativeZero` true so a display can
+  negative zero gives zero, and `*negativeZero` true so a display can
   show −0. Comparisons are of values, so −0 equals 0.
-- **Changing the word size** keeps the low bits, or puts noughts above them
+- **Changing the word size** keeps the low bits, or puts zeros above them
   when the word grows; it never extends the sign. That is
   `lzp_pattern(pattern, newWord)` with the old pattern, so it has no
   function of its own.
@@ -141,8 +141,8 @@ and `y ÷ x`. With `n` the word's bits and `M = 2^n`:
   `x − x` is +0. In unsigned mode, G is set by any negative answer, so it
   equals C.
 - **`lzp_multiply`**: G only. C is left alone.
-- **`lzp_divide`** truncates toward nought. C is set when the remainder is
-  not nought. G is set only for the most negative two's-complement number
+- **`lzp_divide`** truncates toward zero. C is set when the remainder is
+  not zero. G is set only for the most negative two's-complement number
   divided by −1, whose answer is then 0 by the rule above.
 - **`lzp_remainder`** is |y| mod |x| with the sign of y, the remainder of
   truncated division. It takes no flags.
@@ -150,7 +150,7 @@ and `y ÷ x`. With `n` the word's bits and `M = 2^n`:
   mode, the inverted bits in one's. It touches G only:
   - set for the most negative two's-complement number, which is left as
     it is;
-  - set in unsigned mode for anything but nought;
+  - set in unsigned mode for anything but zero;
   - cleared otherwise.
 
   0 negated in one's complement is −0, and −0 negated is 0.
@@ -162,8 +162,8 @@ and `y ÷ x`. With `n` the word's bits and `M = 2^n`:
   exact; G is left alone. A negative value is `kUndefinedResult`. In
   unsigned mode every pattern is positive.
 
-A negative nought is nought wherever a value is read, so dividing by it is
-`kDivideByZero`, and an answer of nought from ×, ÷, the remainder or the
+A negative zero is zero wherever a value is read, so dividing by it is
+`kDivideByZero`, and an answer of zero from ×, ÷, the remainder or the
 square root is +0.
 
 
@@ -185,11 +185,11 @@ the same mode.
   encoded in `2n` bits and split. It is signed in one's and two's
   complement. It clears G and leaves C alone.
 - **`lzp_double_divide`**: the double word's value divided by x's,
-  truncated toward nought. A quotient outside one word's range is
-  `kTooLarge`. C is set when the remainder isn't nought, and G is cleared.
+  truncated toward zero. A quotient outside one word's range is
+  `kTooLarge`. C is set when the remainder isn't zero, and G is cleared.
 - **`lzp_double_remainder`**: the remainder, with the dividend's sign.
   It takes no flags. A remainder always fits a word, whatever the
-  quotient, so this refuses only a divisor of nought.
+  quotient, so this refuses only a divisor of zero.
 
 
 ## Logic, shifts and rotates
@@ -202,8 +202,8 @@ long	lzp_not		( CLZNumber* x, LZPWord word, CLZNumber* targetNumber );
 
 enum ShiftKind : int
 {
-	SK_left = 0,		// noughts in at the bottom
-	SK_right,		// noughts in at the top
+	SK_left = 0,		// zeros in at the bottom
+	SK_right,		// zeros in at the top
 	SK_arithmetic		// the sign bit copied in at the top; SK_right in unsigned mode
 };
 
@@ -216,7 +216,7 @@ long	lzp_rotate	( CLZNumber* x, long count, bool left, bool throughCarry, LZPWor
 - **The logical operations** work bit by bit and take no flags. NOT is the
   same as negating in one's complement.
 - **A shift or rotate by `count`** is that many single-bit ones in turn, and
-  C ends as the last bit moved out. So a count of nought changes nothing,
+  C ends as the last bit moved out. So a count of zero changes nothing,
   C included. A host shifting one bit at a time passes 1.
 - **The arithmetic shift right** of an odd negative number in two's
   complement rounds toward minus infinity.
@@ -247,7 +247,7 @@ long	lzp_left_justify( CLZNumber* x, LZPWord word, CLZNumber* targetNumber, CLZN
 - **`lzp_bit_count`** is the number of ones, as a plain number rather
   than a pattern, in `x`'s base.
 - **`lzp_left_justify`** shifts left until the top bit is set, giving
-  the word and the number of shifts. Nought gives nought and 0.
+  the word and the number of shifts. Zero gives zero and 0.
 - **None of these touch the flags.**
 
 
@@ -283,7 +283,7 @@ follows, each by the general rule where there is one:
 - **`x − x` in one's complement** is +0, by the rule for subtraction, not −0 as computing `y + NOT x` would give.
 - **Unsigned 0 negated** clears G: its answer, 0, fits.
 - **A rotate through the carry** may count to `n + 1`.
-- **Left-justifying nought** gives 0 and 0.
+- **Left-justifying zero** gives 0 and 0.
 - **The absolute value of −0** in one's complement is +0.
 - **No 64-bit limits**: words reach `kMaxWordBits`, and the double
   remainder has no quotient limit. A host that wants narrower limits
@@ -292,8 +292,8 @@ follows, each by the general rule where there is one:
 
 ## What stays out
 
-- **A calculator's stack, registers and display**: leading noughts, the
-  8-digit windows, the STATUS display, a word size of nought meaning 64,
+- **A calculator's stack, registers and display**: leading zeros, the
+  8-digit windows, the STATUS display, a word size of zero meaning 64,
   and what each key does to the stack. A host keeps them.
 - **The floating-point mode**: that is the rest of the engine.
 - **Comparisons**: `lz_compare` on two `lzp_value`s.
@@ -335,7 +335,7 @@ Every answer here is exact, so the question is only whether each answer
 and flag is the one the rules give.
 
 - **`auditprogrammer.py`**: random cases of every function, and every
-  operand at the edges: nought, one, all ones, the top bit alone, the most
+  operand at the edges: zero, one, all ones, the top bit alone, the most
   negative number, and its neighbours. They run at word sizes 1, 2, 3, 4,
   7, 8, 15, 16, 31, 32, 63, 64, 65, 128, 1,000, 4,096 and 32,768, in each
   complement mode, in bases 2, 7, 10, 12 and 16. The reference model is

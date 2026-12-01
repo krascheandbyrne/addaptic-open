@@ -34,7 +34,7 @@
 
 	**The answer is in the first operand's base**, the others brought into
 	it, and correctly rounded at the working precision in the target's
-	own rounding mode. One that is exact -- a rate of nought makes most of
+	own rounding mode. One that is exact -- a rate of zero makes most of
 	them so -- is written short.
 */
 
@@ -55,7 +55,7 @@ enum PaymentTiming : int
 		pv (1 + i)^n + pmt (1 + i S) ((1 + i)^n - 1) / i + fv = 0
 
 	where i is rate / 100 and S is one for payments at the start of each
-	period, nought at the end -- and at a rate of nought, pv + pmt n + fv = 0.
+	period, zero at the end -- and at a rate of zero, pv + pmt n + fv = 0.
 	Each function answers one of the five from the other four. The rate is
 	above -100 percent, or kFailed; n need not be whole, and is compounded
 	throughout.
@@ -83,7 +83,7 @@ long	lzf_tvm_fv		( CLZNumber* n, CLZNumber* rate, CLZNumber* pv, CLZNumber* pmt,
 	across the values that round to it. When the flows (pv, then pmt n
 	times, then fv) change sign once the rate above -100 percent is unique;
 	when more often there may be several, and the one nearest guess is
-	answered, nought percent when no guess is given -- nearest to within an
+	answered, zero percent when no guess is given -- nearest to within an
 	eighth of the search's step, which doubles out from a percentage point,
 	so two roots closer than that look like none. kNoSolution when there is
 	none. A rate is written to the width: one exact by coincidence is not
@@ -95,16 +95,16 @@ long	lzf_tvm_rate	( CLZNumber* n, CLZNumber* pv, CLZNumber* pmt, CLZNumber* fv,
 
 /*
 	**Net present value and internal rate of return** of cash flows grouped
-	as a calculator enters them: flows[0] at time nought, then each later
+	as a calculator enters them: flows[0] at time zero, then each later
 	flow repeated counts[j] times in turn. counts may be null, every flow
 	then counted once; counts[0] is not read. A count below one is kFailed.
 
 	lzf_npv is the sum of the flows each discounted at rate percent per
 	period, correctly rounded as one sum. lzf_irr is the rate at which that
-	sum is nought, found and certified as lzf_tvm_rate's is, nearest guess
+	sum is zero, found and certified as lzf_tvm_rate's is, nearest guess
 	where there are several and kNoSolution where there are none.
 
-	lzf_sign_changes counts the changes of sign along the flows, noughts
+	lzf_sign_changes counts the changes of sign along the flows, zeros
 	passed over: none means no rate of return exists, one means exactly one
 	does, more that there may be several. It answers the count, or -1 for
 	flows it cannot read.
@@ -123,7 +123,7 @@ long	lzf_sign_changes( CLZNumber** flows, long* counts, long groups );
 	of face, 100 at par; frequency the coupons a year, 1, 2, 4 or 12;
 	periods the whole coupon periods from settlement to redemption, at
 	least one; daysToNext the days from settlement to the next coupon, more
-	than nought and no more than daysInPeriod, the days in the coupon period
+	than zero and no more than daysInPeriod, the days in the coupon period
 	that holds settlement. Anything else is kFailed.
 
 	The price is the standard formula's: the redemption and each coupon

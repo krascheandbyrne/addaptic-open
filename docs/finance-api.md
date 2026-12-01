@@ -33,7 +33,7 @@ which a host can do with what the engine has now and lose nothing.
   nature, and a host may well work in base ten alone.
 - **Correctly rounded** means the value the exact mathematics gives, rounded
   once at the working precision in the target's rounding mode. Where that
-  value is exact it is written short: a rate of nought gives a payment that
+  value is exact it is written short: a rate of zero gives a payment that
   is exactly a quotient.
 - **Errors** are reported as elsewhere: the result zeroed, flagged, and a
   code returned. `kFailed` for an argument outside the domain (a rate at or
@@ -58,12 +58,12 @@ The five values of an annuity, any four of which give the fifth:
 | `pmt` | the payment each period |
 | `fv` | the future value |
 
-They are bound by one equation, with `i = rate/100` and `S` nought for
+They are bound by one equation, with `i = rate/100` and `S` zero for
 payments at the end of each period or one for payments at the start:
 
     pv (1 + i)^n  +  pmt (1 + i S) ((1 + i)^n − 1) / i  +  fv  =  0
 
-and at a rate of nought, `pv + pmt n + fv = 0`.
+and at a rate of zero, `pv + pmt n + fv = 0`.
 
 ```cpp
 enum PaymentTiming : int
@@ -88,7 +88,7 @@ long	lzf_tvm_fv	( CLZNumber* n, CLZNumber* rate, CLZNumber* pv, CLZNumber* pmt,
   digits and taken again wider near a rounding boundary, as the
   transcendental functions are.
 - **`n`** is `ln((pmt (1 + i S) − fv i) / (pmt (1 + i S) + pv i)) / ln(1 + i)`,
-  and `−(pv + fv) / pmt` at a rate of nought. It is the exact value,
+  and `−(pv + fv) / pmt` at a rate of zero. It is the exact value,
   fractional or not. Rounding it up to whole periods, as a business
   calculator does, is the host's to choose. `kNoSolution` where the
   logarithm's argument is not positive: payments that never pay the loan.
@@ -98,7 +98,7 @@ long	lzf_tvm_fv	( CLZNumber* n, CLZNumber* rate, CLZNumber* pv, CLZNumber* pmt,
   and `x` plus half. When the cash flows (`pv`, then `pmt` n times, then `fv`)
   change sign once, the root above −100 percent is unique. When they change
   sign more than once there may be several, and the one nearest `guess` is
-  returned, nought percent when no guess is given: found by stepping out
+  returned, zero percent when no guess is given: found by stepping out
   from the guess either side, a percentage point and then doubling, each
   step sampled at eight points and the points of both sides tried nearest
   first. So "nearest" is nearest to within an eighth of the step, and two
@@ -114,7 +114,7 @@ long	lzf_tvm_fv	( CLZNumber* n, CLZNumber* rate, CLZNumber* pv, CLZNumber* pmt,
 ## Net present value and internal rate of return
 
 A list of cash flows grouped as a calculator enters them: `flows[0]` at time
-nought, then each later flow repeated `counts[j]` times in turn.
+zero, then each later flow repeated `counts[j]` times in turn.
 
 ```cpp
 long	lzf_npv		( CLZNumber* rate, CLZNumber** flows, long* counts, long groups,
@@ -125,16 +125,16 @@ long	lzf_sign_changes( CLZNumber** flows, long* counts, long groups );
 ```
 
 - **`counts`** may be null, every flow then counted once. `counts[0]` is
-  not read: the flow at time nought happens once. A count below one is
+  not read: the flow at time zero happens once. A count below one is
   `kFailed`.
 - **`lzf_npv`** is `Σ flow / (1 + rate/100)^t` over every period `t`,
   correctly rounded as one sum, not term by term.
-- **`lzf_irr`** is the rate at which the net present value is nought,
-  found and certified as `lzf_tvm_rate`'s is, nearest `guess` (nought when
+- **`lzf_irr`** is the rate at which the net present value is zero,
+  found and certified as `lzf_tvm_rate`'s is, nearest `guess` (zero when
   none is given) where there are several, and `kNoSolution` where there are
   none.
 - **`lzf_sign_changes`** counts the changes of sign along the flows,
-  noughts skipped. None means no rate of return exists; one means exactly
+  zeros skipped. None means no rate of return exists; one means exactly
   one does; more means there may be several, and a host may want to say so.
   It returns the count, or −1 for flows it cannot read.
 
@@ -255,7 +255,7 @@ As the rest of the engine is, the question asked absolutely: is each answer
 the correctly rounded value?
 
 - **`auditfinance.py`**: random cases of every function across magnitudes
-  and the edges — a rate of nought, rates near −100 percent, long and
+  and the edges — a rate of zero, rates near −100 percent, long and
   fractional terms, payments that never pay the loan — against references
   worked out independently in Python's `decimal`: its own root finding, a
   bond's price summed payment by payment, amortisation replayed exactly.

@@ -55,7 +55,7 @@
 
 	kUndefinedResult: no values; fewer than two for a sample; a regression,
 	estimate or correlation whose x do not vary (or, for the correlation,
-	whose y do not); x-hat of a level line; weights that sum to nought.
+	whose y do not); x-hat of a level line; weights that sum to zero.
 */
 
 long	lzs_mean			( CLZNumber** x, long count, CLZNumber* targetNumber );
@@ -86,7 +86,7 @@ long	lzs_correlation		( CLZNumber** y, CLZNumber** x, long count, CLZNumber* tar
 	The standard normal: for a mean mu and deviation sigma, pass
 	(x - mu) / sigma, and take mu + sigma lzs_normal_inverse( p ). The upper
 	tail is its own function, so a host need not take 1 - Phi. erf(0),
-	erfc(0), Phi(0) and the inverse of a half are exact; a p of nought, one
+	erfc(0), Phi(0) and the inverse of a half are exact; a p of zero, one
 	or beyond is kFailed.
 */
 
@@ -178,7 +178,7 @@ typedef long (*LZNFunction)( void* context, CLZNumber* x, CLZNumber* fx );
 	other end, valueTarget f at the root, both optional.
 
 	kNoSolution when no sign change turns up -- a minimum that touches
-	nought, or none -- and then, unlike any other refusal, the targets get
+	zero, or none -- and then, unlike any other refusal, the targets get
 	the best x found, the one before it and f there, for a calculator to
 	show.
 */
@@ -194,7 +194,7 @@ long	lzn_solve			( LZNFunction f, void* context,
 	never takes f at either end and copes with a singularity there. It is
 	refined until two levels agree to places places -- as a calculator's
 	display format would set them -- and errorTarget, optional, gets the size of their difference,
-	rounded up: the uncertainty. Equal limits give nought without
+	rounded up: the uncertainty. Equal limits give zero without
 	calling f; lower above upper gives the negative of the reversed
 	integral.
 */

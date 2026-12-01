@@ -260,7 +260,7 @@ const char kRecip40Fact[]	= ".00000000000000000000000000000000000000000000000122
 
 /*
 	The even Bernoulli numbers B_2 through B_60, for Stirling's series
-	in lzi_log_gamma. The odd ones past B_1 are all nought and are not
+	in lzi_log_gamma. The odd ones past B_1 are all zero and are not
 	held.
 
 	**The count is not a ceiling on the precision, which is why there
@@ -882,7 +882,7 @@ const long kAgmGuardDigits = 4;
 	unit off in every base.
 
 	Measured on 9,020 random cube roots in bases two to sixteen at 36
-	and 80 places, each against the exact root: guards of nought to
+	and 80 places, each against the exact root: guards of zero to
 	three digits missed 203, 66, 8 and 1 of the first 3,000; four and
 	five missed none of any. Five, a digit past the least that never
 	missed, as kAgmGuardDigits is.
@@ -895,7 +895,7 @@ const long kCubeRootGuardDigits = 5;
 	answered whatever its last multiplication rounded to. Measured as
 	the cube root's was, on 9,100 random square roots in bases two to
 	sixteen at 36 and 80 places, each against the exact root: with the
-	half made a division, guards of nought to three digits missed 166,
+	half made a division, guards of zero to three digits missed 166,
 	81, 5 and 1 of the first 3,080; four, five and six missed none of
 	any. Five, a digit past the least that never missed.
 */
@@ -1045,15 +1045,15 @@ long	lzu_setup			();
 long	lzu_takedown		();
 
 // The most places an answer's order of magnitude may reach beyond the
-//	working precision: the whole places of a large answer, or the noughts
+//	working precision: the whole places of a large answer, or the zeros
 //	after the point of a small one that keeps its significant digits, as
 //	a quotient does. An answer past it is refused before any of it is
 //	worked out: the result zeroed, kTooLarge returned, and kfInfinity set
-//	if it was too large. One too small that would round to nought anyway
-//	is nought, promptly. The default is the most digits number entry
+//	if it was too large. One too small that would round to zero anyway
+//	is zero, promptly. The default is the most digits number entry
 //	accepts; a host may raise or lower it, for the whole process, before
 //	a second thread starts. Answers the previous limit, and a limit of
-//	nought or less puts back the default...
+//	zero or less puts back the default...
 constexpr long	kAnswerLimitPlaces = 100000;
 long	lzu_set_answer_limit	( long lPlaces );
 long	lzu_answer_limit		();		// the limit in force
@@ -1090,7 +1090,7 @@ long	lzi_set_log_newton_from( long lDigits );
 // For the tests: the most places past its stage's width of the iterate,
 //	or past the stage and two of the operand, in any stage of the
 //	logarithm by Newton but the last since the last read, this thread's;
-//	the read sets it back. Nought or less, and LONG_MIN for none...
+//	the read sets it back. Zero or less, and LONG_MIN for none...
 long	lzi_log_newton_overrun	();
 
 // The exponent, in decimal digits either side of one, from which the
@@ -1101,9 +1101,9 @@ long	lzi_set_log_scale_from( long lDigits );
 // Long division on packed limbs: the quotient's digits, least significant
 //	first, and in *pbRemainder whether anything was left over -- and, when
 //	plHalf is given, where twice the remainder stands against the divisor,
-//	-1, 0 or 1, which an odd base needs to round -- lHalfPlus, nought or
+//	-1, 0 or 1, which an odd base needs to round -- lHalfPlus, zero or
 //	one, added to twice the remainder first, for a cut dividend. Answers
-//	false for a base outside two to sixteen, a divisor of nought, or if it
+//	false for a base outside two to sixteen, a divisor of zero, or if it
 //	cannot allocate...
 bool	lzi_packed_divide	( const long* lpDividend, long lDividendLength,
 							  const long* lpDivisor, long lDivisorLength, long lBase,
@@ -1176,7 +1176,7 @@ long	lzi_exactness_proofs	();
 //	-- the bit-burst method -- at the working precision, under a guard of
 //	its own; lz_exp_e takes the same kernel past lzi_exp_split_floor, under
 //	lz_exp_e's guard instead. lFirstChunk sets the first chunk's places,
-//	nought the default, for the tests and for measuring...
+//	zero the default, for the tests and for measuring...
 long	lzi_exp_by_splitting	( CLZNumber* pFraction, CLZNumber* pTarget, long lFirstChunk = 0 );
 
 // For the tests and for measuring, answering the previous setting: the width
@@ -1218,7 +1218,7 @@ long	lzi_root_core_runs		();
 // For the tests: the most places past its working width of any root the
 //	AGM's square root has answered since the last read, which sets it back,
 //	this thread's -- the core of lz_root_2 past its floors and of the
-//	logarithm by the AGM; nought or less, each being rounded, and LONG_MIN
+//	logarithm by the AGM; zero or less, each being rounded, and LONG_MIN
 //	when none was taken...
 long	lzi_root_core_overrun	();
 
@@ -1270,7 +1270,7 @@ long	lzi_sincos_splittings		();
 //	or flagged. A pair that handed every one on would answer the same...
 long	lzi_pair_handoffs			();
 
-// For the tests: the chunks that were not nought in the kernel's last run,
+// For the tests: the chunks that were not zero in the kernel's last run,
 //	this thread's -- each is taken to the nearest, so a remainder of either
 //	sign costs what its size does...
 long	lzi_sincos_last_chunks		();
@@ -1290,13 +1290,13 @@ long	lzi_arcsine_newtons				();
 // For the tests: the most places past its width of Newton's seed as it
 //	is converted, the larger of its text's places and the first stage; or
 //	of the iterate or s and c in any stage but the last, since the last
-//	read, this thread's; the read sets it back. Nought or less, LONG_MIN
+//	read, this thread's; the read sets it back. Zero or less, LONG_MIN
 //	for none...
 long	lzi_angle_newton_overrun		();
 
 // For the tests: the most places past the first cycle's width of the two
 //	means lz_agm takes into it, since the last read, this thread's; the read
-//	sets it back. Nought or less, LONG_MIN for none...
+//	sets it back. Zero or less, LONG_MIN for none...
 long	lzi_agm_first_overrun			();
 
 // For the tests: the cycles this thread's calls of lz_agm have taken...
@@ -1329,7 +1329,7 @@ void	lzi_packed_multiply_counts		( long* plMultiplications, long* plFolds );
 //	floor. The split count is for the tests, to know the recursion ran...
 // The product of two digit arrays by lz_multiply's own dispatch, every tier
 //	included: lpProduct holds lLeftLength + lRightLength digits, zeroed, and
-//	neither length is nought. CLZNumber's base conversion multiplies this
+//	neither length is zero. CLZNumber's base conversion multiplies this
 //	way past its floor...
 void	lzi_multiply_digit_arrays	( const long* lpLeft, long lLeftLength,
 									  const long* lpRight, long lRightLength,
@@ -1445,7 +1445,7 @@ long	lz_agm				( CLZNumber* leftOperand, CLZNumber* rightOperand, CLZNumber* tar
 	not-a-number among the values makes the answer a not-a-number,
 	since each of the three needs a sign the engine may not hold. The
 	geometric and harmonic means refuse a negative value (kFailed) and
-	answer nought for a nought.
+	answer zero for a zero.
 */
 long	lz_amean			( CLZNumber** values, long count, CLZNumber* targetNumber );
 long	lz_arccosecant			( CLZNumber* leftOperand, CLZNumber* targetNumber = nullptr );
@@ -1591,7 +1591,7 @@ long	lz_tangent			( CLZNumber* leftOperand, CLZNumber* targetNumber = nullptr );
 
 	Stage 2a, 2026-10-22, adds lzc_arg, the argument: lz_arctangent2 of
 	the imaginary part over the real one, in (-pi, pi] and in radians for
-	now, 0 for nought. Its answer is real, so its target is required as
+	now, 0 for zero. Its answer is real, so its target is required as
 	lzc_abs's is; a not-a-number or the point at infinity has no angle,
 	and answers a not-a-number.
 */
@@ -1614,7 +1614,7 @@ long	lzc_negate			( CLZComplex* leftOperand, CLZComplex* targetNumber = nullptr 
 	theta, the angle read in the host's unit -- stage 3, 2026-10-22. Each
 	part correctly rounded, half-even, at the working precision in places,
 	and exact where the mathematics is: at whole quarter turns the parts
-	are r, -r and an exact nought, so 1 |/ 180 degrees is -1 + 0i. A
+	are r, -r and an exact zero, so 1 |/ 180 degrees is -1 + 0i. A
 	negative modulus is taken as it is. The answer is in the modulus's
 	base, an angle in another brought into it. The target is required,
 	kFailed if null; a missing operand is refused the same way. A
@@ -1631,7 +1631,7 @@ long	lzc_polar			( CLZNumber* modulus, CLZNumber* angle, CLZComplex* targetNumbe
 	exponential's angle in radians whatever the angle unit. The cut is
 	the negative real axis, taken from the +0 side: ln(-1) is pi i and
 	sqrt(-4) is 0 + 2i, exactly. On the real axis each answers as the
-	real function does, with an exact nought beside it. ln 0 is refused,
+	real function does, with an exact zero beside it. ln 0 is refused,
 	kUndefinedResult, and an exponential past the answer limit, kTooLarge,
 	each answering the point at infinity. The target is optional.
 */
@@ -1645,9 +1645,9 @@ long	lzc_root_2			( CLZComplex* leftOperand, CLZComplex* targetNumber = nullptr 
 	places. The circular six read the whole complex angle in the host's
 	unit, so z degrees is z pi / 180, both parts; the hyperbolic six are in
 	radians whatever the unit. On the real axis each answers as the real
-	function does, with an exact nought beside it, and a pole there is the
+	function does, with an exact zero beside it, and a pole there is the
 	point at infinity; in a unit, a part whose sine or cosine is exactly
-	nought is an exact nought, so cos(90 + i) degrees is 0 - 0.01745...i.
+	zero is an exact zero, so cos(90 + i) degrees is 0 - 0.01745...i.
 	An answer past the answer limit is refused, kTooLarge, the point at
 	infinity. The target is optional.
 */
@@ -1668,18 +1668,18 @@ long	lzc_hypercosecant	( CLZComplex* leftOperand, CLZComplex* targetNumber = nul
 	The power, the roots and the base's exponential -- stage 5b,
 	2026-10-22. lzc_power is z^w, the principal value e^(w ln z), w
 	complex; lzc_raise_n z^n for a whole n, a fraction refused; lzc_root_n
-	the principal root of complex order w, z^(1/w), order nought refused;
+	the principal root of complex order w, z^(1/w), order zero refused;
 	lzc_root_3 the cube root; lzc_exp_b b^z, b the base z is written in.
 	Each part correctly rounded, half-even, at the working precision in
 	places, and exact where the mathematics is: (2 + i)^3 is 2 + 11i, its
 	cube root 2 + i, the square root of -4 exactly 2i, and (-8)^(1/3) is
 	1 + 1.732...i, its real part exactly one, in a base that holds a
 	third. On the real axis each answers as its real function does, to
-	the character, an exact nought beside -- so an odd root of a negative
+	the character, an exact zero beside -- so an odd root of a negative
 	real is the real root, the cube root of -8 being -2 -- and a negative
-	base to any other real power is the principal value. Nought to w is
-	nought where Re w is past nought, the point at infinity where it is
-	below, and refused where it is nought; anything to nought is one. An
+	base to any other real power is the principal value. Zero to w is
+	zero where Re w is past zero, the point at infinity where it is
+	below, and refused where it is zero; anything to zero is one. An
 	answer past the answer limit is refused, kTooLarge, the point at
 	infinity. The target is optional.
 */
@@ -1695,10 +1695,10 @@ long	lzc_exp_b			( CLZComplex* leftOperand, CLZComplex* targetNumber = nullptr )
 	lz_log_n takes them; lzc_log_b the logarithm to the base z is written
 	in. The principal value, each part correctly rounded, half-even, at
 	the working precision in places, exact where the mathematics is:
-	log_i(-1) is exactly 2. On the real axis, base and value past nought,
+	log_i(-1) is exactly 2. On the real axis, base and value past zero,
 	each answers as its real function does, to the character, and with a
-	real base its real part is a real logarithm's. Nought is refused,
-	kUndefinedResult, the point at infinity, as is base nought; base one is
+	real base its real part is a real logarithm's. Zero is refused,
+	kUndefinedResult, the point at infinity, as is base zero; base one is
 	kDivideByZero. The answer is in the base's base. The target is
 	optional.
 */
@@ -1712,9 +1712,9 @@ long	lzc_log_n			( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex
 	at the working precision in places. On a cut the operand's +0 side, as
 	std::complex answers: arcsin 2 is pi/2 + 1.317...i, arcsec 0.5 is
 	1.317...i. On the real axis inside its domain each answers as its real
-	function does, to the character, an exact nought beside. The circular
+	function does, to the character, an exact zero beside. The circular
 	four write the whole complex angle in the thread's unit -- arcsin 2 in
-	degrees is 90 + 75.456...i -- the hyperbolic four in radians. Nought is
+	degrees is 90 + 75.456...i -- the hyperbolic four in radians. Zero is
 	a pole of the four reciprocals, kUndefinedResult, the point at
 	infinity. The target is optional.
 */
@@ -1735,7 +1735,7 @@ long	lzc_archypercosecant( CLZComplex* leftOperand, CLZComplex* targetNumber = n
 	is arctan(1/x). On a cut the operand's +0 side, as std::complex
 	answers: arctanh 2 is 0.549... + (pi/2)i, arctan 2i is pi/2 + 0.549...i,
 	arccoth 0 is -(pi/2)i. On the real axis inside its domain each answers
-	as its real function does, to the character, an exact nought beside.
+	as its real function does, to the character, an exact zero beside.
 	The circular two write the whole complex angle in the thread's unit --
 	in degrees arctan(0.6 + 0.8i) has a real part of exactly 45 -- the
 	hyperbolic two in radians. arctanh and arccoth of +-1 and arctan and

@@ -91,7 +91,7 @@ long	lzs_correlation		( CLZNumber** y, CLZNumber** x, long count, CLZNumber* tar
 
 - **`lzs_mean`** is the exact sum over n, rounded once. `lzs_weighted_mean`
   is Σwx / Σw. Negative weights are
-  allowed, but a nought sum of weights is `kUndefinedResult`.
+  allowed, but a zero sum of weights is `kUndefinedResult`.
 - **Sample or population.** `sample` true divides by n − 1; false divides
   by n. A sample of fewer than two points, or a
   population of none, is `kUndefinedResult`.
@@ -106,7 +106,7 @@ long	lzs_correlation		( CLZNumber** y, CLZNumber** x, long count, CLZNumber* tar
   - ŷ = slope·x + intercept, worked out exactly from the sums and rounded
     once, not from the rounded slope and intercept.
   - x̂ inverts the same line. It is `kUndefinedResult` when the slope is
-    nought.
+    zero.
 - **The correlation** r is Sxy / √(Sxx·Syy), with the sign of Sxy. It is
   `kUndefinedResult` when x or y doesn't vary.
 
@@ -131,7 +131,7 @@ long	lzs_normal_inverse	( CLZNumber* p, CLZNumber* targetNumber );	// Φ⁻¹(p)
   (x − μ)/σ, and for the inverse it takes μ + σ·Φ⁻¹(p).
 - **Correctly rounded at every argument**, in every mode. The upper tail
   is its own function, so a host never takes 1 − Φ itself. Far out, a tail
-  rounds to nought at the places, but not in every mode: erfc(30), about
+  rounds to zero at the places, but not in every mode: erfc(30), about
   2.6 × 10⁻³⁹¹, is 0 at 36 places to the nearest, and one in the last place
   rounded toward the ceiling. Beyond where the tail is under a quarter of
   the last place it is known without working it out, so a huge argument
@@ -270,12 +270,12 @@ long	lzn_integrate		( LZNFunction f, void* context,
   the root is correctly rounded. f is the host's, so the engine can't
   promise more than that. For a function made of the engine's correctly
   rounded operations, the signs come out right unless f is close to
-  nought for a long way on both sides of the root. A sign change across a
-  pole, as 1/x has at nought, is narrowed like a root; f's
+  zero for a long way on both sides of the root. A sign change across a
+  pole, as 1/x has at zero, is narrowed like a root; f's
   value there shows it for what it is.
-- **A root where f is exactly nought** is exact: x itself is returned.
+- **A root where f is exactly zero** is exact: x itself is returned.
 - **No sign change.** If the search finds none within a set number of
-  steps, the answer is `kNoSolution`. A minimum, where f touches nought
+  steps, the answer is `kNoSolution`. A minimum, where f touches zero
   without crossing, is one such case. The targets still get the best x
   found, the one before it and f there, for a calculator to show. This is
   the one exception to "the target zeroed on an error".
@@ -283,7 +283,7 @@ long	lzn_integrate		( LZNFunction f, void* context,
 ### Integrating
 
 - **The method is tanh-sinh quadrature.** It converges quickly at high
-  precision and copes with a singularity at an end, as 1/√x at nought,
+  precision and copes with a singularity at an end, as 1/√x at zero,
   without f ever being taken at the end itself.
 - **`places` sets the accuracy, as a calculator's display format would**: places
   after the point, like the engine's precision. Level by level the step
@@ -299,7 +299,7 @@ long	lzn_integrate		( LZNFunction f, void* context,
   The estimate is the quadrature's, and the error is an estimate of how
   far it is from the truth. Both come back at the target's precision.
 - **Lower greater than upper** gives the negative of the reversed
-  integral. **Equal limits** give exactly nought, without calling f.
+  integral. **Equal limits** give exactly zero, without calling f.
 - **Infinite limits are out.** The host substitutes a
   variable to make the interval finite.
 

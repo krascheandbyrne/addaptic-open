@@ -130,7 +130,7 @@ const RoundingMode	kDefaultRoundingMode = RM_round_half_even;
 	How a value is written out.
 
 	RS_positional is what GetStringRep has always done and stays its
-	default: every digit in its place, however many noughts that takes.
+	default: every digit in its place, however many zeros that takes.
 
 	The other two write an exponent, to Elzed's convention -- see
 	lzi_is_exponent_mark. The mark is E where the base leaves E free
@@ -177,7 +177,7 @@ public:
 		wins at the front, in every base**, Rich's call of 2026-10-15: in
 		bases twelve to sixteen, where b or d is also a digit, "0b1" is
 		one in base two, not 0xB1. Write such digits upper case, as the
-		engine writes them -- "0B1" -- or without the leading nought.
+		engine writes them -- "0B1" -- or without the leading zero.
 
 		A double is written "%f" and read as decimal: every whole digit,
 		six places after the point. An infinity is flagged as one, and a
@@ -219,7 +219,7 @@ public:
 		after the leading one for RS_scientific and RS_engineering
 		(SCI and ENG), which is lDigits+1 figures either way. Short
 		values are padded out to the width, long ones rounded down to
-		it, and the mark carries a nought in front of it where the
+		it, and the mark carries a zero in front of it where the
 		value has no integer part -- a display shows 0.50, not .5.
 
 		**The rounding is done to a copy.** A calculator in FIX 2 reads
@@ -318,7 +318,7 @@ public:
 		Long division is what needs it: a quotient whose remainder is
 		exactly half the divisor has that tail, and Round() reading the
 		digits alone would take it for less than half. In an even base
-		half a place is a digit and a run of noughts, so this is plain
+		half a place is a digit and a run of zeros, so this is plain
 		Round() there.
 	*/
 
