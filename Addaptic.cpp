@@ -30,7 +30,9 @@ long glNewBase = 0;
 //	Function prototypes
 ///////////////////////////////////////////////////////////
 
-bool NeedsSecondOperand( char c_operand );
+bool NeedsSecondOperand( char* operation );
+bool IsCoordinatePair( const char* operation );
+char* DoCoordinatePair( char* firstOperand, char* operation, char* secondOperand );
 void DoOperation( char* firstOperand, char* operation, char* secondOperand, CLZNumber* result );
 bool ReadLine( char* szBuffer, long lSize );
 
@@ -114,7 +116,7 @@ int main(int /* argc */, char* /* argv */[])
 		}
 
 		// Get the second operand...
-		if ( NeedsSecondOperand( operation[ 0 ] ) )
+		if ( NeedsSecondOperand( operation ) )
 		{
 			cout << "second operand >> ";
 			cout.flush();
@@ -133,6 +135,18 @@ int main(int /* argc */, char* /* argv */[])
 		if ( secondOperand[ 0 ] != '\0' )
 		{
 			lOperandCount++;
+		}
+
+		// A coordinate pair is complex, and shown as one: ( x |_ y )...
+		if ( IsCoordinatePair( operation ) )
+		{
+			::free( theAnswer );
+			theAnswer = DoCoordinatePair( firstOperand, operation, secondOperand );
+
+			if ( theAnswer != nullptr )
+				printf( "\n%s %s %s = %s\n\n", firstOperand, operation, secondOperand, theAnswer );
+
+			continue;
 		}
 
 		// Clear the result number...
@@ -216,12 +230,15 @@ bool ReadLine( char* szBuffer, long lSize )
 	return (i_char != EOF) || (l_index > 0) || (l_dropped > 0);
 }
 
-bool NeedsSecondOperand( char c_operand )
+bool NeedsSecondOperand( char* operation )
 {
     bool b_needsSecondOperand = true;
 
+	if ( IsCoordinatePair( operation ) )
+		return true;
+
 	// Check the operation...
-	switch ( c_operand )
+	switch ( operation[ 0 ] )
 	{
 	case '|':	// absolute value
 	case 'L':	// log via Taylor series
@@ -271,6 +288,47 @@ bool NeedsSecondOperand( char c_operand )
 	}
 
 	return b_needsSecondOperand;
+}
+
+/*
+	|_ and |/ build a complex value from two reals, as Elzed's operators of
+	the same names do: x |_ y from its parts, r |/ theta from a modulus and
+	an angle, in radians -- the bench has no angle setting. The answer is
+	written in rectangular form, every digit, and is a malformed operand
+	to the real operators if chained with r.
+*/
+
+bool IsCoordinatePair( const char* operation )
+{
+	return (operation[ 0 ] == '|') && ((operation[ 1 ] == '_') || (operation[ 1 ] == '/')) && (operation[ 2 ] == '\0');
+}
+
+char* DoCoordinatePair( char* firstOperand, char* operation, char* secondOperand )
+{
+	size_t	l_size = ::strlen( firstOperand ) + ::strlen( secondOperand ) + 8;
+	char*	cp_text = static_cast<char*>(::malloc( l_size ));
+
+	if ( cp_text == nullptr )
+		return nullptr;
+
+	::snprintf( cp_text, l_size, "%s %s %s", firstOperand, operation, secondOperand );
+
+	CLZComplex	pair;
+
+	if ( glNewBase )
+	{
+		pair.m_real.SetBase( glNewBase, false );
+		pair.m_imag.SetBase( glNewBase, false );
+	}
+
+	long	l_code = lzc_assign( &pair, cp_text );
+
+	::free( cp_text );
+
+	if ( l_code != kNoError )
+		printf( "\n(code %ld)", l_code );
+
+	return lzc_string_rep( &pair );
 }
 
 void DoOperation( char* firstOperand, char* operation, char* secondOperand, CLZNumber* result )

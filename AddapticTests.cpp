@@ -24862,6 +24862,431 @@ static void TestAgmOperandsNarrowed()
 	glWorkingPrecision = l_saved;
 }
 
+/*
+	**Coordinate pairs** -- 2026-12-12: lzc_assign reads Elzed's
+	( x |_ y ) and ( r |/ theta ), and lzc_string_rep and lzc_display_rep
+	write them. Every expectation here is either the engine's own real
+	reader or writer on the same text, a spelling that follows from the
+	rule, or lzc_polar on the same parts. The one figure the engine
+	computes, atan2(4, 3) in degrees to 36 places, was generated in
+	Python's decimal and checked there by sin a = 4/5.
+*/
+
+static std::string PairText( CLZComplex* pValue, CoordinateForm cfForm = CF_rectangular,
+							 RenderStyle rsStyle = RS_positional )
+{
+	char*		cp_text = lzc_string_rep( pValue, cfForm, rsStyle );
+	std::string	s_text = (cp_text != nullptr) ? cp_text : "(null)";
+
+	::free( cp_text );
+
+	return s_text;
+}
+
+static std::string PairDisplay( CLZComplex* pValue, CoordinateForm cfForm, RenderStyle rsStyle, long lDigits )
+{
+	char*		cp_text = lzc_display_rep( pValue, cfForm, rsStyle, lDigits );
+	std::string	s_text = (cp_text != nullptr) ? cp_text : "(null)";
+
+	::free( cp_text );
+
+	return s_text;
+}
+
+static std::string NumberText( CLZNumber* pNumber )
+{
+	char*		cp_text = pNumber->GetStringRep();
+	std::string	s_text = (cp_text != nullptr) ? cp_text : "(null)";
+
+	::free( cp_text );
+
+	return s_text;
+}
+
+// A pair read from cpText into a target set to lBase...
+static long ReadPair( CLZComplex* pValue, const char* cpText, long lBase )
+{
+	pValue->m_real.SetBase( lBase, false );
+	pValue->m_imag.SetBase( lBase, false );
+
+	return lzc_assign( pValue, cpText );
+}
+
+static void TestCoordinatePairs()
+{
+	Banner( "coordinate pairs: ( x |_ y ) and ( r |/ theta )" );
+
+	char		szDetail[ 320 ];
+	long		l_saved = glWorkingPrecision;
+	AngleUnit	e_savedUnit = geAngleUnit;
+
+	glWorkingPrecision = 36;
+	geAngleUnit = AU_radians;
+
+	// Spellings read, with the base and the rectangular text they make...
+	{
+		struct { const char* szText; long lBase; long lAnswerBase; const char* szWritten; } kRead[] =
+		{
+			{ "( 3 |_ 4 )",					10, 10, "( 3 |_ 4 )" },
+			{ "3|_4",						10, 10, "( 3 |_ 4 )" },
+			{ "\t(\t3\t|_\t-4\t)\t",		10, 10, "( 3 |_ -4 )" },
+			{ "  +3 |_ +4  ",				10, 10, "( 3 |_ 4 )" },
+			{ "(-1.5|_-0.25)",				10, 10, "( -1.5 |_ -0.25 )" },
+			{ "7",							10, 10, "7" },
+			{ "  -0.5 ",					10, 10, "-0.5" },
+			{ "( -0.5 |_ 0 )",				10, 10, "-0.5" },
+			{ "( 0 |_ 1 )",					10, 10, "( 0 |_ 1 )" },
+			{ "( 0x1F |_ 7 )",				10, 16, "( 1F |_ 7 )" },
+			{ "( 7 |_ 0x1F )",				10, 16, "( 7 |_ 1F )" },
+			{ "( 0x1F |_ 0h7 )",			10, 16, "( 1F |_ 7 )" },
+			{ "( -0x1F |_ 7 )",				10, 16, "( -1F |_ 7 )" },
+			{ "( 7 |_ +0x1F )",				10, 16, "( 7 |_ 1F )" },
+			{ "( 0b101 |_ -11 )",			10,  2, "( 101 |_ -11 )" },
+			{ "0d10 |_ 5",					16, 10, "( 10 |_ 5 )" },
+			{ "( 1E3 |_ 2X-2 )",			10, 10, "( 1000 |_ 0.02 )" },
+			{ "( 1x5 |_ 2 )",				10, 10, "( 100000 |_ 2 )" },
+			{ "( 1E |_ 2 )",				16, 16, "( 1E |_ 2 )" },
+			{ "( 1.8X1 |_ F )",				16, 16, "( 18 |_ F )" },
+			{ "( D.6 |_ E )",				12, 12, "( D.6 |_ E )" },
+			{ "( 12 |_ 0.0000000000000000000000000000000000000000001 )", 10, 10,
+			  "( 12 |_ 0.0000000000000000000000000000000000000000001 )" },
+			{ "( 3.14159265358979323846264338327950288419716939937510582097494 |_ -2 )", 10, 10,
+			  "( 3.14159265358979323846264338327950288419716939937510582097494 |_ -2 )" },
+		};
+
+		long	l_wrong = 0;
+		std::string	s_first;
+
+		for ( const auto& c : kRead )
+		{
+			CLZComplex	z;
+			long		l_code = ReadPair( &z, c.szText, c.lBase );
+			std::string	s_got = PairText( &z );
+
+			if ( (l_code != kNoError) || (s_got != c.szWritten) ||
+				 (z.m_real.m_lBase != c.lAnswerBase) || (z.m_imag.m_lBase != c.lAnswerBase) ||
+				 z.m_real.FlagIsOn( kfQNaN ) || z.m_imag.FlagIsOn( kfQNaN ) )
+			{
+				if ( l_wrong++ == 0 )
+					s_first = std::string( c.szText ) + " -> " + s_got;
+			}
+		}
+
+		::snprintf( szDetail, sizeof( szDetail ), (l_wrong == 0) ? "all %ld" : "%ld of %ld wrong, first %s",
+					(l_wrong == 0) ? static_cast<long>( sizeof( kRead ) / sizeof( kRead[ 0 ] ) ) : l_wrong,
+					static_cast<long>( sizeof( kRead ) / sizeof( kRead[ 0 ] ) ), s_first.c_str() );
+		CheckTrue( "pairs read", l_wrong == 0, szDetail );
+	}
+
+	// Text refused, each part zero and a not-a-number, in the target's
+	//	base...
+	{
+		struct { const char* szText; long lCode; } kRefused[] =
+		{
+			{ "(3)", kFailed },					{ "( 3 |_ )", kFailed },			{ "|_ 4", kFailed },
+			{ "3 |- 4", kFailed },				{ "3 | 4", kFailed },				{ "3 |", kFailed },
+			{ "( 3 |_ 4", kFailed },			{ "3 |_ 4 )", kFailed },			{ "((3 |_ 4))", kFailed },
+			{ "3 |_ 4 |_ 5", kFailed },			{ "3 |_ 4 |/ 5", kFailed },			{ "", kFailed },
+			{ " \t ", kFailed },				{ "()", kFailed },					{ "( 1 2 |_ 3 )", kFailed },
+			{ "( 1 |_ 2 3 )", kFailed },		{ "3 |_ 4x", kFailed },				{ "3 |_ 9", kFailed },
+			{ "( 0x1F |_ 0b1 )", kBaseMismatch },	{ "( 0d10 |_ 0x7 )", kBaseMismatch },
+			{ "( 0t1 |/ 0o2 )", kBaseMismatch },	{ nullptr, kFailed },
+		};
+
+		long	l_wrong = 0;
+		std::string	s_first;
+
+		for ( const auto& c : kRefused )
+		{
+			CLZComplex	z;
+			long		l_base = (c.szText != nullptr) && (::strcmp( c.szText, "3 |_ 9" ) == 0) ? 8 : 10;
+			long		l_code = ReadPair( &z, c.szText, l_base );
+
+			if ( (l_code != c.lCode) || !z.m_real.FlagIsOn( kfQNaN ) || !z.m_imag.FlagIsOn( kfQNaN ) ||
+				 (z.m_real.m_lBase != l_base) || (z.m_imag.m_lBase != l_base) )
+			{
+				if ( l_wrong++ == 0 )
+					s_first = std::string( (c.szText != nullptr) ? c.szText : "(null)" ) + " code " + std::to_string( l_code );
+			}
+		}
+
+		CLZComplex	held;
+
+		held.m_real.Assign( "5" );
+		held.m_real.SetConstant();
+
+		bool	b_others = (lzc_assign( nullptr, "( 1 |_ 2 )" ) == kFailed) &&
+						   (lzc_assign( &held, "( 1 |_ 2 )" ) == kTargetIsConstant) && (NumberText( &held.m_real ) == "5");
+
+		::snprintf( szDetail, sizeof( szDetail ), "%ld of %ld wrong%s%s; null and constant targets %s", l_wrong,
+					static_cast<long>( sizeof( kRefused ) / sizeof( kRefused[ 0 ] ) ),
+					(l_wrong != 0) ? ", first " : "", s_first.c_str(), b_others ? "refused" : "NOT refused" );
+		CheckTrue( "text refused", (l_wrong == 0) && b_others, szDetail );
+	}
+
+	// Round trips in every base: the rectangular text reads back as the
+	//	identical value, and each part as Assign reads the same text...
+	{
+		static const char	kDigits[] = "0123456789ABCDEF";
+		std::uint64_t		l_state = 20261212;
+		long				l_cases = 0;
+		long				l_wrong = 0;
+		std::string			s_first;
+
+		auto	fnNext = [ & ]( std::uint64_t lLimit ) -> std::uint64_t
+		{
+			l_state = l_state * 6364136223846793005ULL + 1442695040888963407ULL;
+
+			return (l_state >> 33) % lLimit;
+		};
+
+		// A part of up to sixty digits, its mark anywhere, in base lBase --
+		//	ten and eleven written D and E in base twelve...
+		auto	fnPart = [ & ]( long lBase ) -> std::string
+		{
+			std::string	s_part = (fnNext( 3 ) == 0) ? "-" : "";
+			long		l_digits = 1 + static_cast<long>( fnNext( 60 ) );
+			long		l_mark = static_cast<long>( fnNext( static_cast<std::uint64_t>( l_digits + 1 ) ) );
+
+			for ( long i = 0; i < l_digits; i++ )
+			{
+				if ( i == l_mark )
+					s_part += (i == 0) ? "0." : ".";
+
+				long	l_digit = static_cast<long>( fnNext( static_cast<std::uint64_t>( lBase ) ) );
+
+				s_part += ((lBase == 12) && (l_digit >= 10)) ? ((l_digit == 10) ? 'D' : 'E') : kDigits[ l_digit ];
+			}
+
+			return s_part;
+		};
+
+		for ( long l_base = 2; l_base <= 16; l_base++ )
+		{
+			for ( long n = 0; n < 40; n++ )
+			{
+				std::string	s_real = fnPart( l_base );
+				std::string	s_imag = (n % 8 == 0) ? "0" : fnPart( l_base );
+				std::string	s_text = "( " + s_real + " |_ " + s_imag + " )";
+				CLZComplex	z;
+				CLZComplex	again;
+				CLZNumber	real;
+				CLZNumber	imag;
+
+				ReadPair( &z, s_text.c_str(), l_base );
+				real.SetBase( l_base, false );
+				imag.SetBase( l_base, false );
+				real.Assign( s_real.c_str() );
+				imag.Assign( s_imag.c_str() );
+
+				std::string	s_written = PairText( &z );
+
+				ReadPair( &again, s_written.c_str(), l_base );
+
+				bool	b_right = (NumberText( &z.m_real ) == NumberText( &real )) &&
+								  (NumberText( &z.m_imag ) == NumberText( &imag )) &&
+								  (PairText( &again ) == s_written) &&
+								  (lz_compare( &again.m_real, &real ) == kEqual) &&
+								  (lz_compare( &again.m_imag, &imag ) == kEqual) &&
+								  (again.m_real.m_lBase == l_base);
+
+				// Scientific and engineering read back to the same value...
+				for ( RenderStyle rs : { RS_scientific, RS_engineering } )
+				{
+					char*		cp_styled = lzc_string_rep( &z, CF_rectangular, rs );
+					CLZComplex	styled;
+
+					ReadPair( &styled, cp_styled, l_base );
+					b_right = b_right && (lz_compare( &styled.m_real, &real ) == kEqual) &&
+							  (lz_compare( &styled.m_imag, &imag ) == kEqual);
+					::free( cp_styled );
+				}
+
+				l_cases++;
+
+				if ( !b_right && (l_wrong++ == 0) )
+					s_first = "base " + std::to_string( l_base ) + " " + s_text + " -> " + s_written;
+			}
+		}
+
+		::snprintf( szDetail, sizeof( szDetail ), (l_wrong == 0) ? "all %ld, every base" : "%ld wrong, first %s",
+					(l_wrong == 0) ? l_cases : l_wrong, s_first.c_str() );
+		CheckTrue( "round trips", l_wrong == 0, szDetail );
+	}
+
+	// Polar text is lzc_polar of its parts, in the thread's unit...
+	{
+		struct { AngleUnit eUnit; long lBase; const char* szR; const char* szTheta; } kPolar[] =
+		{
+			{ AU_radians, 10, "2.5", "0.75" },		{ AU_radians, 10, "-3", "-2.5" },
+			{ AU_degrees, 10, "1.25", "33.5" },		{ AU_grads, 10, "7", "-150" },
+			{ AU_millicles, 10, "0.5", "123.25" },	{ AU_degrees, 16, "1A.8", "2D" },
+			{ AU_radians, 7, "3.5", "1.25" },		{ AU_degrees, 2, "101.1", "-1110" },
+		};
+
+		long	l_wrong = 0;
+		std::string	s_first;
+
+		for ( const auto& c : kPolar )
+		{
+			geAngleUnit = c.eUnit;
+
+			CLZComplex	z;
+			CLZComplex	direct;
+			CLZNumber	r;
+			CLZNumber	theta;
+			std::string	s_text = "( " + std::string( c.szR ) + " |/ " + c.szTheta + " )";
+
+			r.SetBase( c.lBase, false );
+			theta.SetBase( c.lBase, false );
+			r.Assign( c.szR );
+			theta.Assign( c.szTheta );
+
+			long	l_code = ReadPair( &z, s_text.c_str(), c.lBase );
+
+			lzc_polar( &r, &theta, &direct );
+
+			if ( (l_code != kNoError) || (PairText( &z ) != PairText( &direct )) || (z.m_real.m_lBase != c.lBase) )
+			{
+				if ( l_wrong++ == 0 )
+					s_first = s_text + " -> " + PairText( &z );
+			}
+		}
+
+		// Exact where the mathematics is: a half turn in every unit...
+		struct { AngleUnit eUnit; const char* szText; const char* szWritten; } kExact[] =
+		{
+			{ AU_degrees, "1 |/ 180", "-1" },		{ AU_grads, "1 |/ 200", "-1" },
+			{ AU_millicles, "1 |/ 500", "-1" },		{ AU_radians, "( 2.5 |/ 0 )", "2.5" },
+			{ AU_degrees, "( 2 |/ 90 )", "( 0 |_ 2 )" },	{ AU_degrees, "( 4 |/ -90 )", "( 0 |_ -4 )" },
+			{ AU_degrees, "( 2 |/ 30 )", "( 1.732050807568877293527446341505872367 |_ 1 )" },
+		};
+
+		for ( const auto& c : kExact )
+		{
+			geAngleUnit = c.eUnit;
+
+			CLZComplex	z;
+
+			ReadPair( &z, c.szText, 10 );
+
+			if ( PairText( &z ) != c.szWritten )
+			{
+				if ( l_wrong++ == 0 )
+					s_first = std::string( c.szText ) + " -> " + PairText( &z );
+			}
+		}
+
+		geAngleUnit = AU_radians;
+
+		::snprintf( szDetail, sizeof( szDetail ), (l_wrong == 0) ? "all %ld" : "%ld wrong, first %s",
+					(l_wrong == 0) ? static_cast<long>( sizeof( kPolar ) / sizeof( kPolar[ 0 ] ) +
+														sizeof( kExact ) / sizeof( kExact[ 0 ] ) ) : l_wrong,
+					s_first.c_str() );
+		CheckTrue( "polar text is lzc_polar", l_wrong == 0, szDetail );
+	}
+
+	// The writers: Elzed's spacing, the plain real, polar from lzc_abs and
+	//	lzc_arg, and the display widths...
+	{
+		long		l_wrong = 0;
+		std::string	s_first;
+
+		auto	fnExpect = [ & ]( const std::string& sGot, const std::string& sWant )
+		{
+			if ( (sGot != sWant) && (l_wrong++ == 0) )
+				s_first = sGot + " for " + sWant;
+		};
+
+		CLZComplex	z;
+
+		ReadPair( &z, "( 3 |_ 4 )", 10 );
+		fnExpect( PairDisplay( &z, CF_rectangular, RS_positional, 2 ), "( 3.00 |_ 4.00 )" );
+		fnExpect( PairDisplay( &z, CF_polar, RS_positional, 3 ), "( 5.000 |/ 0.927 )" );
+
+		geAngleUnit = AU_degrees;
+		fnExpect( PairDisplay( &z, CF_polar, RS_positional, 6 ), "( 5.000000 |/ 53.130102 )" );
+		fnExpect( PairText( &z, CF_polar ), "( 5 |/ 53.130102354155978703144387440906589342 )" );
+		geAngleUnit = AU_radians;
+
+		ReadPair( &z, "( 12345 |_ -0.000123 )", 10 );
+		fnExpect( PairDisplay( &z, CF_rectangular, RS_scientific, 2 ), "( 1.23E4 |_ -1.23E-4 )" );
+		fnExpect( PairDisplay( &z, CF_rectangular, RS_engineering, 2 ), "( 12.3E3 |_ -123E-6 )" );
+		fnExpect( PairText( &z, CF_rectangular, RS_scientific ), "( 1.2345E4 |_ -1.23E-4 )" );
+
+		// An imaginary part of exactly zero is a plain real, in either form
+		//	and either writer; one that only displays as zero is a pair...
+		ReadPair( &z, "( 5 |_ 0 )", 10 );
+		fnExpect( PairText( &z ), "5" );
+		fnExpect( PairText( &z, CF_polar ), "5" );
+		fnExpect( PairDisplay( &z, CF_polar, RS_positional, 6 ), "5.000000" );
+
+		ReadPair( &z, "( 1 |_ 0.00000000000000000000000000000000000000000000000001 )", 10 );
+		fnExpect( PairDisplay( &z, CF_rectangular, RS_positional, 6 ), "( 1.000000 |_ 0.000000 )" );
+
+		// Polar is lzc_abs and lzc_arg, whatever the base and unit...
+		struct { AngleUnit eUnit; long lBase; const char* szText; } kPolar[] =
+		{
+			{ AU_radians, 10, "( -1.5 |_ 2.25 )" },		{ AU_degrees, 10, "( -1 |_ -1 )" },
+			{ AU_grads, 16, "( A.8 |_ -3 )" },			{ AU_millicles, 7, "( 3 |_ 6.5 )" },
+			{ AU_degrees, 2, "( -101 |_ 11.1 )" },
+		};
+
+		for ( const auto& c : kPolar )
+		{
+			geAngleUnit = c.eUnit;
+			ReadPair( &z, c.szText, c.lBase );
+
+			CLZNumber	modulus;
+			CLZNumber	angle;
+
+			lzc_abs( &z, &modulus );
+			lzc_arg( &z, &angle );
+			fnExpect( PairText( &z, CF_polar ), "( " + NumberText( &modulus ) + " |/ " + NumberText( &angle ) + " )" );
+		}
+
+		geAngleUnit = AU_radians;
+
+		// Nothing to write: a null value, or parts in two bases...
+		CLZComplex	mixed;
+
+		mixed.m_real.Assign( "1" );
+		mixed.m_imag.SetBase( 16, false );
+		mixed.m_imag.Assign( "1" );
+
+		bool	b_null = (lzc_string_rep( nullptr ) == nullptr) && (lzc_string_rep( &mixed ) == nullptr) &&
+						 (lzc_display_rep( &mixed, CF_polar, RS_positional, 4 ) == nullptr);
+
+		::snprintf( szDetail, sizeof( szDetail ), "%ld wrong%s%s; nothing written for null or two bases: %s",
+					l_wrong, (l_wrong != 0) ? ", first " : "", s_first.c_str(), b_null ? "yes" : "NO" );
+		CheckTrue( "writers", (l_wrong == 0) && b_null, szDetail );
+	}
+
+	// The target's rounding mode and digit left as they were, read or
+	//	refused...
+	{
+		bool	b_kept = true;
+
+		for ( const char* cp_text : { "( 1.25 |_ 2 )", "( 1 |/ 2 )", "3 |-" } )
+		{
+			CLZComplex	z;
+
+			z.m_real.SetRoundingMode( RM_round_floor );
+			z.m_imag.SetRoundingMode( RM_round_ceiling );
+			z.m_real.SetRoundingDigit( RD_digit_zero );
+			lzc_assign( &z, cp_text );
+
+			b_kept = b_kept && (z.m_real.OwnMode() == RM_round_floor) && (z.m_imag.OwnMode() == RM_round_ceiling) &&
+					 (z.m_real.OwnDigit() == RD_digit_zero);
+		}
+
+		CheckTrue( "the target's rounding kept", b_kept, b_kept ? "read, polar and refused" : "a setting moved" );
+	}
+
+	geAngleUnit = e_savedUnit;
+	glWorkingPrecision = l_saved;
+}
+
 int main()
 {
 	lzu_setup();
@@ -24981,6 +25406,7 @@ int main()
 	TestLogNewtonAtItsWidths();
 	TestAngleNewtonAtItsWidths();
 	TestAgmOperandsNarrowed();
+	TestCoordinatePairs();
 
 	printf( "\n=====================================\n" );
 	printf( "Below the %d-digit target:\n", kAccuracyTarget );

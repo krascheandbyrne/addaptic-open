@@ -296,6 +296,21 @@ long CLZNumber::AlignStorage( unsigned long lDigitsLength, unsigned long lExpone
 }
 
 
+static long lzi_prefix_base( char cIdentifier );		// below, beside the reader
+
+long CLZNumber::TextPrefixBase( const char* cpText )
+{
+	if ( cpText == nullptr )
+		return 0;
+
+	const char*	p = cpText;
+
+	if ( (*p == '+') || (*p == '-') )
+		p++;
+
+	return (*p == '0') ? lzi_prefix_base( p[ 1 ] ) : 0;
+}
+
 long CLZNumber::Assign( const char *cpTextNumber )
 {
 	Initialize( cpTextNumber );

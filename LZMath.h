@@ -1748,3 +1748,43 @@ long	lzc_archypertangent	( CLZComplex* leftOperand, CLZComplex* targetNumber = n
 long	lzc_archypercotangent( CLZComplex* leftOperand, CLZComplex* targetNumber = nullptr );
 long	lzc_square			( CLZComplex* leftOperand, CLZComplex* targetNumber = nullptr );
 long	lzc_subtract		( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex* targetNumber = nullptr );
+
+/*
+	**Coordinate pairs**, 2026-12-12: a complex value read and written in
+	Elzed's notation, ( x |_ y ) for rectangular coordinates and
+	( r |/ theta ) for polar ones. Storage is unchanged, rectangular.
+
+	lzc_assign reads ( x |_ y ), ( r |/ theta ) or a plain real -- the
+	parentheses may be left off a pair, spaces and tabs go anywhere but
+	inside a number, and each part is read by CLZNumber::Assign. The pair
+	has one base: a prefix on either part sets it and the other part is
+	read in it, two prefixes must agree (kBaseMismatch if not), and with
+	none both are read in the target's base. Rectangular text is read
+	exactly, every digit kept; polar text is lzc_polar of its two parts,
+	theta in the thread's angle unit. Malformed text, empty text or null
+	is kFailed. A refused text leaves both parts zero, flagged
+	not-a-number; a null target is kFailed and nothing is written. The
+	target's rounding mode and digit are left as they were.
+
+	lzc_string_rep writes every digit each part holds, and the
+	rectangular form reads back as the identical value. lzc_display_rep
+	writes each part at lDigits, as GetDisplayRep does, rounding a copy.
+	An imaginary part of exactly zero writes the real part alone, in
+	either form; otherwise the text is ( x |_ y ) or ( r |/ theta ),
+	spaced as Elzed spaces it. The polar form is lzc_abs and lzc_arg, in
+	the thread's angle unit, at the working precision: it does not read
+	back exactly, so copy and store values in the rectangular form.
+	Neither writer reads the flags. Each answers a string the caller frees
+	with free(), or nullptr for a null value or one whose parts are in two
+	bases.
+*/
+enum CoordinateForm
+{
+	CF_rectangular,		// ( x |_ y )
+	CF_polar			// ( r |/ theta ), theta in the thread's angle unit
+};
+
+long	lzc_assign			( CLZComplex* targetNumber, const char* cpText );
+char*	lzc_string_rep		( CLZComplex* value, CoordinateForm cfForm = CF_rectangular,
+							  RenderStyle rsStyle = RS_positional );
+char*	lzc_display_rep		( CLZComplex* value, CoordinateForm cfForm, RenderStyle rsStyle, long lDigits );

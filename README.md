@@ -150,6 +150,18 @@ theoretic transform from 130,870. Everything else is bootstrapped from those:
   `lzc_arccotangent`, `lzc_archypertangent` and `lzc_archypercotangent`,
   arccot being arctan(1/z) — in degrees arctan(0.4 + 0.2i) has a real part of
   exactly 22.5.
+- **Complex numbers as text** — *new in 1.4.0*: `lzc_assign` reads a value in
+  the coordinate-pair notation of Addaptic's sibling Elzed, `( x |_ y )` for
+  rectangular coordinates and `( r |/ θ )` for polar ones, θ in the thread's
+  angle unit; `lzc_string_rep` writes every digit and `lzc_display_rep` a
+  display at a chosen width, in either form (`CF_rectangular` or `CF_polar`).
+  Each part is read and written as a real number is, prefixes and exponents
+  included, and a pair has one base, which a prefix on either part sets. A
+  value whose imaginary part is exactly zero is written as a plain real, so
+  `( 1 |/ 180 )` in degrees reads back as `-1`. Rectangular text reads back as
+  the identical value; polar text, its modulus and angle each rounded, does
+  not, so copy and store values in the rectangular form. Storage is
+  rectangular either way.
 
 Every function takes an optional target: pass one and the result lands there,
 omit it and the left operand is updated in place. Constant-flagged numbers are
@@ -432,6 +444,7 @@ position, which is usually the interesting part.
 | `%` | modulo | `:` | trim (`1` leading, `2` trailing, else all) |
 | `R` | round | `0` | round integral |
 | `9` | round last digit | | |
+| `\|_` | the complex value *x* + *yi*, as ( x \|_ y ) | `\|/` | the complex value from a modulus and an angle in radians |
 
 The three rounding operators take a mode letter as the second operand:
 `D` down, `u` half-up, `e` half-even, `d` half-down, `o` half-odd,
@@ -466,9 +479,10 @@ to them.
 
 ## Versions
 
-This is Addaptic **1.3.0**, which adds the math and statistics functions;
-1.2.0 added the programmer functions, and 1.1.0 the finance functions, to the
-first numbered release, 1.0.0. Releases are numbered
+This is Addaptic **1.4.0**, which reads and writes complex numbers as
+coordinate pairs; 1.3.0 added the math and statistics functions, 1.2.0 the
+programmer functions, and 1.1.0 the finance functions, to the first numbered
+release, 1.0.0. Releases are numbered
 by [semantic versioning](https://semver.org): the major number moves for a
 change that can break a caller, the minor for something added, and the last
 for a fix. A fix may change an answer, one that was not correctly rounded

@@ -18,6 +18,7 @@
 #include <map>
 #include <numeric>
 #include <set>
+#include <string>
 #include <tuple>
 #include <vector>
 #include <algorithm>
@@ -29394,4 +29395,201 @@ long lzc_subtract( CLZComplex* leftOperand, CLZComplex* rightOperand, CLZComplex
 	lResult = lz_subtract( &leftOperand->m_real, &rightOperand->m_real, &p_target->m_real );
 
 	return lzi_first_failure( lResult, lz_subtract( &leftOperand->m_imag, &rightOperand->m_imag, &p_target->m_imag ) );
+}
+
+
+/////////////////////////////////////////////////////////////////
+//	Coordinate pairs
+/////////////////////////////////////////////////////////////////
+
+/*
+	**Elzed's notation for a complex value**, 2026-12-12: ( x |_ y ) for
+	rectangular coordinates and ( r |/ theta ) for polar ones. Only the
+	text is new; a value is held as it always was, rectangular. The design
+	is docs/coordinate-pairs.md in the private repository; Rich approved it
+	as written.
+*/
+
+static bool lzi_pair_space( char c )
+{
+	return (c == ' ') || (c == '\t');
+}
+
+// The text between the spaces and tabs at either end...
+static std::string lzi_pair_trimmed( const std::string& sText )
+{
+	size_t	l_first = 0;
+	size_t	l_end = sText.size();
+
+	while ( (l_first < l_end) && lzi_pair_space( sText[ l_first ] ) )
+		l_first++;
+
+	while ( (l_end > l_first) && lzi_pair_space( sText[ l_end - 1 ] ) )
+		l_end--;
+
+	return sText.substr( l_first, l_end - l_first );
+}
+
+long lzc_assign( CLZComplex* targetNumber, const char* cpText )
+{
+	if ( targetNumber == nullptr )
+		return kFailed;
+
+	if ( targetNumber->m_real.IsConstant() || targetNumber->m_imag.IsConstant() )
+		return kTargetIsConstant;
+
+	long	l_targetBase = targetNumber->m_real.m_lBase;
+
+	// Refused text leaves both parts a not-a-number, as Assign leaves a
+	//	real one; the rounding modes are the target's either way...
+	CLZTargetRounding	keepReal( &targetNumber->m_real );
+	CLZTargetRounding	keepImag( &targetNumber->m_imag );
+
+	auto	fnRefuse = [ & ]( long lCode ) -> long
+	{
+		lzi_complex_flagged( targetNumber, l_targetBase, kfQNaN, false );
+
+		return lCode;
+	};
+
+	if ( cpText == nullptr )
+		return fnRefuse( kFailed );
+
+	std::string	s_text = lzi_pair_trimmed( cpText );
+
+	// The parentheses, which a pair may leave off and a plain real has
+	//	not got...
+	bool	b_parenthesized = !s_text.empty() && (s_text.front() == '(');
+
+	if ( b_parenthesized )
+	{
+		if ( s_text.back() != ')' )
+			return fnRefuse( kFailed );
+
+		s_text = lzi_pair_trimmed( s_text.substr( 1, s_text.size() - 2 ) );
+	}
+
+	if ( s_text.find_first_of( "()" ) != std::string::npos )
+		return fnRefuse( kFailed );
+
+	// The operator, splitting the two parts. A second one needs no test of
+	//	its own: it lands in the second part, which Assign refuses...
+	size_t		l_bar = s_text.find( '|' );
+	bool		b_polar = false;
+	std::string	s_first = s_text;
+	std::string	s_second;
+
+	if ( l_bar == std::string::npos )
+	{
+		if ( b_parenthesized )
+			return fnRefuse( kFailed );
+	}
+	else
+	{
+		if ( (l_bar + 1 >= s_text.size()) || ((s_text[ l_bar + 1 ] != '_') && (s_text[ l_bar + 1 ] != '/')) )
+			return fnRefuse( kFailed );
+
+		b_polar = (s_text[ l_bar + 1 ] == '/');
+		s_first = lzi_pair_trimmed( s_text.substr( 0, l_bar ) );
+		s_second = lzi_pair_trimmed( s_text.substr( l_bar + 2 ) );
+
+		if ( s_second.empty() )
+			return fnRefuse( kFailed );
+	}
+
+	if ( s_first.empty() )
+		return fnRefuse( kFailed );
+
+	// One base for the pair: a prefix on either part sets it, and two must
+	//	agree...
+	long	l_firstPrefix = CLZNumber::TextPrefixBase( s_first.c_str() );
+	long	l_secondPrefix = (l_bar == std::string::npos) ? 0 : CLZNumber::TextPrefixBase( s_second.c_str() );
+
+	if ( (l_firstPrefix != 0) && (l_secondPrefix != 0) && (l_firstPrefix != l_secondPrefix) )
+		return fnRefuse( kBaseMismatch );
+
+	long	l_base = (l_firstPrefix != 0) ? l_firstPrefix : ((l_secondPrefix != 0) ? l_secondPrefix : l_targetBase);
+
+	// Each part read by Assign itself, so the two readers cannot drift
+	//	apart; a part with no prefix is read in the pair's base...
+	CLZNumber	first;
+	CLZNumber	second;
+
+	first.SetBase( l_base, false );
+	second.SetBase( l_base, false );
+
+	if ( first.Assign( s_first.c_str() ) != kNoError )
+		return fnRefuse( kFailed );
+
+	if ( (l_bar != std::string::npos) && (second.Assign( s_second.c_str() ) != kNoError) )
+		return fnRefuse( kFailed );
+
+	if ( b_polar )
+		return lzc_polar( &first, &second, targetNumber );
+
+	// Rectangular, every digit as written; a plain real an exact zero
+	//	beside it...
+	targetNumber->m_real.Assign( &first );
+	targetNumber->m_imag.Assign( &second );
+
+	return kNoError;
+}
+
+// A number as the writers write it: every digit, or a display at lDigits
+//	when that is not negative...
+static std::string lzi_pair_number( CLZNumber* pNumber, RenderStyle rsStyle, long lDigits )
+{
+	char*		cp_text = (lDigits < 0) ? pNumber->GetStringRep( rsStyle ) : pNumber->GetDisplayRep( rsStyle, lDigits );
+	std::string	s_text = (cp_text != nullptr) ? cp_text : "";
+
+	::free( cp_text );
+
+	return s_text;
+}
+
+static char* lzi_pair_write( CLZComplex* value, CoordinateForm cfForm, RenderStyle rsStyle, long lDigits )
+{
+	if ( (value == nullptr) || (value->m_real.m_lBase != value->m_imag.m_lBase) )
+		return nullptr;
+
+	value->m_imag.CheckForZero();
+
+	std::string	s_text;
+
+	// Elzed's rule: an imaginary part of exactly zero is a plain real...
+	if ( value->m_imag.IsZero() )
+		s_text = lzi_pair_number( &value->m_real, rsStyle, lDigits );
+
+	else if ( cfForm == CF_polar )
+	{
+		CLZNumber	modulus;
+		CLZNumber	angle;
+
+		lzc_abs( value, &modulus );
+		lzc_arg( value, &angle );
+
+		s_text = "( " + lzi_pair_number( &modulus, rsStyle, lDigits ) + " |/ " +
+				 lzi_pair_number( &angle, rsStyle, lDigits ) + " )";
+	}
+
+	else
+		s_text = "( " + lzi_pair_number( &value->m_real, rsStyle, lDigits ) + " |_ " +
+				 lzi_pair_number( &value->m_imag, rsStyle, lDigits ) + " )";
+
+	char*	cp_answer = static_cast<char*>( ::malloc( s_text.size() + 1 ) );
+
+	if ( cp_answer != nullptr )
+		::memcpy( cp_answer, s_text.c_str(), s_text.size() + 1 );
+
+	return cp_answer;
+}
+
+char* lzc_string_rep( CLZComplex* value, CoordinateForm cfForm, RenderStyle rsStyle )
+{
+	return lzi_pair_write( value, cfForm, rsStyle, -1 );
+}
+
+char* lzc_display_rep( CLZComplex* value, CoordinateForm cfForm, RenderStyle rsStyle, long lDigits )
+{
+	return lzi_pair_write( value, cfForm, rsStyle, (lDigits < 0) ? 0 : lDigits );
 }

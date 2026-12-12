@@ -188,6 +188,15 @@ public:
 	long	Assign				( double dFloatNumber );
 	long	Assign				( CLZNumber* p_sourceNumber );
 
+	/*
+		The base a prefix at the front of cpText names -- after a sign, if
+		there is one -- or 0 for none: Assign's own rule, for a reader
+		that has to know before it reads, as lzc_assign does to give both
+		parts of a pair one base. 0d names ten, so it is told apart from
+		no prefix at all.
+	*/
+	static long	TextPrefixBase		( const char* cpText );
+
     void	CheckForZero		();
     long	Clear				( unsigned long lDigitsLength = kInitialDigitsLength );
 	long	ClearFlag			( unsigned long lFlag );
