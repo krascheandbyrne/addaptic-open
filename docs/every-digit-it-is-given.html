@@ -360,7 +360,7 @@ footer{
 
   <p>The cost of decimal is real but bounded. Carry propagation needs a compare-and-subtract instead of falling out of the word width, and roughly 7% of each word goes unused. The cost of <em>binary</em> in a decimal-facing application is that base conversion moves onto the hot path — and naive base conversion is O(n²), which makes it the single most under-measured cost in bignum libraries.</p>
 
-  <p>IEEE 754-2008 standardised decimal floating point for exactly this reason, with two encodings: BID, used by Intel's library, and DPD, used by IBM hardware on z and POWER.</p>
+  <p>IEEE 754-2008 standardized decimal floating point for exactly this reason, with two encodings: BID, used by Intel's library, and DPD, used by IBM hardware on z and POWER.</p>
 
   <h3>3 · Who owns the precision?</h3>
 
@@ -437,7 +437,7 @@ footer{
 
   <p><strong>Multiplication</strong> goes schoolbook O(n²) → Karatsuba O(n<sup>1.585</sup>), crossing over around 20–40 limbs → Toom-Cook 3/4 → FFT-based: Schönhage–Strassen, a floating-point FFT, or a number-theoretic transform modulo one or more primes with CRT recombination. Harvey–van der Hoeven's O(n log n) is a theoretical result, not something you would implement.</p>
 
-  <p><strong>Division</strong> starts at Knuth's Algorithm D, with normalisation and a two-limb quotient estimate; then Burnikel–Ziegler recursive division; then Newton–Raphson on the reciprocal, which reduces division to a small constant times the cost of a multiplication. There is also <em>exact division</em> — Jebelean, or Hensel lifting — for the common case where you already know the remainder is zero; it runs low-to-high and is roughly twice as fast.</p>
+  <p><strong>Division</strong> starts at Knuth's Algorithm D, with normalization and a two-limb quotient estimate; then Burnikel–Ziegler recursive division; then Newton–Raphson on the reciprocal, which reduces division to a small constant times the cost of a multiplication. There is also <em>exact division</em> — Jebelean, or Hensel lifting — for the common case where you already know the remainder is zero; it runs low-to-high and is roughly twice as fast.</p>
 
   <p><strong>Square root</strong> is Newton iteration, or Zimmermann's Karatsuba square root. <strong>Base conversion</strong> is the one people forget: naive is O(n²) in both directions, and the fix is divide-and-conquer against a precomputed table of powers of the target base.</p>
 
@@ -489,7 +489,7 @@ void mul( std::span&lt;uint64_t&gt; dst,
           std::span&lt;const uint64_t&gt; b,
           std::span&lt;uint64_t&gt; scratch ) noexcept;</code></pre>
 
-  <p>The value layer owns memory, handles signs, normalisation and growth, and calls into that. The payoff is that the hard, performance-critical code has no allocation, no exceptions, no ownership and no class invariants in it — you can fuzz it directly, and the recursive algorithms carve their temporaries out of one caller-supplied scratch buffer instead of allocating per level.</p>
+  <p>The value layer owns memory, handles signs, normalization and growth, and calls into that. The payoff is that the hard, performance-critical code has no allocation, no exceptions, no ownership and no class invariants in it — you can fuzz it directly, and the recursive algorithms carve their temporaries out of one caller-supplied scratch buffer instead of allocating per level.</p>
 
   <p><code>std::span</code> is what makes this pleasant. Before C++20 it was pointer-and-length pairs, which is why GMP's signatures look the way they do.</p>
 
@@ -514,7 +514,7 @@ std::strong_ordering operator&lt;=&gt;( const BigInt &amp; ) const noexcept;</co
 
   <p>Expression templates still earn their place in one case: fusing <code>a = b * c + d</code> into a single pass with no temporary at all. Boost does this, and it genuinely helps for small fixed-size backends. For heap-backed arbitrary sizes the gain over move semantics is modest, and the cost is that <code>auto x = a + b;</code> captures an expression node holding references to dead temporaries. The lower-effort alternative is to expose GMP-style three-operand functions and let hot code call those directly — <code>mul( dst, a, b )</code> creates no temporary to begin with.</p>
 
-  <h3>Small-buffer optimisation</h3>
+  <h3>Small-buffer optimization</h3>
 
   <p>At the sizes people actually use, allocation dominates. A union between an inline array and a heap pointer removes it entirely for small values:</p>
 
@@ -531,11 +531,11 @@ std::strong_ordering operator&lt;=&gt;( const BigInt &amp; ) const noexcept;</co
 
   <p>Note what it rules out: no stable pointers into the limbs across a move, and every accessor takes the inline/heap branch. Worth doing, but decide early — retrofitting means auditing every <code>data()</code> call.</p>
 
-  <p>If you would rather not, <code>std::vector&lt;uint64_t&gt;</code> is fine with one caveat: <code>resize()</code> value-initialises, so growing a working buffer zeroes memory you are about to overwrite. Either <code>reserve</code> and construct manually, or use a no-init allocator. And <code>std::pmr::monotonic_buffer_resource</code> is a natural fit for Karatsuba scratch — one stack buffer at the top of the recursion, allocations that are pointer bumps, nothing to free.</p>
+  <p>If you would rather not, <code>std::vector&lt;uint64_t&gt;</code> is fine with one caveat: <code>resize()</code> value-initializes, so growing a working buffer zeroes memory you are about to overwrite. Either <code>reserve</code> and construct manually, or use a no-init allocator. And <code>std::pmr::monotonic_buffer_resource</code> is a natural fit for Karatsuba scratch — one stack buffer at the top of the recursion, allocations that are pointer bumps, nothing to free.</p>
 
   <h3>The limb primitives</h3>
 
-  <p>Carry chains, portably. Compilers recognise this shape reasonably well:</p>
+  <p>Carry chains, portably. Compilers recognize this shape reasonably well:</p>
 
 <pre><code>inline uint64_t addc( uint64_t a, uint64_t b, uint64_t &amp;carry ) noexcept
 {
@@ -606,7 +606,7 @@ std::strong_ordering operator&lt;=&gt;( const BigInt &amp; ) const noexcept;</co
         <tr><td>Radix</td><td><strong>Base-b digit array, one digit per machine word</strong> — and b is <em>runtime-variable</em>: any base from 2 to 16</td></tr>
         <tr><td>Precision</td><td><strong>An ambient working precision</strong>, one per thread, widened and restored by the algorithms that need guard digits</td></tr>
         <tr><td>Rounding</td><td>Twelve modes, half-even default — a <strong>superset</strong> of the IEEE decimal set — and <strong>every answer correctly rounded</strong></td></tr>
-        <tr><td>Error model</td><td><strong>IEEE-style sticky flags</strong> — zero, infinity, quiet and signalling NaN, divide-by-zero — that propagate through everything downstream of the failure</td></tr>
+        <tr><td>Error model</td><td><strong>IEEE-style sticky flags</strong> — zero, infinity, quiet and signaling NaN, divide-by-zero — that propagate through everything downstream of the failure</td></tr>
         <tr><td>Multiplication</td><td>Schoolbook — a digit at a time for the smallest products, on <strong>packed limbs</strong> past them → <strong>Karatsuba</strong> on those limbs → a number-theoretic transform</td></tr>
         <tr><td>Division</td><td><strong>Long division on packed limbs</strong>, rounded through a sticky digit → for a long divisor, <strong>a Newton reciprocal and a product</strong></td></tr>
         <tr><td>C++ style</td><td><strong>Three-operand free functions over an owning class</strong> — the GMP <code>mpz_</code> idiom rather than the Boost one</td></tr>
@@ -700,7 +700,7 @@ std::strong_ordering operator&lt;=&gt;( const BigInt &amp; ) const noexcept;</co
 
   <h3>What the placement is worth</h3>
 
-  <p>Reading an engine against the axes is more useful than benchmarking it, because it tells you what the engine is <em>for</em>. This one is not competing with GMP and would lose if it tried; the packed representation and the assembly cores are not recoverable from a base-generic decimal design. What it has instead is the thing GMP does not: exact decimal behaviour, a base the caller chooses at runtime, and a function library that goes all the way up to gamma, correctly rounded, without ever leaving base ten.</p>
+  <p>Reading an engine against the axes is more useful than benchmarking it, because it tells you what the engine is <em>for</em>. This one is not competing with GMP and would lose if it tried; the packed representation and the assembly cores are not recoverable from a base-generic decimal design. What it has instead is the thing GMP does not: exact decimal behavior, a base the caller chooses at runtime, and a function library that goes all the way up to gamma, correctly rounded, without ever leaving base ten.</p>
 
   <p>That is the general lesson, and it survives the specific example. <strong>The axes are not a scorecard.</strong> Nothing sits well on all of them at once, and an engine that looks compromised on one axis is usually paying for a position on another that its callers actually need.</p>
 
